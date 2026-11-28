@@ -366,6 +366,43 @@ button { padding:8px 7px; font-size:12px; }
 .session-card .actions button { flex:1 1 125px; }
 @media(max-height:650px) { #heardList .heardItem:nth-child(n+3) { display:none; } header h1 {font-size:16px} }
 
+ /* Collapsible Session Manager */
+#sessionManagerPanel {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+#sessionManagerToggle {
+  cursor: pointer;
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#sessionManagerToggle::marker {
+  color: #69e3a1;
+}
+
+#sessionManagerCount {
+  color: #9aafbd;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+#sessionManagerPanel[open] #sessionList {
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#settingsView #sessionManagerPanel {
+  display: block;
+}
+ 
 </style>
 </head>
 
@@ -540,16 +577,19 @@ button { padding:8px 7px; font-size:12px; }
     </p>
   </div>
 
-  <div class="panel">
-    <h3>Session Manager</h3>
+  <details id="sessionManagerPanel" class="panel">
+    <summary id="sessionManagerToggle">
+      Session Manager
+      <span id="sessionManagerCount">Saved sessions</span>
+  </summary>
     <p class="foot">Saved sessions remain on this device. Server status is based on a direct session-list check, not a local synced marker.</p>
     <div class="actions">
       <button id="refreshSessions" class="secondary" type="button">Refresh sessions</button>
       <button id="verifyAllSessions" class="secondary" type="button">Verify all</button>
     </div>
     <p id="sessionManagerStatus" class="foot" role="status" aria-live="polite">Loading saved sessions...</p>
-    <div id="sessionList" aria-live="polite"></div>
-  </div>
+  <div id="sessionList" aria-live="polite"></div>
+    </details>
 
   <div class="panel">
     <h3>Diagnostics</h3>
@@ -2833,6 +2873,11 @@ function renderSessionManager(sessions) {
 async function refreshSessionManager() {
   if(!db) return;
   const sessions=await sessionCatalog();
+  const countLabel = $("sessionManagerCount");
+  if (countLabel) {
+    countLabel.textContent =
+      `${sessions.length} saved`;
+ }
   for(const session of sessions) {
     if(session.check && session.check.serverBase===usableServerBase() &&
         session.check.localPackets===session.packets &&
@@ -3425,6 +3470,23 @@ updateButtons();
 renderNodes();
 renderRepeaterResults("");
 updateSelectionSummary();
+
+ /* Session Manager collapse preference */
+const sessionManagerPanel = $("sessionManagerPanel");
+
+if (sessionManagerPanel) {
+  const savedState =
+    readLocalStorage("wardriver_session_manager_open");
+
+  sessionManagerPanel.open = savedState === "true";
+
+  sessionManagerPanel.addEventListener("toggle", () => {
+    writeLocalStorage(
+      "wardriver_session_manager_open",
+      String(sessionManagerPanel.open)
+    );
+  });
+}
 
 </script>
 </body>
