@@ -402,6 +402,24 @@ button { padding:8px 7px; font-size:12px; }
 #settingsView #sessionManagerPanel {
   display: block;
 }
+
+ #sessionManagerToggle {
+  list-style: none;
+}
+
+#sessionManagerToggle::-webkit-details-marker {
+  display: none;
+}
+
+#sessionManagerToggle::before {
+  content: "▸";
+  color: #69e3a1;
+  margin-right: 8px;
+}
+
+#sessionManagerPanel[open] #sessionManagerToggle::before {
+  content: "▾";
+}
  
 </style>
 </head>
