@@ -5,7 +5,7 @@
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>MeshCore WarDriver v0.7.8.3 — Automatic Repeater Sync</title>
+<title>MeshCore WarDriver v0.7.8.4 — Settings Layout Refinement</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -421,6 +421,47 @@ button { padding:8px 7px; font-size:12px; }
   content: "▾";
 }
  
+
+/* Compact, touch-safe Settings sections */
+#settingsView { gap: 0; padding-bottom: 16px; }
+#settingsView > .panel { margin: 5px 0; padding: 10px 12px; flex: 0 0 auto; }
+#settingsView .settings-section { display: block; }
+#settingsView .settings-section > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; min-height: 38px; cursor: pointer; list-style: none;
+  font-size: 14px; font-weight: 700; line-height: 1.3;
+}
+#settingsView .settings-section > summary::-webkit-details-marker { display: none; }
+#settingsView .settings-section > summary::before {
+  content: "▸"; flex: 0 0 auto; color: #69e3a1; font-size: 12px;
+}
+#settingsView .settings-section[open] > summary::before { content: "▾"; }
+#settingsView .settings-section > summary .settings-summary-note {
+  margin-left: auto; font-size: 11px; font-weight: 400;
+  color: #9aafbd; text-align: right; overflow-wrap: anywhere;
+}
+#settingsView .settings-section-body { padding: 8px 1px 4px; }
+#settingsView .settings-section-body .row { align-items: baseline; }
+#settingsView .settings-section-body .row b { max-width: 62%; font-size: 12px; }
+#settingsView .settings-section-body .foot { margin: 8px 0; line-height: 1.4; }
+#settingsView .settings-action-row { margin-top: 9px; }
+#settingsView .settings-action-row button { min-height: 38px; }
+#settingsView .settings-small-label { display: block; margin-top: 10px; font-size: 12px; color: #b6cbd8; }
+#settingsView .settings-separated-action {
+  margin-top: 15px; padding-top: 13px; border-top: 1px solid #344956;
+}
+#settingsView .settings-separated-action > button { width: 100%; min-height: 40px; }
+#settingsView .settings-danger-section { margin-top: 12px; }
+#settingsView .settings-danger-section .settings-separated-action { margin-top: 20px; }
+#settingsView #sessionManagerPanel[open] #sessionList { max-height: 45vh; overflow-y: auto; }
+#settingsView #sessionManagerToggle { padding: 0; }
+#settingsView #sessionManagerToggle::before { margin-right: 0; }
+@media (max-width: 390px) {
+  #settingsView > .panel { padding: 9px 10px; }
+  #settingsView .settings-section > summary { font-size: 13px; }
+  #settingsView .settings-action-row button { font-size: 11px; }
+}
+
 </style>
 </head>
 
@@ -429,7 +470,7 @@ button { padding:8px 7px; font-size:12px; }
 <header>
   <div>
     <h1>MeshCore WarDriver</h1>
-    <small>v0.7.8.3 | Automatic Repeater Sync</small>
+    <small>v0.7.8.4 | Automatic Repeater Sync</small>
   </div>
   <span id="statePill" class="pill">Not recording</span>
 </header>
@@ -550,70 +591,88 @@ button { padding:8px 7px; font-size:12px; }
 </section>
 
 <section id="settingsView" class="view">
-  <div class="panel">
-    <h3>Session and export</h3>
-
-    <div class="actions">
-      <button id="csv">Export packets CSV</button>
-      <button id="trackCsv">Export track CSV</button>
-      <button id="geo">Export GeoJSON</button>
+  <details id="repeaterSettingsPanel" class="panel settings-section" open>
+    <summary>Repeater directory <span id="repeaterDirectorySummary" class="settings-summary-note">Saved locally</span></summary>
+    <div class="settings-section-body">
+      <p class="foot">Automatically updated from the Map Server. You can also import MeshCore discovered contacts (type 2 only). The last saved directory works offline.</p>
+      <div class="row"><span>Saved repeaters</span><b id="repeaterSaved">0</b></div>
+      <div class="row"><span>Directory sync</span><b id="repeaterSyncStatus" role="status" aria-live="polite">Not checked</b></div>
+      <div class="row"><span>Last update</span><b id="repeaterSyncLast">Never</b></div>
+      <div class="actions settings-action-row">
+        <button id="repeaterSyncNow" type="button">Sync now</button>
+        <button id="repeaterAutoSync" class="secondary" type="button" aria-pressed="true">Auto-sync: On</button>
+      </div>
+      <div class="actions settings-action-row">
+        <button id="toggleRepeaters" class="secondary">Hide repeater locations</button>
+        <button id="clearRepeaters" class="secondary">Clear directory</button>
+      </div>
+      <p id="repeaterInfo" class="foot">Import a library to show nearby repeaters.</p>
+      <label for="repeaterImport" class="settings-small-label">Manual JSON import</label>
+      <input id="repeaterImport" type="file" accept=".json,application/json">
     </div>
+  </details>
 
-    <h3>Repeater directory</h3>
-    <p class="foot">Import the MeshCore discovered contacts JSON. Only type 2 repeaters are retained; other contacts are discarded. The directory is cached on this phone and can be refreshed from the Map Server.</p>
-    <input id="repeaterImport" type="file" accept=".json,application/json">
-    <div class="row"><span>Saved repeaters</span><b id="repeaterSaved">0</b></div>
-    <div class="row"><span>Directory sync</span><b id="repeaterSyncStatus" role="status" aria-live="polite">Not checked</b></div>
-    <div class="row"><span>Last successful update</span><b id="repeaterSyncLast">Never</b></div>
-    <div class="actions"><button id="repeaterSyncNow" type="button">Sync now</button><button id="repeaterAutoSync" class="secondary" type="button" aria-pressed="true">Auto-sync: On</button></div>
-    <div class="actions"><button id="toggleRepeaters" class="secondary">Hide repeater locations</button><button id="clearRepeaters" class="secondary">Clear directory</button></div>
-    <p id="repeaterInfo">Import a library to show nearby repeaters.</p>
-
-    <h3>Map server synchronisation</h3>
-    <label for="serverUrl">Server HTTPS URL</label>
-    <input id="serverUrl" type="url" autocomplete="url" placeholder="https://example.trycloudflare.com">
-    <label for="uploadToken">Upload token</label>
-    <input id="uploadToken" type="password" autocomplete="off" placeholder="Enter upload token">
-    <label><input id="rememberUploadToken" type="checkbox"> Remember upload token on this device</label>
-    <p class="foot">Remembering stores the server URL and upload token in browser storage on this device. It is not an encrypted password vault.</p>
-    <p id="tokenStorageStatus" class="foot" role="status" aria-live="polite"></p>
-    <div class="actions">
-      <button id="setToken" class="secondary">Set upload token</button>
-      <button id="forgetSavedToken" class="secondary">Forget saved token</button>
-      <button id="retrySync">Retry pending uploads</button>
+  <details id="serverSettingsPanel" class="panel settings-section">
+    <summary>Map server synchronisation <span class="settings-summary-note">Uploads</span></summary>
+    <div class="settings-section-body">
+      <label for="serverUrl">Server HTTPS URL</label>
+      <input id="serverUrl" type="url" autocomplete="url" placeholder="https://example.trycloudflare.com">
+      <label for="uploadToken">Upload token</label>
+      <input id="uploadToken" type="password" autocomplete="off" placeholder="Enter upload token">
+      <label><input id="rememberUploadToken" type="checkbox"> Remember upload token on this device</label>
+      <p class="foot">Remembering stores credentials in browser storage, not an encrypted vault.</p>
+      <p id="tokenStorageStatus" class="foot" role="status" aria-live="polite"></p>
+      <div class="actions settings-action-row">
+        <button id="setToken" class="secondary">Set upload token</button>
+        <button id="forgetSavedToken" class="secondary">Forget saved token</button>
+        <button id="retrySync">Retry pending uploads</button>
+      </div>
+      <div class="row"><span>Sync status</span><b id="syncStatus">Not configured</b></div>
+      <div class="row"><span>Pending sessions</span><b id="pendingCount">0</b></div>
     </div>
-    <div class="row"><span>Sync status</span><b id="syncStatus">Not configured</b></div>
-    <div class="row"><span>Pending sessions</span><b id="pendingCount">0</b></div>
-    <h3>Bluetooth connection</h3>
-    <p class="foot">Disconnect is kept in Settings to prevent accidental taps while recording.</p>
-    <div class="actions"><button id="disconnectNode" class="danger" type="button" disabled>Disconnect Node</button></div>
-    <div class="actions">
-      <button id="reconnect" class="secondary">Reconnect Node</button>
-      <button id="newSession" class="danger">
-        New session
-      </button>
-    </div>
+  </details>
 
-    <p class="foot">
-      After preparation, choose Share or Download. Share is offered
-      where supported; browser download is always available.
-      Save backups before clearing browser data.
-    </p>
-  </div>
-
-  <details id="sessionManagerPanel" class="panel">
-    <summary id="sessionManagerToggle">
-      Session Manager
-      <span id="sessionManagerCount">Saved sessions</span>
-  </summary>
-    <p class="foot">Saved sessions remain on this device. Server status is based on a direct session-list check, not a local synced marker.</p>
-    <div class="actions">
-      <button id="refreshSessions" class="secondary" type="button">Refresh sessions</button>
-      <button id="verifyAllSessions" class="secondary" type="button">Verify all</button>
+  <details id="sessionActionsPanel" class="panel settings-section">
+    <summary>Session and export <span class="settings-summary-note">Files &amp; new session</span></summary>
+    <div class="settings-section-body">
+      <div class="actions settings-action-row">
+        <button id="csv">Export packets CSV</button>
+        <button id="trackCsv">Export track CSV</button>
+        <button id="geo">Export GeoJSON</button>
+      </div>
+      <p class="foot">Choose Share or Download after preparing an export. Save backups before clearing browser data.</p>
+      <div class="settings-separated-action">
+        <button id="newSession" class="danger" type="button">New session</button>
+      </div>
     </div>
-    <p id="sessionManagerStatus" class="foot" role="status" aria-live="polite">Loading saved sessions...</p>
-  <div id="sessionList" aria-live="polite"></div>
-    </details>
+  </details>
+
+  <details id="sessionManagerPanel" class="panel settings-section">
+    <summary id="sessionManagerToggle">Session Manager <span id="sessionManagerCount" class="settings-summary-note">Saved sessions</span></summary>
+    <div class="settings-section-body">
+      <p class="foot">Sessions remain on this device. Verification checks the server's session list.</p>
+      <div class="actions settings-action-row">
+        <button id="refreshSessions" class="secondary" type="button">Refresh sessions</button>
+        <button id="verifyAllSessions" class="secondary" type="button">Verify all</button>
+      </div>
+      <p id="sessionManagerStatus" class="foot" role="status" aria-live="polite">Loading saved sessions...</p>
+      <div id="sessionList" aria-live="polite"></div>
+    </div>
+  </details>
+
+  <details id="bluetoothSettingsPanel" class="panel settings-section settings-danger-section">
+    <summary>Bluetooth connection <span class="settings-summary-note">Advanced</span></summary>
+    <div class="settings-section-body">
+      <p class="foot">Connection management is separated from recording controls to prevent accidental disconnection.</p>
+      <div class="actions settings-action-row">
+        <button id="reconnect" class="secondary" type="button">Reconnect Node</button>
+      </div>
+      <div class="settings-separated-action">
+        <button id="disconnectNode" class="danger" type="button" disabled>Disconnect Node</button>
+        <p class="foot">Unavailable while recording. Confirmation required.</p>
+      </div>
+    </div>
+  </details>
 
   <div class="panel">
     <h3>Diagnostics</h3>
