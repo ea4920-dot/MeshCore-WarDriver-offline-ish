@@ -5,7 +5,7 @@
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>MeshCore WarDriver v0.7.8.4 — Settings Layout Refinement</title>
+<title>MeshCore WarDriver v0.7.8.5 — Passive Reception Filters</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -470,7 +470,7 @@ button { padding:8px 7px; font-size:12px; }
 <header>
   <div>
     <h1>MeshCore WarDriver</h1>
-    <small>v0.7.8.4 | Automatic Repeater Sync</small>
+    <small>v0.7.8.5 | Automatic Repeater Sync</small>
   </div>
   <span id="statePill" class="pill">Not recording</span>
 </header>
@@ -527,8 +527,7 @@ button { padding:8px 7px; font-size:12px; }
       aria-label="Clear selected repeater" hidden>Clear</button>
   </div>
   <div id="evidenceMode" role="group" aria-label="Reception evidence filter">
-    <button type="button" class="active" data-evidence-mode="both" aria-pressed="true">Both</button>
-    <button type="button" data-evidence-mode="direct" aria-pressed="false">Direct</button>
+    <button type="button" class="active" data-evidence-mode="both" aria-pressed="true">All</button>
     <button type="button" data-evidence-mode="likely" aria-pressed="false">Likely</button>
   </div>
   <div id="mapSelectionSummary">All receptions · Unknown observations included · no repeater-specific attribution</div>
@@ -688,7 +687,6 @@ button { padding:8px 7px; font-size:12px; }
       <span>Storage</span>
       <b id="dbStatus">Opening...</b>
     </div>
-    <div class="row"><span>Direct-evidence receptions</span><b id="directEvidenceCount">0</b></div>
     <div class="row"><span>Likely last-hop receptions</span><b id="likelyEvidenceCount">0</b></div>
     <div class="row"><span>Ambiguous last-hop receptions</span><b id="ambiguousEvidenceCount">0</b></div>
     <div class="row"><span>Unknown receptions</span><b id="unknownEvidenceCount">0</b></div>
@@ -1275,7 +1273,7 @@ function filterRepeaters(query) {
   const text = String(query || "").trim().toLocaleLowerCase();
   const heard = sortedRepeaters.filter(repeater => {
     const counts = repeaterObservationCounts.get(repeater.key);
-    return counts && (counts.direct > 0 || counts.likely > 0);
+    return counts && counts.likely > 0;
   });
   if (!text) return heard;
   const keyPrefix = text.replace(/^0x/i, "").replace(/[\s:-]/g, "");
@@ -1294,7 +1292,7 @@ function renderRepeaterResults(query) {
     `${matches.length} matching repeater${matches.length === 1 ? "" : "s"}`;
   const heardCount = sortedRepeaters.filter(repeater => {
     const counts = repeaterObservationCounts.get(repeater.key);
-    return counts && (counts.direct > 0 || counts.likely > 0);
+    return counts && counts.likely > 0;
   }).length;
   $("repeaterResultsNote").textContent = !repeaterDirectory.size
     ? "Import a type-2 repeater library in Settings to begin."
@@ -1316,7 +1314,7 @@ function renderRepeaterResults(query) {
     const counts = repeaterObservationCounts.get(repeater.key) ||
       {direct: 0, likely: 0};
     meta.textContent = `${repeater.key.slice(0, 8).toUpperCase()} · ` +
-      `Direct ${counts.direct} · Likely ${counts.likely}`;
+      `Likely ${counts.likely}`;
     item.append(name, meta);
     item.addEventListener("click", () => selectRepeater(repeater.key));
     list.appendChild(item);
@@ -1331,7 +1329,7 @@ function updateRepeaterResultCount(key) {
   const repeater = repeaterDirectory.get(key);
   const counts = repeaterObservationCounts.get(key) || {direct: 0, likely: 0};
   item.lastElementChild.textContent =
-    `${key.slice(0, 8).toUpperCase()} · Direct ${counts.direct} · Likely ${counts.likely}`;
+    `${key.slice(0, 8).toUpperCase()} · Likely ${counts.likely}`;
   if (repeater) item.lastElementChild.setAttribute("aria-label", repeater.name);
 }
 
@@ -1390,9 +1388,7 @@ function rebuildObservationCounts() {
 function getAttributedPackets(key, mode = evidenceMode) {
   const groups = packetsByRepeater.get(key);
   if (!groups) return [];
-  if (mode === "direct") return groups.direct;
-  if (mode === "likely") return groups.likely;
-  return [...groups.direct, ...groups.likely];
+  return groups.likely;
 }
 
 function updateSelectionSummary() {
@@ -1402,14 +1398,10 @@ function updateSelectionSummary() {
     selectedRepeaterKey = "";
     const visibleCount = evidenceMode === "both"
       ? currentSessionPackets.length
-      : currentSessionPackets.filter(point =>
-          evidenceMode === "direct"
-            ? point.evidence_class === "direct"
-            : point.evidence_class === "likely"
-        ).length;
+      : currentSessionPackets.filter(point => point.evidence_class === "likely").length;
     summary.textContent = evidenceMode === "both"
       ? `All receptions · ${visibleCount} observations · Unknown included; not repeater-specific`
-      : `${evidenceMode === "direct" ? "Direct" : "Likely"} evidence only · ${visibleCount} observations`;
+      : `Likely evidence only · ${visibleCount} observations`;
     return;
   }
 
@@ -1418,7 +1410,7 @@ function updateSelectionSummary() {
     {direct: 0, likely: 0};
   const points = getAttributedPackets(selectedRepeaterKey);
   if (!points.length) {
-    summary.textContent = `${repeater.name} · Direct ${counts.direct} · Likely ${counts.likely} · No recorded reception evidence`;
+    summary.textContent = `${repeater.name} · Likely ${counts.likely} · No recorded reception evidence`;
     return;
   }
   const rssiValues = points.map(point => Number(point.rssi)).filter(Number.isFinite);
@@ -1435,7 +1427,7 @@ function updateSelectionSummary() {
     ? rssiValues.reduce((worst, value) => Math.min(worst, value), Infinity)
     : null;
   summary.textContent =
-    `${repeater.name} · Direct ${counts.direct} · Likely ${counts.likely} · ` +
+    `${repeater.name} · Likely ${counts.likely} · ` +
     `RSSI strongest ${strongest == null ? "--" : strongest + " dBm"} / ` +
     `weakest ${weakest == null ? "--" : weakest + " dBm"} / ` +
     `avg ${avgRssi == null ? "--" : avgRssi.toFixed(1) + " dBm"} · ` +
@@ -1443,7 +1435,6 @@ function updateSelectionSummary() {
 }
 
 function updateEvidenceDiagnostics() {
-  $("directEvidenceCount").textContent = String(evidenceTotals.direct);
   $("likelyEvidenceCount").textContent = String(evidenceTotals.likely);
   $("ambiguousEvidenceCount").textContent = String(evidenceTotals.ambiguous);
   $("unknownEvidenceCount").textContent = String(evidenceTotals.unknown);
@@ -1478,7 +1469,7 @@ const marker = L.circleMarker([r.lat, r.lon], {
     const describeEvidence = counts =>
       `Published location: ${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}. ` +
       `Public-key prefix: ${r.key.slice(0,16)}... ` +
-      `Direct evidence: ${counts.direct}; likely last-hop: ${counts.likely}. ` +
+      `Likely last-hop: ${counts.likely}. ` +
       "Location is published directory data, not evidence of reception.";
     const counts = repeaterObservationCounts.get(r.key) ||
       {direct: 0, likely: 0};
@@ -1722,12 +1713,9 @@ function drawPacket(point) {
 
 function packetMatchesMapFilter(point) {
   const evidence = point.evidence_class || "unknown";
-  if (evidenceMode === "direct" && evidence !== "direct") return false;
   if (evidenceMode === "likely" && evidence !== "likely") return false;
   if (!selectedRepeaterKey) return true;
-  return evidence === "direct"
-    ? point.direct_repeater_key === selectedRepeaterKey
-    : evidence === "likely" && point.likely_last_hop_key === selectedRepeaterKey;
+  return evidence === "likely" && point.likely_last_hop_key === selectedRepeaterKey;
 }
 
 function renderPacketLayer() {
