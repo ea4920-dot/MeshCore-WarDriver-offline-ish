@@ -5,7 +5,7 @@
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>MeshCore WarDriver v0.7.8.1 — Receiver-Named Sessions</title>
+<title>MeshCore WarDriver v0.7.8.3 — Automatic Repeater Sync</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -429,7 +429,7 @@ button { padding:8px 7px; font-size:12px; }
 <header>
   <div>
     <h1>MeshCore WarDriver</h1>
-    <small>v0.7.8.1 | Receiver-Named Sessions</small>
+    <small>v0.7.8.3 | Automatic Repeater Sync</small>
   </div>
   <span id="statePill" class="pill">Not recording</span>
 </header>
@@ -559,10 +559,13 @@ button { padding:8px 7px; font-size:12px; }
       <button id="geo">Export GeoJSON</button>
     </div>
 
-    <h3>Repeater directory (local only)</h3>
-    <p class="foot">Import the MeshCore discovered contacts JSON. Only type 2 repeaters are retained; other contacts are discarded. The directory is saved on this phone, not uploaded to the server.</p>
+    <h3>Repeater directory</h3>
+    <p class="foot">Import the MeshCore discovered contacts JSON. Only type 2 repeaters are retained; other contacts are discarded. The directory is cached on this phone and can be refreshed from the Map Server.</p>
     <input id="repeaterImport" type="file" accept=".json,application/json">
     <div class="row"><span>Saved repeaters</span><b id="repeaterSaved">0</b></div>
+    <div class="row"><span>Directory sync</span><b id="repeaterSyncStatus" role="status" aria-live="polite">Not checked</b></div>
+    <div class="row"><span>Last successful update</span><b id="repeaterSyncLast">Never</b></div>
+    <div class="actions"><button id="repeaterSyncNow" type="button">Sync now</button><button id="repeaterAutoSync" class="secondary" type="button" aria-pressed="true">Auto-sync: On</button></div>
     <div class="actions"><button id="toggleRepeaters" class="secondary">Hide repeater locations</button><button id="clearRepeaters" class="secondary">Clear directory</button></div>
     <p id="repeaterInfo">Import a library to show nearby repeaters.</p>
 
@@ -581,6 +584,9 @@ button { padding:8px 7px; font-size:12px; }
     </div>
     <div class="row"><span>Sync status</span><b id="syncStatus">Not configured</b></div>
     <div class="row"><span>Pending sessions</span><b id="pendingCount">0</b></div>
+    <h3>Bluetooth connection</h3>
+    <p class="foot">Disconnect is kept in Settings to prevent accidental taps while recording.</p>
+    <div class="actions"><button id="disconnectNode" class="danger" type="button" disabled>Disconnect Node</button></div>
     <div class="actions">
       <button id="reconnect" class="secondary">Reconnect Node</button>
       <button id="newSession" class="danger">
@@ -1056,6 +1062,102 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   const a = Math.sin(dlat/2)**2 + Math.cos(lat1*rad) *
     Math.cos(lat2*rad) * Math.sin(dlon/2)**2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+ 
+/* Automatic repeater directory synchronisation */
+
+const REPEATER_SYNC_URL =
+  "https://meshmap.deadpedal.uk/api/repeaters/directory";
+
+const REPEATER_SYNC_INTERVAL = 24 * 60 * 60 * 1000;
+const REPEATER_SYNC_MIN_COUNT = 100;
+const REPEATER_SYNC_TIMEOUT = 30000;
+
+const REPEATER_SYNC_ENABLED_KEY = "wardriver_repeater_auto_sync";
+const REPEATER_SYNC_LAST_KEY = "wardriver_repeater_last_sync";
+
+let repeaterSyncRunning = false;
+let repeaterSyncGeneration = 0;
+
+function repeaterSyncEnabled() {
+  return readLocalStorage(REPEATER_SYNC_ENABLED_KEY) !== "false";
+}
+
+function updateRepeaterSyncControls(message = "") {
+  const enabled = repeaterSyncEnabled();
+  const toggle = $("repeaterAutoSync");
+  toggle.textContent = `Auto-sync: ${enabled ? "On" : "Off"}`;
+  toggle.setAttribute("aria-pressed", String(enabled));
+  $("repeaterSyncNow").disabled = repeaterSyncRunning;
+  const last = Number(readLocalStorage(REPEATER_SYNC_LAST_KEY) || 0);
+  $("repeaterSyncLast").textContent = Number.isFinite(last) && last > 0
+    ? new Date(last).toLocaleString() : "Never";
+  if (message) $("repeaterSyncStatus").textContent = message;
+}
+
+async function syncRepeaterDirectory(force = false) {
+  if (repeaterSyncRunning || !repeaterSyncEnabled() || !db) return;
+  const lastSync = Number(readLocalStorage(REPEATER_SYNC_LAST_KEY) || 0);
+  if (!force && Number.isFinite(lastSync) && lastSync > 0 &&
+      Date.now() - lastSync < REPEATER_SYNC_INTERVAL) return;
+
+  repeaterSyncRunning = true;
+  const generation = repeaterSyncGeneration;
+  updateRepeaterSyncControls("Downloading...");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REPEATER_SYNC_TIMEOUT);
+  try {
+    const response = await fetch(REPEATER_SYNC_URL, {
+      signal: controller.signal, cache: "no-store"
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const document = await response.json();
+    if (!Array.isArray(document.repeaters)) throw new Error("Invalid directory response");
+    const incoming = new Map();
+    for (const entry of document.repeaters) {
+      if (Number(entry?.type) !== 2) continue;
+      const key = String(entry.public_key || "").toLowerCase();
+      if (!/^[a-f0-9]{64}$/.test(key)) continue;
+      const latitude = entry.latitude == null || entry.latitude === "" ? null : Number(entry.latitude);
+      const longitude = entry.longitude == null || entry.longitude === "" ? null : Number(entry.longitude);
+      incoming.set(key, {
+        type: 2, public_key: key,
+        name: String(entry.name || "Unnamed repeater").slice(0, 100),
+        latitude: Number.isFinite(latitude) && Math.abs(latitude) <= 90 ? latitude : null,
+        longitude: Number.isFinite(longitude) && Math.abs(longitude) <= 180 ? longitude : null
+      });
+    }
+    if (incoming.size < REPEATER_SYNC_MIN_COUNT)
+      throw new Error("Directory unexpectedly small: " + incoming.size);
+
+    const merged = new Map([...repeaterDirectory.values()].map(r => [r.key, {
+      type: 2, public_key: r.key, name: r.name, latitude: r.lat, longitude: r.lon
+    }]));
+    for (const [key, entry] of incoming) {
+      const previous = merged.get(key);
+      merged.set(key, {
+        ...entry,
+        latitude: entry.latitude ?? previous?.latitude ?? null,
+        longitude: entry.longitude ?? previous?.longitude ?? null
+      });
+    }
+    if (generation !== repeaterSyncGeneration || !repeaterSyncEnabled()) return;
+    const rows = [...merged.values()];
+    await dbPut("meta", {key: "repeater_directory", value: rows});
+    // Clear/import cannot race a pending download: user controls are disabled while committing.
+    installRepeaterDirectory(rows);
+    writeLocalStorage(REPEATER_SYNC_LAST_KEY, String(Date.now()));
+    updateRepeaterSyncControls(`Updated: ${incoming.size} downloaded`);
+    log(`Repeater directory synchronised: ${incoming.size} downloaded, ${repeaterDirectory.size} stored`);
+  } catch (error) {
+    updateRepeaterSyncControls("Sync failed; cached directory retained");
+    log("Repeater sync failed; cached directory retained: " + error.message);
+  } finally {
+    clearTimeout(timeout);
+    repeaterSyncRunning = false;
+    updateRepeaterSyncControls();
+  }
 }
 
 function installRepeaterDirectory(entries) {
@@ -3245,10 +3347,14 @@ function updateButtons() {
   const reconnectPending = reconnectTimer !== null;
   const ble = $("connect");
   ble.textContent = bleBusy ? "Connecting..." :
-    connected ? "Disconnect Node" :
+    connected ? "Node connected" :
     reconnectPending ? "Cancel reconnect" : "Connect Node";
-  ble.className = connected ? "active-stop" : "";
-  ble.disabled = bleBusy;
+  ble.className = connected ? "active-on" : "";
+  ble.disabled = bleBusy || connected;
+  const disconnect = $("disconnectNode");
+  disconnect.disabled = !connected || bleBusy || recording ||
+    recordingStartPending || recordingStartBusy || recordingStopBusy ||
+    sessionRotationPending || Boolean(gpsStopPromise);
 
   const rec = $("recordBtn");
   rec.textContent = recording ? "Stop Recording" :
@@ -3262,12 +3368,8 @@ function updateButtons() {
 }
 
 $("connect").onclick = () => {
-  if (device?.gatt?.connected) {
-    reconnectEnabled = false;
-    reconnectAttempts = 0;
-    cancelReconnect();
-    device.gatt.disconnect();
-  } else if (reconnectTimer !== null) {
+  if (device?.gatt?.connected) return;
+  if (reconnectTimer !== null) {
     reconnectEnabled = false;
     reconnectAttempts = 0;
     cancelReconnect();
@@ -3277,6 +3379,16 @@ $("connect").onclick = () => {
   } else {
     connect(true);
   }
+};
+$("disconnectNode").onclick = () => {
+  if (!device?.gatt?.connected || recording || recordingStartPending ||
+      recordingStartBusy || recordingStopBusy || sessionRotationPending || gpsStopPromise) return;
+  if (!confirm("Disconnect from the MeshCore receiver?")) return;
+  reconnectEnabled = false;
+  reconnectAttempts = 0;
+  cancelReconnect();
+  device.gatt.disconnect();
+  updateButtons();
 };
 $("reconnect").onclick = () => {
   if (device?.gatt?.connected) {
@@ -3335,6 +3447,8 @@ document.querySelectorAll("[data-evidence-mode]").forEach(button => {
 $("repeaterImport").onchange = async event => {
   const file = event.target.files?.[0];
   if (!file) return;
+  if (repeaterSyncRunning) { alert("Wait for directory sync to finish."); event.target.value = ""; return; }
+  repeaterSyncGeneration++;
   try {
     if (file.size > 15 * 1024 * 1024) throw new Error("File exceeds 15 MB");
     const data = JSON.parse(await file.text());
@@ -3354,13 +3468,32 @@ $("repeaterImport").onchange = async event => {
   }
   event.target.value = "";
 };
+$("repeaterSyncNow").onclick = () => {
+  if (!repeaterSyncEnabled()) {
+    updateRepeaterSyncControls("Enable auto-sync first");
+    return;
+  }
+  void syncRepeaterDirectory(true);
+};
+$("repeaterAutoSync").onclick = () => {
+  const enabled = !repeaterSyncEnabled();
+  writeLocalStorage(REPEATER_SYNC_ENABLED_KEY, String(enabled));
+  repeaterSyncGeneration++;
+  updateRepeaterSyncControls(enabled ? "Enabled" : "Paused");
+  if (enabled) void syncRepeaterDirectory(true);
+};
 $("toggleRepeaters").onclick = () => {
   showRepeaters = !showRepeaters;
   $("toggleRepeaters").textContent = showRepeaters ? "Hide repeater locations" : "Show repeater locations";
   renderRepeaterMarkers();
 };
 $("clearRepeaters").onclick = async () => {
-  if (!confirm("Remove the saved repeater directory from this browser?")) return;
+  if (repeaterSyncRunning) { alert("Wait for directory sync to finish."); return; }
+  if (!confirm("Clear the saved repeater directory and turn off automatic updates?")) return;
+  repeaterSyncGeneration++;
+  writeLocalStorage(REPEATER_SYNC_ENABLED_KEY, "false");
+  removeLocalStorage(REPEATER_SYNC_LAST_KEY);
+  updateRepeaterSyncControls("Cleared; auto-sync off");
   await dbPut("meta", {key:"repeater_directory", value:[]});
   nodeDirectory.clear();
   installRepeaterDirectory([]);
@@ -3483,11 +3616,22 @@ document.querySelectorAll("[data-tab]").forEach(button => {
 /* Initialise */
 
 initMap();
-initSession();
+
+initSession()
+  .then(() => syncRepeaterDirectory())
+  .catch(error => {
+    log("Repeater startup sync skipped: " + error.message);
+  });
+
 updateButtons();
+updateRepeaterSyncControls(repeaterSyncEnabled() ? "Ready" : "Auto-sync off");
 renderNodes();
 renderRepeaterResults("");
 updateSelectionSummary();
+
+ setInterval(() => {
+  syncRepeaterDirectory();
+}, 60 * 60 * 1000);
 
  /* Session Manager collapse preference */
 const sessionManagerPanel = $("sessionManagerPanel");
