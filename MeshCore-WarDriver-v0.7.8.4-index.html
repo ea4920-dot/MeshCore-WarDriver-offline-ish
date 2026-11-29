@@ -1,0 +1,3714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>MeshCore WarDriver v0.7.8.4 — Settings Layout Refinement</title>
+
+<!-- Leaflet CSS: load before application styles -->
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  background: #101820;
+  color: #edf3f7;
+}
+
+header {
+  padding: 14px;
+  background: #172631;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h1 { font-size: 19px; margin: 0; }
+h3 { margin-top: 0; }
+small, .muted { color: #9aafbd; }
+small { font-size: 11px; }
+
+.pill {
+  font-size: 11px;
+  border: 1px solid #435764;
+  border-radius: 20px;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+
+.wrap {
+  max-width: 950px;
+  margin: auto;
+  padding: 10px 10px 80px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.stat, .panel {
+  background: #1c2b36;
+  border: 1px solid #344956;
+  border-radius: 12px;
+}
+
+.stat {
+  padding: 10px 5px;
+  text-align: center;
+  min-width: 0;
+}
+
+.stat b {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.stat small { display: block; }
+
+.panel {
+  padding: 12px;
+  margin: 10px 0;
+}
+
+button {
+  border: 0;
+  background: #2186c7;
+  color: white;
+  border-radius: 9px;
+  padding: 11px 12px;
+  font-weight: 650;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button.secondary { background: #3b5362; }
+button.danger { background: #bd3548; }
+button.active-stop { background: #bd3548; color: white; }
+button.active-on { background: #197c55; color: white; }
+button:disabled { opacity: .45; }
+input[type="url"] { width:100%;padding:10px;border:1px solid #435764;
+  border-radius:8px;background:#101820;color:white;margin:6px 0 8px; }
+input[type="password"] { width:100%;padding:10px;border:1px solid #435764;
+  border-radius:8px;background:#101820;color:white;margin:6px 0 8px; }
+#syncBadge {
+  display:flex; align-items:center; flex:0 0 32px; height:32px; min-width:0;
+  margin:3px 0; padding:0 9px; border:1px solid transparent; border-radius:7px;
+  font-size:14px; font-weight:650; line-height:18px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#syncBadge.sync-badge--synced {
+  color:#e4ffef; background:#174c37; border-color:#358b63;
+}
+#syncBadge.sync-badge--uploading {
+  color:#e5f5ff; background:#164c70; border-color:#398ec2;
+}
+#syncBadge.sync-badge--pending {
+  color:#fff3d4; background:#594517; border-color:#bd9336;
+}
+#syncBadge.sync-badge--failed {
+  color:#ffe7ea; background:#642832; border-color:#c95363;
+}
+
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.actions button { flex: 1 1 120px; }
+.actions .export-download {
+  display: block;
+  flex: 1 1 120px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: #2186c7;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 7px;
+  margin: 10px 0;
+}
+
+.tabs button {
+  flex: 1;
+  background: #314654;
+}
+
+.tabs button.active { background: #2186c7; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #354956;
+  font-size: 13px;
+}
+
+.row:last-child { border: 0; }
+
+.row b {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+td, th {
+  padding: 9px 5px;
+  border-bottom: 1px solid #344956;
+  text-align: left;
+}
+
+th { color: #9aafbd; }
+.scroll { overflow: auto; }
+
+#debug {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow: auto;
+  font: 11px monospace;
+  color: #b6cbd8;
+}
+
+.foot {
+  font-size: 11px;
+  color: #9aafbd;
+  margin-top: 12px;
+}
+
+.ok { color: #69e3a1; }
+.warn { color: #f1c078; }
+.bad { color: #ff9393; }
+
+/* MAP FIX: constrained map container */
+#map {
+  position: relative !important;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden !important;
+  border-radius: 12px;
+  background: #263943;
+  isolation: isolate;
+  z-index: 0;
+}
+
+/* Leaflet fallback positioning for Bluefy */
+.leaflet-container {
+  position: relative;
+  overflow: hidden;
+  background: #263943;
+  outline: 0;
+}
+
+.leaflet-pane,
+.leaflet-map-pane,
+.leaflet-tile-pane,
+.leaflet-overlay-pane,
+.leaflet-shadow-pane,
+.leaflet-marker-pane,
+.leaflet-tooltip-pane,
+.leaflet-popup-pane,
+.leaflet-tile-container,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  visibility: inherit;
+}
+
+.leaflet-container img {
+  max-width: none !important;
+}
+
+.leaflet-container .leaflet-control-container {
+  position: relative;
+  z-index: 1000;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #1c2b36;
+  color: white;
+}
+
+@media(max-width:380px) {
+  .stat b { font-size: 14px; }
+  .stat small { font-size: 10px; }
+  button { font-size: 12px; }
+}
+
+/* Single-screen mobile dashboard */
+html,body { height:100%; }
+body { height:100dvh; overflow:hidden; display:flex; flex-direction:column; }
+header { flex:0 0 auto; padding:7px 10px; }
+.wrap { flex:1; min-height:0; width:100%; display:flex; flex-direction:column; padding:6px 8px 8px; overflow:hidden; }
+.stats { flex:0 0 auto; margin-bottom:5px; gap:4px; }
+.stat { padding:5px 2px; }
+.stat b { font-size:15px; }
+.wrap > .panel { flex:0 0 auto; margin:3px 0; padding:6px 9px; }
+.wrap > .panel .row { padding:2px 0; }
+.wrap > .panel .actions { margin-top:4px !important; }
+button { padding:8px 7px; font-size:12px; }
+.tabs { flex:0 0 auto; margin:4px 0; gap:4px; }
+.tabs button { padding:7px; }
+.view.active { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
+#mapView > #map { flex:1 1 auto; min-height:100px; }
+#mapView > .panel { flex:0 0 auto; margin:4px 0 0; padding:7px; }
+#mapView > .panel .row, #mapView > .panel .foot { display:none; }
+#repeatersView { overflow:hidden; }
+#settingsView { overflow-y:auto; }
+.wrap > .foot { display:none; }
+#heardPanel { flex:0 0 auto; background:#1c2b36; border:1px solid #344956; border-radius:10px; padding:6px 9px; margin-top:4px; }
+#heardPanel .heardTitle { font-size:12px; font-weight:700; margin-bottom:3px; }
+#heardList { display:grid; gap:2px; }
+.heardItem { display:flex; justify-content:space-between; gap:8px; font-size:12px; white-space:nowrap; }
+.heardItem span:first-child { overflow:hidden; text-overflow:ellipsis; }
+#heardNote { color:#9aafbd; font-size:10px; }
+#repeaterInfo { font-size:11px; color:#9aafbd; margin:3px 0; }
+#mapFilterRow { display:flex; align-items:center; gap:6px; flex:0 0 auto; min-width:0; margin:3px 0; }
+#repeaterSearch {
+  min-width:0; border:1px solid #435764; border-radius:7px;
+  background:#101820; color:#edf3f7; padding:5px 7px; font-size:16px; }
+#clearRepeaterSearch {
+  min-height:32px; padding:4px 8px; background:#3b5362;
+}
+#evidenceMode { display:flex; gap:3px; flex:0 0 auto; }
+#evidenceMode button { padding:5px 9px; font-size:11px; background:#314654; }
+#evidenceMode button.active { background:#2186c7; }
+#mapSelectionSummary, #repeaterSummary {
+  flex:0 0 auto; margin:2px 0; color:#c5d5df; font-size:10px;
+  line-height:1.3; overflow:hidden; text-overflow:ellipsis;
+}
+#repeaterResults {
+  flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  display:grid; align-content:start; gap:5px; padding:2px 1px;
+}
+.repeaterResult {
+  width:100%; min-height:48px; display:flex; align-items:center;
+  justify-content:space-between; gap:8px; text-align:left;
+  background:#243744; border:1px solid #344956;
+}
+.repeaterResult.selected { border-color:#54baff; }
+.repeaterResultName { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.repeaterResultMeta { flex:0 0 auto; text-align:right; font-size:10px; line-height:1.4; }
+.repeaterSearchBar { display:flex; gap:6px; flex:0 0 auto; }
+#repeaterSearch { flex:1; min-height:38px; font-size:16px; }
+#repeatersView .panel { display:flex; flex-direction:column; flex:1; min-height:0; }
+#repeatersCount { flex:0 0 auto; font-size:11px; color:#9aafbd; }
+#repeaterResultsNote { flex:0 0 auto; font-size:10px; color:#9aafbd; margin:3px 0; }
+#repeatersView #heardPanel { flex:0 0 auto; }
+#packetDiagnostics { margin-top:8px; }
+#packetDiagnostics summary { min-height:38px; padding:9px 0; cursor:pointer; }
+#packetDiagnostics .scroll { max-height:220px; }
+#packetRows { min-width:560px; }
+#mapEvidenceNote { flex:0 0 auto; margin:0; font-size:10px; line-height:1.2;
+  color:#9aafbd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#repeaterImport { width:100%; max-width:100%; font-size:12px; }
+#mapSelectedRepeater {
+  flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; font-size:11px; color:#c5d5df;
+}
+#clearSelectedRepeater { flex:0 0 auto; min-height:28px; padding:3px 8px; }
+#sessionList { display:grid; gap:8px; }
+.session-card { padding:9px; border:1px solid #344956; border-radius:9px; background:#172631; }
+.session-card h4 { margin:0 0 5px; font-size:13px; overflow-wrap:anywhere; }
+.session-card .row { font-size:11px; }
+.session-card .actions { margin-top:7px; }
+.session-card .actions button { flex:1 1 125px; }
+@media(max-height:650px) { #heardList .heardItem:nth-child(n+3) { display:none; } header h1 {font-size:16px} }
+
+ /* Collapsible Session Manager */
+#sessionManagerPanel {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+#sessionManagerToggle {
+  cursor: pointer;
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#sessionManagerToggle::marker {
+  color: #69e3a1;
+}
+
+#sessionManagerCount {
+  color: #9aafbd;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+#sessionManagerPanel[open] #sessionList {
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#settingsView #sessionManagerPanel {
+  display: block;
+}
+
+ #sessionManagerToggle {
+  list-style: none;
+}
+
+#sessionManagerToggle::-webkit-details-marker {
+  display: none;
+}
+
+#sessionManagerToggle::before {
+  content: "▸";
+  color: #69e3a1;
+  margin-right: 8px;
+}
+
+#sessionManagerPanel[open] #sessionManagerToggle::before {
+  content: "▾";
+}
+ 
+
+/* Compact, touch-safe Settings sections */
+#settingsView { gap: 0; padding-bottom: 16px; }
+#settingsView > .panel { margin: 5px 0; padding: 10px 12px; flex: 0 0 auto; }
+#settingsView .settings-section { display: block; }
+#settingsView .settings-section > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; min-height: 38px; cursor: pointer; list-style: none;
+  font-size: 14px; font-weight: 700; line-height: 1.3;
+}
+#settingsView .settings-section > summary::-webkit-details-marker { display: none; }
+#settingsView .settings-section > summary::before {
+  content: "▸"; flex: 0 0 auto; color: #69e3a1; font-size: 12px;
+}
+#settingsView .settings-section[open] > summary::before { content: "▾"; }
+#settingsView .settings-section > summary .settings-summary-note {
+  margin-left: auto; font-size: 11px; font-weight: 400;
+  color: #9aafbd; text-align: right; overflow-wrap: anywhere;
+}
+#settingsView .settings-section-body { padding: 8px 1px 4px; }
+#settingsView .settings-section-body .row { align-items: baseline; }
+#settingsView .settings-section-body .row b { max-width: 62%; font-size: 12px; }
+#settingsView .settings-section-body .foot { margin: 8px 0; line-height: 1.4; }
+#settingsView .settings-action-row { margin-top: 9px; }
+#settingsView .settings-action-row button { min-height: 38px; }
+#settingsView .settings-small-label { display: block; margin-top: 10px; font-size: 12px; color: #b6cbd8; }
+#settingsView .settings-separated-action {
+  margin-top: 15px; padding-top: 13px; border-top: 1px solid #344956;
+}
+#settingsView .settings-separated-action > button { width: 100%; min-height: 40px; }
+#settingsView .settings-danger-section { margin-top: 12px; }
+#settingsView .settings-danger-section .settings-separated-action { margin-top: 20px; }
+#settingsView #sessionManagerPanel[open] #sessionList { max-height: 45vh; overflow-y: auto; }
+#settingsView #sessionManagerToggle { padding: 0; }
+#settingsView #sessionManagerToggle::before { margin-right: 0; }
+@media (max-width: 390px) {
+  #settingsView > .panel { padding: 9px 10px; }
+  #settingsView .settings-section > summary { font-size: 13px; }
+  #settingsView .settings-action-row button { font-size: 11px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>MeshCore WarDriver</h1>
+    <small>v0.7.8.4 | Automatic Repeater Sync</small>
+  </div>
+  <span id="statePill" class="pill">Not recording</span>
+</header>
+
+<div class="wrap">
+
+<div class="stats">
+  <div class="stat">
+    <small>RX packets</small>
+    <b id="rxCount">0</b>
+  </div>
+  <div class="stat">
+    <small>RSSI</small>
+    <b id="rssi">--</b>
+  </div>
+  <div class="stat">
+    <small>SNR</small>
+    <b id="snr">--</b>
+  </div>
+  <div class="stat">
+    <small>GPS accuracy</small>
+    <b id="gpsAcc">--</b>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <span>Bluetooth</span>
+    <b id="bleStatus">Disconnected</b>
+  </div>
+  <div class="row">
+    <span>GPS</span>
+    <b id="gpsStatus">Stopped</b>
+  </div>
+  <div class="actions" style="margin-top:10px">
+    <button id="connect">Connect Node</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="active" data-tab="mapView">Map</button>
+  <button data-tab="repeatersView">Repeaters</button>
+  <button data-tab="settingsView">Settings</button>
+</div>
+
+<section id="mapView" class="view active">
+
+  <div id="map"></div>
+
+  <div id="syncBadge" class="sync-badge--pending" role="status" aria-live="polite">Server not configured</div>
+  <div id="mapFilterRow">
+    <span id="mapSelectedRepeater" aria-live="polite">All receptions</span>
+    <button id="clearSelectedRepeater" class="secondary" type="button"
+      aria-label="Clear selected repeater" hidden>Clear</button>
+  </div>
+  <div id="evidenceMode" role="group" aria-label="Reception evidence filter">
+    <button type="button" class="active" data-evidence-mode="both" aria-pressed="true">Both</button>
+    <button type="button" data-evidence-mode="direct" aria-pressed="false">Direct</button>
+    <button type="button" data-evidence-mode="likely" aria-pressed="false">Likely</button>
+  </div>
+  <div id="mapSelectionSummary">All receptions · Unknown observations included · no repeater-specific attribution</div>
+  <p id="mapEvidenceNote">Direct transmitter identity is not available from these packet fields. Flood last-hop matches are likely only; RSSI/SNR are receiver measurements.</p>
+
+  <div class="panel">
+    <div class="actions">
+      <button id="recordBtn">Start Recording</button>
+      <button id="follow" class="secondary">
+        Follow GPS: On
+      </button>
+    </div>
+    <p class="foot">While recording is paused for GPS, received packets are not saved.</p>
+
+    <div class="row">
+      <span>Recorded packets</span>
+      <b id="savedPackets">0</b>
+    </div>
+    <div class="row">
+      <span>Recorded track points</span>
+      <b id="savedTrack">0</b>
+    </div>
+    <div class="row">
+      <span>Location</span>
+      <b id="coords">Waiting for GPS</b>
+    </div>
+    <div class="row">
+      <span>Session</span>
+      <b id="sessionStatus">No session</b>
+    </div>
+
+    <p class="foot">
+      Green: RSSI ≥ -90 dBm.
+      Yellow: ≥ -110 dBm.
+      Orange: ≥ -120 dBm.
+      Red: below -120 dBm.
+      These are display thresholds, not validated
+      coverage grades.
+    </p>
+  </div>
+</section>
+
+<section id="repeatersView" class="view">
+  <div class="panel">
+    <h3>Repeaters</h3>
+    <div class="repeaterSearchBar">
+      <input id="repeaterSearch" type="search" autocomplete="off"
+        placeholder="Search repeaters..." aria-label="Search repeater names and public-key prefixes">
+      <button id="clearRepeaterSearch" class="secondary" type="button">Clear</button>
+    </div>
+    <div id="repeatersCount">0 repeaters</div>
+    <div id="repeaterResultsNote">Import a type-2 repeater library in Settings to begin.</div>
+    <div id="repeaterResults" aria-live="polite"></div>
+    <details id="heardPanel" class="panel">
+      <summary>Recent advertisement notifications <span id="nodeCount" class="muted">0</span></summary>
+      <div id="heardList"><div class="heardItem muted">No advertisement notifications yet</div></div>
+      <div id="heardNote">Advertisement notifications identify advertised nodes, not the immediate RF transmitter.</div>
+    </details>
+  </div>
+</section>
+
+<section id="settingsView" class="view">
+  <details id="repeaterSettingsPanel" class="panel settings-section" open>
+    <summary>Repeater directory <span id="repeaterDirectorySummary" class="settings-summary-note">Saved locally</span></summary>
+    <div class="settings-section-body">
+      <p class="foot">Automatically updated from the Map Server. You can also import MeshCore discovered contacts (type 2 only). The last saved directory works offline.</p>
+      <div class="row"><span>Saved repeaters</span><b id="repeaterSaved">0</b></div>
+      <div class="row"><span>Directory sync</span><b id="repeaterSyncStatus" role="status" aria-live="polite">Not checked</b></div>
+      <div class="row"><span>Last update</span><b id="repeaterSyncLast">Never</b></div>
+      <div class="actions settings-action-row">
+        <button id="repeaterSyncNow" type="button">Sync now</button>
+        <button id="repeaterAutoSync" class="secondary" type="button" aria-pressed="true">Auto-sync: On</button>
+      </div>
+      <div class="actions settings-action-row">
+        <button id="toggleRepeaters" class="secondary">Hide repeater locations</button>
+        <button id="clearRepeaters" class="secondary">Clear directory</button>
+      </div>
+      <p id="repeaterInfo" class="foot">Import a library to show nearby repeaters.</p>
+      <label for="repeaterImport" class="settings-small-label">Manual JSON import</label>
+      <input id="repeaterImport" type="file" accept=".json,application/json">
+    </div>
+  </details>
+
+  <details id="serverSettingsPanel" class="panel settings-section">
+    <summary>Map server synchronisation <span class="settings-summary-note">Uploads</span></summary>
+    <div class="settings-section-body">
+      <label for="serverUrl">Server HTTPS URL</label>
+      <input id="serverUrl" type="url" autocomplete="url" placeholder="https://example.trycloudflare.com">
+      <label for="uploadToken">Upload token</label>
+      <input id="uploadToken" type="password" autocomplete="off" placeholder="Enter upload token">
+      <label><input id="rememberUploadToken" type="checkbox"> Remember upload token on this device</label>
+      <p class="foot">Remembering stores credentials in browser storage, not an encrypted vault.</p>
+      <p id="tokenStorageStatus" class="foot" role="status" aria-live="polite"></p>
+      <div class="actions settings-action-row">
+        <button id="setToken" class="secondary">Set upload token</button>
+        <button id="forgetSavedToken" class="secondary">Forget saved token</button>
+        <button id="retrySync">Retry pending uploads</button>
+      </div>
+      <div class="row"><span>Sync status</span><b id="syncStatus">Not configured</b></div>
+      <div class="row"><span>Pending sessions</span><b id="pendingCount">0</b></div>
+    </div>
+  </details>
+
+  <details id="sessionActionsPanel" class="panel settings-section">
+    <summary>Session and export <span class="settings-summary-note">Files &amp; new session</span></summary>
+    <div class="settings-section-body">
+      <div class="actions settings-action-row">
+        <button id="csv">Export packets CSV</button>
+        <button id="trackCsv">Export track CSV</button>
+        <button id="geo">Export GeoJSON</button>
+      </div>
+      <p class="foot">Choose Share or Download after preparing an export. Save backups before clearing browser data.</p>
+      <div class="settings-separated-action">
+        <button id="newSession" class="danger" type="button">New session</button>
+      </div>
+    </div>
+  </details>
+
+  <details id="sessionManagerPanel" class="panel settings-section">
+    <summary id="sessionManagerToggle">Session Manager <span id="sessionManagerCount" class="settings-summary-note">Saved sessions</span></summary>
+    <div class="settings-section-body">
+      <p class="foot">Sessions remain on this device. Verification checks the server's session list.</p>
+      <div class="actions settings-action-row">
+        <button id="refreshSessions" class="secondary" type="button">Refresh sessions</button>
+        <button id="verifyAllSessions" class="secondary" type="button">Verify all</button>
+      </div>
+      <p id="sessionManagerStatus" class="foot" role="status" aria-live="polite">Loading saved sessions...</p>
+      <div id="sessionList" aria-live="polite"></div>
+    </div>
+  </details>
+
+  <details id="bluetoothSettingsPanel" class="panel settings-section settings-danger-section">
+    <summary>Bluetooth connection <span class="settings-summary-note">Advanced</span></summary>
+    <div class="settings-section-body">
+      <p class="foot">Connection management is separated from recording controls to prevent accidental disconnection.</p>
+      <div class="actions settings-action-row">
+        <button id="reconnect" class="secondary" type="button">Reconnect Node</button>
+      </div>
+      <div class="settings-separated-action">
+        <button id="disconnectNode" class="danger" type="button" disabled>Disconnect Node</button>
+        <p class="foot">Unavailable while recording. Confirmation required.</p>
+      </div>
+    </div>
+  </details>
+
+  <div class="panel">
+    <h3>Diagnostics</h3>
+    <div class="row">
+      <span>BLE notifications</span>
+      <b id="bleCount">0</b>
+    </div>
+    <div class="row">
+      <span>Unlocated receptions</span>
+      <b id="noGps">0</b>
+    </div>
+    <div class="row">
+      <span>Storage</span>
+      <b id="dbStatus">Opening...</b>
+    </div>
+    <div class="row"><span>Direct-evidence receptions</span><b id="directEvidenceCount">0</b></div>
+    <div class="row"><span>Likely last-hop receptions</span><b id="likelyEvidenceCount">0</b></div>
+    <div class="row"><span>Ambiguous last-hop receptions</span><b id="ambiguousEvidenceCount">0</b></div>
+    <div class="row"><span>Unknown receptions</span><b id="unknownEvidenceCount">0</b></div>
+    <details id="packetDiagnostics">
+      <summary>Latest radio receptions (last 30)</summary>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>RSSI</th><th>SNR</th><th>GPS</th><th>Evidence</th></tr>
+          </thead>
+          <tbody id="packetRows"></tbody>
+        </table>
+      </div>
+    </details>
+    <div id="debug"></div>
+  </div>
+</section>
+
+<p class="foot">
+  Keep the page in the foreground during recording.
+  iOS may suspend Bluetooth and GPS when locked.
+  Configure before departure or have a passenger operate it.
+</p>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+const SERVICE =
+  "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const RX =
+  "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+const $ = id => document.getElementById(id);
+
+const DB_NAME = "meshcore-wardriver-v03";
+const SYNC_URL_KEY = "wardriver_sync_url";
+const REMEMBER_UPLOAD_TOKEN_KEY = "wardriver_remember_upload_token";
+const SAVED_UPLOAD_TOKEN_KEY = "wardriver_saved_upload_token";
+const MAX_SESSION_PACKETS = 500;
+const MAX_SESSION_UPLOAD_BYTES = 5 * 1024 * 1024;
+const SESSION_UPLOAD_SAFETY_BYTES = Math.floor(MAX_SESSION_UPLOAD_BYTES * 0.9);
+
+let tokenStorageWarning = "";
+function showTokenStorageWarning() {
+  tokenStorageWarning = "Browser storage is unavailable or restricted; token changes may not be saved on this device.";
+  const status = $("tokenStorageStatus");
+  if (status) status.textContent = tokenStorageWarning;
+}
+function clearTokenStorageWarning(message = "") {
+  tokenStorageWarning = "";
+  const status = $("tokenStorageStatus");
+  if (status) status.textContent = message;
+}
+function readLocalStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    showTokenStorageWarning();
+    return null;
+  }
+}
+function writeLocalStorage(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch {
+    showTokenStorageWarning();
+    return false;
+  }
+}
+function removeLocalStorage(key) {
+  try {
+    window.localStorage.removeItem(key);
+    return true;
+  } catch {
+    showTokenStorageWarning();
+    return false;
+  }
+}
+function readSessionStorage(key) {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    showTokenStorageWarning();
+    return null;
+  }
+}
+function writeSessionStorage(key, value) {
+  try {
+    window.sessionStorage.setItem(key, value);
+    return true;
+  } catch {
+    showTokenStorageWarning();
+    return false;
+  }
+}
+function removeSessionStorage(key) {
+  try {
+    window.sessionStorage.removeItem(key);
+    return true;
+  } catch {
+    showTokenStorageWarning();
+    return false;
+  }
+}
+
+const rememberedUploadToken =
+  readLocalStorage(REMEMBER_UPLOAD_TOKEN_KEY) === "true";
+const savedUploadToken = rememberedUploadToken
+  ? readLocalStorage(SAVED_UPLOAD_TOKEN_KEY) || ""
+  : "";
+if (!rememberedUploadToken) removeLocalStorage(SAVED_UPLOAD_TOKEN_KEY);
+
+let db = null;
+let device = null;
+let rxChar = null;
+let gpsWatch = null;
+let gpsWatchGeneration = 0;
+let gpsFreshnessTimer = null;
+let gpsStopPromise = null;
+let fix = null;
+
+let recording = false;
+let recordingStartPending = false;
+let recordingStartBusy = false;
+let recordingSessionPrepared = false;
+let recordingStopBusy = false;
+let sessionRotationPending = false;
+let sessionRotationPromise = null;
+let rotationObservationBuffer = [];
+let recordingWriteFailures = new Map();
+let lastRecordingSessionTimestamp = 0;
+let syncQueued = false;
+let managerUploadAutomatic = false;
+let bleBusy = false;
+let writeJobs = new Set();
+let syncBusy = false;
+let managerUploadingId = null;
+let managerVerifying = false;
+let completedSession = false;
+let syncUrl = readLocalStorage(SYNC_URL_KEY) || "";
+let uploadToken = savedUploadToken ||
+  readSessionStorage("wardriver_upload_token") || "";
+
+let follow = true;
+
+let rxCount = 0;
+let bleCount = 0;
+let noGps = 0;
+let packetCount = 0;
+let trackCount = 0;
+
+let sessionId = null;
+let recordingReceiverName = "";
+let sessionPacketEstimateCount = 0;
+let sessionUploadEstimatedBytes = 0;
+let lastTrackAt = 0;
+
+let map = null;
+let trackLine = null;
+let positionMarker = null;
+let packetLayer = null;
+let packetRenderer = null;
+const nodeDirectory = new Map();
+const repeaterDirectory = new Map();
+const repeaterPrefixIndexes = new Map([
+  [1, new Map()],
+  [2, new Map()],
+  [3, new Map()]
+]);
+let currentSessionPackets = [];
+let selectedRepeaterKey = "";
+let repeaterObservationCounts = new Map();
+let packetsByRepeater = new Map();
+let evidenceTotals = {direct: 0, likely: 0, ambiguous: 0, unknown: 0};
+let renderGeneration = 0;
+let repeaterLayer = null;
+let showRepeaters = true;
+let sortedRepeaters = [];
+let evidenceMode = "both";
+const REPEATER_RADIUS_KM = 50;
+const REPEATER_MARKER_LIMIT = 400;
+
+// Experimental: 1-byte path-hash matches are route candidates, not transmitter IDs.
+const routeCandidateStats = { packets: 0, ambiguous: 0 };
+
+
+const fixMaxAge = 10000;
+
+function log(message) {
+  const box = $("debug");
+  box.textContent =
+    new Date().toLocaleTimeString() +
+    " " + message + "\n" +
+    box.textContent.slice(0, 4500);
+}
+
+function signed8(value) {
+  return value >= 128 ? value - 256 : value;
+}
+
+function hex(bytes) {
+  return Array.from(
+    bytes,
+    b => b.toString(16).padStart(2, "0")
+  ).join(" ");
+}
+
+function color(rssi) {
+  return rssi >= -90 ? "#35d88a" :
+         rssi >= -110 ? "#e7cf54" :
+         rssi >= -120 ? "#f28a43" :
+         "#ef5c69";
+}
+
+/* IndexedDB */
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+
+    req.onupgradeneeded = () => {
+      const d = req.result;
+
+      const p = d.createObjectStore(
+        "packets",
+        { keyPath: "id", autoIncrement: true }
+      );
+      p.createIndex("session", "session");
+
+      const t = d.createObjectStore(
+        "track",
+        { keyPath: "id", autoIncrement: true }
+      );
+      t.createIndex("session", "session");
+
+      d.createObjectStore(
+        "meta",
+        { keyPath: "key" }
+      );
+    };
+
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGet(store, key) {
+  return new Promise((resolve, reject) => {
+    const q = db.transaction(store)
+      .objectStore(store).get(key);
+
+    q.onsuccess = () => resolve(q.result);
+    q.onerror = () => reject(q.error);
+  });
+}
+
+function dbPut(store, obj) {
+  return new Promise((resolve, reject) => {
+    const q = db.transaction(store, "readwrite")
+      .objectStore(store).put(obj);
+
+    q.onsuccess = () => resolve(q.result);
+    q.onerror = () => reject(q.error);
+  });
+}
+
+function dbAll(store) {
+  return new Promise((resolve, reject) => {
+    const q = db.transaction(store)
+      .objectStore(store)
+      .index("session")
+      .getAll(sessionId);
+
+    q.onsuccess = () => resolve(q.result);
+    q.onerror = () => reject(q.error);
+  });
+}
+
+async function initSession() {
+  try {
+    db = await openDB();
+    $("dbStatus").textContent = "Ready";
+
+    const current = await dbGet("meta", "current");
+
+    sessionId = current?.value ||
+      new Date().toISOString();
+
+    if (!current) {
+      await dbPut("meta", {
+        key: "current",
+        value: sessionId
+      });
+    }
+    const [pendingCurrent,syncedCurrent,ackCurrent]=await Promise.all([
+      dbGet("meta","pending:"+sessionId),
+      dbGet("meta","synced:"+sessionId),
+      dbGet("meta","upload_ack:"+sessionId)
+    ]);
+    completedSession=Boolean(pendingCurrent||syncedCurrent||ackCurrent);
+
+    const [packets, track] = await Promise.all([
+      dbAll("packets"),
+      dbAll("track")
+    ]);
+
+    packetCount = packets.length;
+    trackCount = track.length;
+    if(packetCount>0||trackCount>0) completedSession=true;
+    sessionPacketEstimateCount=packetCount;
+    sessionUploadEstimatedBytes=estimateUploadPayloadBytes(sessionId,packets,track);
+
+    noGps = packets.filter(p => p.lat == null).length;
+
+    updateCounts();
+    const savedDirectory = await dbGet("meta", "repeater_directory");
+    if (Array.isArray(savedDirectory?.value)) {
+      installRepeaterDirectory(savedDirectory.value);
+    }
+    await refreshPending();
+    await refreshSessionManager();
+
+    // Enrich copies for the UI. Never rewrite the original IndexedDB records.
+    currentSessionPackets = packets.map(point => enrichPacketEvidence({...point}));
+    rebuildObservationCounts();
+    track.forEach(drawTrack);
+    renderPacketLayer();
+    currentSessionPackets.slice(-30).forEach(addRow);
+
+    $("sessionStatus").textContent =
+      sessionDisplayName(sessionId);
+
+    log("Loaded " + packets.length +
+        " packets and " + track.length + " GPS points");
+
+  } catch (error) {
+    $("dbStatus").textContent = "Unavailable";
+    log("Storage error: " + error.message);
+  }
+}
+
+function updateCounts() {
+  $("savedPackets").textContent = packetCount;
+  $("savedTrack").textContent = trackCount;
+  $("noGps").textContent = noGps;
+}
+
+/* Leaflet map */
+
+function initMap() {
+  if (typeof L === "undefined") {
+    $("map").textContent =
+      "Map library unavailable. Check internet connection.";
+    log("Leaflet failed to load");
+    return;
+  }
+
+  if (map) return;
+
+  map = L.map("map", {
+    zoomControl: true,
+    preferCanvas: true
+  }).setView([54.5, -2.5], 6);
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap contributors"
+    }
+  ).addTo(map);
+
+  
+  map.createPane("repeaters");
+  map.getPane("repeaters").style.zIndex = 390;
+
+  map.createPane("receptions");
+  map.getPane("receptions").style.zIndex = 450;
+
+  packetLayer = L.layerGroup().addTo(map);
+  repeaterLayer = L.layerGroup().addTo(map);
+  packetRenderer = L.canvas({pane:"receptions", padding:0.5});
+
+  map.on("moveend zoomend", renderRepeaterMarkers);
+
+ // Keep GPS track data, but do not display the blue route.
+  trackLine = L.polyline([], {
+    color: "#47aaff",
+    weight: 4,
+    opacity: 0
+}).addTo(map);
+
+  // Recalculate after the mobile layout settles.
+  requestAnimationFrame(() => {
+    map.invalidateSize();
+  });
+
+  setTimeout(() => {
+    map.invalidateSize(true);
+  }, 350);
+
+  setTimeout(() => {
+    map.invalidateSize(true);
+  }, 1000);
+
+  // Keep Leaflet aligned after viewport changes.
+  window.addEventListener("resize", () => {
+    if (map) map.invalidateSize();
+  });
+}
+
+function drawTrack(point) {
+  if (!map || point.lat == null) return;
+
+  trackLine.addLatLng([
+    point.lat,
+    point.lon
+  ]);
+}
+
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const rad = Math.PI / 180;
+  const dlat = (lat2 - lat1) * rad;
+  const dlon = (lon2 - lon1) * rad;
+  const a = Math.sin(dlat/2)**2 + Math.cos(lat1*rad) *
+    Math.cos(lat2*rad) * Math.sin(dlon/2)**2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+ 
+/* Automatic repeater directory synchronisation */
+
+const REPEATER_SYNC_URL =
+  "https://meshmap.deadpedal.uk/api/repeaters/directory";
+
+const REPEATER_SYNC_INTERVAL = 24 * 60 * 60 * 1000;
+const REPEATER_SYNC_MIN_COUNT = 100;
+const REPEATER_SYNC_TIMEOUT = 30000;
+
+const REPEATER_SYNC_ENABLED_KEY = "wardriver_repeater_auto_sync";
+const REPEATER_SYNC_LAST_KEY = "wardriver_repeater_last_sync";
+
+let repeaterSyncRunning = false;
+let repeaterSyncGeneration = 0;
+
+function repeaterSyncEnabled() {
+  return readLocalStorage(REPEATER_SYNC_ENABLED_KEY) !== "false";
+}
+
+function updateRepeaterSyncControls(message = "") {
+  const enabled = repeaterSyncEnabled();
+  const toggle = $("repeaterAutoSync");
+  toggle.textContent = `Auto-sync: ${enabled ? "On" : "Off"}`;
+  toggle.setAttribute("aria-pressed", String(enabled));
+  $("repeaterSyncNow").disabled = repeaterSyncRunning;
+  const last = Number(readLocalStorage(REPEATER_SYNC_LAST_KEY) || 0);
+  $("repeaterSyncLast").textContent = Number.isFinite(last) && last > 0
+    ? new Date(last).toLocaleString() : "Never";
+  if (message) $("repeaterSyncStatus").textContent = message;
+}
+
+async function syncRepeaterDirectory(force = false) {
+  if (repeaterSyncRunning || !repeaterSyncEnabled() || !db) return;
+  const lastSync = Number(readLocalStorage(REPEATER_SYNC_LAST_KEY) || 0);
+  if (!force && Number.isFinite(lastSync) && lastSync > 0 &&
+      Date.now() - lastSync < REPEATER_SYNC_INTERVAL) return;
+
+  repeaterSyncRunning = true;
+  const generation = repeaterSyncGeneration;
+  updateRepeaterSyncControls("Downloading...");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REPEATER_SYNC_TIMEOUT);
+  try {
+    const response = await fetch(REPEATER_SYNC_URL, {
+      signal: controller.signal, cache: "no-store"
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const document = await response.json();
+    if (!Array.isArray(document.repeaters)) throw new Error("Invalid directory response");
+    const incoming = new Map();
+    for (const entry of document.repeaters) {
+      if (Number(entry?.type) !== 2) continue;
+      const key = String(entry.public_key || "").toLowerCase();
+      if (!/^[a-f0-9]{64}$/.test(key)) continue;
+      const latitude = entry.latitude == null || entry.latitude === "" ? null : Number(entry.latitude);
+      const longitude = entry.longitude == null || entry.longitude === "" ? null : Number(entry.longitude);
+      incoming.set(key, {
+        type: 2, public_key: key,
+        name: String(entry.name || "Unnamed repeater").slice(0, 100),
+        latitude: Number.isFinite(latitude) && Math.abs(latitude) <= 90 ? latitude : null,
+        longitude: Number.isFinite(longitude) && Math.abs(longitude) <= 180 ? longitude : null
+      });
+    }
+    if (incoming.size < REPEATER_SYNC_MIN_COUNT)
+      throw new Error("Directory unexpectedly small: " + incoming.size);
+
+    const merged = new Map([...repeaterDirectory.values()].map(r => [r.key, {
+      type: 2, public_key: r.key, name: r.name, latitude: r.lat, longitude: r.lon
+    }]));
+    for (const [key, entry] of incoming) {
+      const previous = merged.get(key);
+      merged.set(key, {
+        ...entry,
+        latitude: entry.latitude ?? previous?.latitude ?? null,
+        longitude: entry.longitude ?? previous?.longitude ?? null
+      });
+    }
+    if (generation !== repeaterSyncGeneration || !repeaterSyncEnabled()) return;
+    const rows = [...merged.values()];
+    await dbPut("meta", {key: "repeater_directory", value: rows});
+    // Clear/import cannot race a pending download: user controls are disabled while committing.
+    installRepeaterDirectory(rows);
+    writeLocalStorage(REPEATER_SYNC_LAST_KEY, String(Date.now()));
+    updateRepeaterSyncControls(`Updated: ${incoming.size} downloaded`);
+    log(`Repeater directory synchronised: ${incoming.size} downloaded, ${repeaterDirectory.size} stored`);
+  } catch (error) {
+    updateRepeaterSyncControls("Sync failed; cached directory retained");
+    log("Repeater sync failed; cached directory retained: " + error.message);
+  } finally {
+    clearTimeout(timeout);
+    repeaterSyncRunning = false;
+    updateRepeaterSyncControls();
+  }
+}
+
+function installRepeaterDirectory(entries) {
+  repeaterDirectory.clear();
+  for (const index of repeaterPrefixIndexes.values()) index.clear();
+  for (const e of entries) {
+    if (Number(e?.type) !== 2) continue;
+    const key = String(e.public_key || "").toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(key)) continue;
+    const lat = e.latitude == null || e.latitude === "" ? NaN : Number(e.latitude);
+    const lon = e.longitude == null || e.longitude === "" ? NaN : Number(e.longitude);
+    repeaterDirectory.set(key, {
+      key, name: String(e.name || "Unnamed repeater").slice(0,100),
+      lat: Number.isFinite(lat) && Math.abs(lat) <= 90 ? lat : null,
+      lon: Number.isFinite(lon) && Math.abs(lon) <= 180 ? lon : null,
+      type: 2
+    });
+  }
+  for (const repeater of repeaterDirectory.values()) {
+    for (const width of [1, 2, 3]) {
+      const prefix = repeater.key.slice(0, width * 2);
+      const index = repeaterPrefixIndexes.get(width);
+      if (!index.has(prefix)) index.set(prefix, []);
+      index.get(prefix).push(repeater);
+    }
+  }
+  sortedRepeaters = [...repeaterDirectory.values()].sort((a, b) =>
+    repeaterNameCollator.compare(a.name.trim(), b.name.trim()) ||
+    a.key.localeCompare(b.key)
+  );
+  if (selectedRepeaterKey && !repeaterDirectory.has(selectedRepeaterKey)) {
+    selectedRepeaterKey = "";
+  }
+  updateMapSelectionLabel();
+  $("repeaterSaved").textContent = String(repeaterDirectory.size);
+  for (const point of currentSessionPackets) enrichPacketEvidence(point);
+  rebuildObservationCounts();
+  renderNodes();
+  renderRepeaterMarkers();
+  renderPacketLayer();
+  updateSelectionSummary();
+  updateEvidenceDiagnostics();
+  const rows = $("packetRows");
+  if (rows && currentSessionPackets.length) {
+    rows.replaceChildren();
+    currentSessionPackets.slice(-30).forEach(addRow);
+  }
+}
+
+const repeaterNameCollator = new Intl.Collator(undefined, {
+  usage: "sort",
+  sensitivity: "base"
+});
+
+function filterRepeaters(query) {
+  const text = String(query || "").trim().toLocaleLowerCase();
+  const heard = sortedRepeaters.filter(repeater => {
+    const counts = repeaterObservationCounts.get(repeater.key);
+    return counts && (counts.direct > 0 || counts.likely > 0);
+  });
+  if (!text) return heard;
+  const keyPrefix = text.replace(/^0x/i, "").replace(/[\s:-]/g, "");
+  const searchKey = /^[a-f\d]+$/i.test(keyPrefix) ? keyPrefix : "";
+  return heard.filter(repeater =>
+    repeater.name.trim().toLocaleLowerCase().includes(text) ||
+    (searchKey && repeater.key.startsWith(searchKey))
+  );
+}
+
+function renderRepeaterResults(query) {
+  const list = $("repeaterResults");
+  if (!list) return;
+  const matches = filterRepeaters(query);
+  $("repeatersCount").textContent =
+    `${matches.length} matching repeater${matches.length === 1 ? "" : "s"}`;
+  const heardCount = sortedRepeaters.filter(repeater => {
+    const counts = repeaterObservationCounts.get(repeater.key);
+    return counts && (counts.direct > 0 || counts.likely > 0);
+  }).length;
+  $("repeaterResultsNote").textContent = !repeaterDirectory.size
+    ? "Import a type-2 repeater library in Settings to begin."
+    : heardCount === 0 ? "No repeaters heard yet."
+      : matches.length ? "Select a repeater to filter the map."
+        : "No matching repeaters.";
+  list.replaceChildren();
+  for (const repeater of matches) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "repeaterResult" +
+      (repeater.key === selectedRepeaterKey ? " selected" : "");
+    item.dataset.repeaterKey = repeater.key;
+    const name = document.createElement("span");
+    name.className = "repeaterResultName";
+    name.textContent = repeater.name;
+    const meta = document.createElement("span");
+    meta.className = "repeaterResultMeta";
+    const counts = repeaterObservationCounts.get(repeater.key) ||
+      {direct: 0, likely: 0};
+    meta.textContent = `${repeater.key.slice(0, 8).toUpperCase()} · ` +
+      `Direct ${counts.direct} · Likely ${counts.likely}`;
+    item.append(name, meta);
+    item.addEventListener("click", () => selectRepeater(repeater.key));
+    list.appendChild(item);
+  }
+}
+
+function updateRepeaterResultCount(key) {
+  if (!key) return;
+  const item = [...$("repeaterResults").children]
+    .find(child => child.dataset.repeaterKey === key);
+  if (!item) return;
+  const repeater = repeaterDirectory.get(key);
+  const counts = repeaterObservationCounts.get(key) || {direct: 0, likely: 0};
+  item.lastElementChild.textContent =
+    `${key.slice(0, 8).toUpperCase()} · Direct ${counts.direct} · Likely ${counts.likely}`;
+  if (repeater) item.lastElementChild.setAttribute("aria-label", repeater.name);
+}
+
+function updateMapSelectionLabel() {
+  const repeater = repeaterDirectory.get(selectedRepeaterKey);
+  $("mapSelectedRepeater").textContent = repeater?.name || "All receptions";
+  $("clearSelectedRepeater").hidden = !repeater;
+}
+
+function selectRepeater(key) {
+  if (!repeaterDirectory.has(key)) return;
+  selectedRepeaterKey = key;
+  updateMapSelectionLabel();
+  renderRepeaterResults($("repeaterSearch").value);
+  renderPacketLayer();
+  updateSelectionSummary();
+  switchTab("mapView");
+}
+
+function clearRepeaterSelection() {
+  selectedRepeaterKey = "";
+  updateMapSelectionLabel();
+  renderRepeaterResults($("repeaterSearch").value);
+  renderPacketLayer();
+  updateSelectionSummary();
+  switchTab("mapView");
+}
+
+function rebuildObservationCounts() {
+  repeaterObservationCounts = new Map();
+  packetsByRepeater = new Map();
+  evidenceTotals = {direct: 0, likely: 0, ambiguous: 0, unknown: 0};
+  for (const point of currentSessionPackets) {
+    const evidence = point.evidence_class || "unknown";
+    if (Object.prototype.hasOwnProperty.call(evidenceTotals, evidence)) {
+      evidenceTotals[evidence]++;
+    }
+    const evidenceEntries = [
+      ["direct", point.direct_repeater_key],
+      ["likely", point.likely_last_hop_key]
+    ];
+    for (const [mode, key] of evidenceEntries) {
+      if (!key || !repeaterDirectory.has(key)) continue;
+      if (!packetsByRepeater.has(key)) {
+        packetsByRepeater.set(key, {direct: [], likely: []});
+        repeaterObservationCounts.set(key, {direct: 0, likely: 0});
+      }
+      packetsByRepeater.get(key)[mode].push(point);
+      repeaterObservationCounts.get(key)[mode]++;
+    }
+  }
+  updateEvidenceDiagnostics();
+  renderRepeaterResults($("repeaterSearch")?.value || "");
+}
+
+function getAttributedPackets(key, mode = evidenceMode) {
+  const groups = packetsByRepeater.get(key);
+  if (!groups) return [];
+  if (mode === "direct") return groups.direct;
+  if (mode === "likely") return groups.likely;
+  return [...groups.direct, ...groups.likely];
+}
+
+function updateSelectionSummary() {
+  const summary = $("mapSelectionSummary");
+  if (!summary) return;
+  if (!selectedRepeaterKey || !repeaterDirectory.has(selectedRepeaterKey)) {
+    selectedRepeaterKey = "";
+    const visibleCount = evidenceMode === "both"
+      ? currentSessionPackets.length
+      : currentSessionPackets.filter(point =>
+          evidenceMode === "direct"
+            ? point.evidence_class === "direct"
+            : point.evidence_class === "likely"
+        ).length;
+    summary.textContent = evidenceMode === "both"
+      ? `All receptions · ${visibleCount} observations · Unknown included; not repeater-specific`
+      : `${evidenceMode === "direct" ? "Direct" : "Likely"} evidence only · ${visibleCount} observations`;
+    return;
+  }
+
+  const repeater = repeaterDirectory.get(selectedRepeaterKey);
+  const counts = repeaterObservationCounts.get(selectedRepeaterKey) ||
+    {direct: 0, likely: 0};
+  const points = getAttributedPackets(selectedRepeaterKey);
+  if (!points.length) {
+    summary.textContent = `${repeater.name} · Direct ${counts.direct} · Likely ${counts.likely} · No recorded reception evidence`;
+    return;
+  }
+  const rssiValues = points.map(point => Number(point.rssi)).filter(Number.isFinite);
+  const snrValues = points.map(point => Number(point.snr)).filter(Number.isFinite);
+  const average = values => values.length
+    ? values.reduce((sum, value) => sum + value, 0) / values.length
+    : null;
+  const avgRssi = average(rssiValues);
+  const avgSnr = average(snrValues);
+  const strongest = rssiValues.length
+    ? rssiValues.reduce((best, value) => Math.max(best, value), -Infinity)
+    : null;
+  const weakest = rssiValues.length
+    ? rssiValues.reduce((worst, value) => Math.min(worst, value), Infinity)
+    : null;
+  summary.textContent =
+    `${repeater.name} · Direct ${counts.direct} · Likely ${counts.likely} · ` +
+    `RSSI strongest ${strongest == null ? "--" : strongest + " dBm"} / ` +
+    `weakest ${weakest == null ? "--" : weakest + " dBm"} / ` +
+    `avg ${avgRssi == null ? "--" : avgRssi.toFixed(1) + " dBm"} · ` +
+    `avg SNR ${avgSnr == null ? "--" : avgSnr.toFixed(1) + " dB"}`;
+}
+
+function updateEvidenceDiagnostics() {
+  $("directEvidenceCount").textContent = String(evidenceTotals.direct);
+  $("likelyEvidenceCount").textContent = String(evidenceTotals.likely);
+  $("ambiguousEvidenceCount").textContent = String(evidenceTotals.ambiguous);
+  $("unknownEvidenceCount").textContent = String(evidenceTotals.unknown);
+}
+
+function renderRepeaterMarkers() {
+  if (!map || !repeaterLayer) return;
+  repeaterLayer.clearLayers();
+  if (!showRepeaters) return;
+  const centre = fix ? [fix.lat, fix.lon] : [map.getCenter().lat, map.getCenter().lng];
+  let shown = 0;
+  for (const r of repeaterDirectory.values()) {
+    if (r.lat == null || r.lon == null) continue;
+    if (distanceKm(centre[0], centre[1], r.lat, r.lon) > REPEATER_RADIUS_KM) continue;
+    if (shown >= REPEATER_MARKER_LIMIT) break;
+    
+const zoom = map.getZoom();
+
+const marker = L.circleMarker([r.lat, r.lon], {
+  radius: zoom < 11 ? 2 : 4,
+  color: "#56a9d8",
+  weight: zoom < 11 ? 1 : 1.25,
+  fillColor: "#23658a",
+  fillOpacity: 0.16,
+  opacity: 0.6
+});
+
+    const popup = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = r.name;
+    const details = document.createElement("div");
+    const describeEvidence = counts =>
+      `Published location: ${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}. ` +
+      `Public-key prefix: ${r.key.slice(0,16)}... ` +
+      `Direct evidence: ${counts.direct}; likely last-hop: ${counts.likely}. ` +
+      "Location is published directory data, not evidence of reception.";
+    const counts = repeaterObservationCounts.get(r.key) ||
+      {direct: 0, likely: 0};
+    details.textContent = describeEvidence(counts);
+    const filterButton = document.createElement("button");
+    filterButton.type = "button";
+    filterButton.textContent = "View repeater evidence";
+    filterButton.addEventListener("click", () => {
+      selectRepeater(r.key);
+      map.closePopup();
+    });
+    popup.append(title, details, filterButton);
+    marker.bindPopup(popup).on("popupopen", () => {
+      details.textContent = describeEvidence(
+        repeaterObservationCounts.get(r.key) || {direct: 0, likely: 0}
+      );
+    }).addTo(repeaterLayer);
+    shown++;
+  }
+  $("repeaterInfo").textContent =
+    `${shown}${shown === REPEATER_MARKER_LIMIT ? "+" : ""} subtle published locations shown; not reception evidence.`;
+}
+
+function renderNodes() {
+  const entries = [...nodeDirectory.values()].sort((a,b)=>b.lastSeen-a.lastSeen);
+  $("nodeCount").textContent = String(entries.length);
+  const list = $("heardList");
+  list.textContent = "";
+  if (!entries.length) {
+    const el = document.createElement("div");
+    el.className = "heardItem muted";
+    el.textContent = "No identifiable repeater adverts received yet";
+    list.appendChild(el);
+  }
+  entries.slice(0,3).forEach(node => {
+    const el = document.createElement("div"); el.className = "heardItem";
+    const name = document.createElement("span");
+    name.textContent = repeaterDirectory.get(node.key)?.name || "Key " + node.key.slice(0,12) + "...";
+    const val = document.createElement("span");
+    val.textContent = node.rssi == null ? "advert heard" : node.rssi + " dBm";
+    el.append(name,val); list.appendChild(el);
+  });
+}
+function observeAdvert(bytes) {
+  if (bytes.length < 33) return;
+  const key = hex(bytes.slice(1,33)).replaceAll(" ", "").toLowerCase();
+  // Only type-2 repeaters from the imported directory are shown.
+  if (!repeaterDirectory.has(key)) return;
+  nodeDirectory.set(key, {
+    key, lastSeen:Date.now(),
+    rssi:null,
+    snr:null
+  });
+  renderNodes();
+}
+
+// MeshCore Packet::readFrom wire format: header, optional transport codes,
+// encoded path length, path hashes, then payload.
+function parseMeshRoute(bytes) {
+  if (!bytes || bytes.length < 2) return null;
+  const header = bytes[0];
+  const routeType = header & 3;
+  const payloadType = (header >> 2) & 15;
+  const version = header >> 6;
+  let offset = 1;
+  if (routeType === 0 || routeType === 3) offset += 4;
+  if (offset >= bytes.length) return null;
+  const encoded = bytes[offset++];
+  const hopCount = encoded & 63;
+  const width = (encoded >> 6) + 1;
+  const pathByteLength = hopCount * width;
+  if (version !== 0 || width > 3 || hopCount * width > 64 ||
+      offset + pathByteLength > bytes.length) return null;
+  const hops = [];
+  for (let i = 0; i < hopCount; i++) {
+    hops.push(Array.from(bytes.slice(offset + i * width, offset + (i+1)*width),
+      b => b.toString(16).padStart(2,'0')).join(''));
+  }
+  return {routeType, payloadType, version, width, hopCount,
+    hops, pathByteLength, payloadOffset: offset + pathByteLength};
+}
+
+function identifyRouteCandidates(route) {
+  if (!route || route.width < 1 || route.width > 3 ||
+      !route.hops.length) return [];
+  const results = [];
+  for (let i = 0; i < route.hops.length; i++) {
+    const hash = route.hops[i];
+    const matches = (repeaterPrefixIndexes.get(route.width)?.get(hash) || [])
+      .map(r => ({key:r.key, name:r.name}));
+    results.push({hop:i+1, hash, matches});
+  }
+  return results;
+}
+
+function classifyLastHop(route) {
+  if (!route || ![0, 1].includes(route.routeType) || !route.hops.length) {
+    return {hash: null, matches: [], evidence: "unknown"};
+  }
+  const hash = route.hops[route.hops.length - 1];
+  const matches = (repeaterPrefixIndexes.get(route.width)?.get(hash) || [])
+    .map(repeater => ({key: repeater.key, name: repeater.name}));
+  return {
+    hash,
+    matches,
+    evidence: matches.length === 1 ? "likely" :
+      matches.length > 1 ? "ambiguous" : "unknown"
+  };
+}
+
+function bytesFromHex(value) {
+  const compact = String(value || "").replace(/\s+/g, "");
+  if (!compact || compact.length % 2 || !/^[a-f\d]+$/i.test(compact)) return null;
+  const bytes = new Uint8Array(compact.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = Number.parseInt(compact.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+function decodeAdvertPublicKey(bytes, route) {
+  const offset = route?.payloadOffset;
+  if (!bytes || route?.payloadType !== 4 || !Number.isInteger(offset) ||
+      offset < 0 || offset + 32 + 4 + 64 > bytes.length) return null;
+  return Array.from(bytes.slice(offset, offset + 32),
+    byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function pointEvidenceKeys(point) {
+  const keys = new Set();
+  if (point.direct_repeater_key) keys.add(point.direct_repeater_key);
+  if (point.likely_last_hop_key) keys.add(point.likely_last_hop_key);
+  return keys;
+}
+
+function enrichPacketEvidence(point) {
+  const bytes = bytesFromHex(point.payload_hex || point.raw_packet_hex);
+  let route = bytes && parseMeshRoute(bytes);
+  if (!route && Array.isArray(point.route_hops) && point.route_hash_width) {
+    route = {
+      width: point.route_hash_width,
+      hops: point.route_hops,
+      routeType: point.route_type ?? null
+    };
+  }
+  const routeCandidates = route ? identifyRouteCandidates(route) :
+    (point.route_candidates || []);
+  const lastHop = classifyLastHop(route);
+  const advertisedKey = bytes && route ? decodeAdvertPublicKey(bytes, route) : null;
+  const candidateKeys = [...new Set(routeCandidates.flatMap(candidate =>
+    (candidate.matches || []).map(match => match.key)
+  ))];
+  point.direct_repeater_key = null;
+  point.likely_last_hop_key = lastHop.evidence === "likely"
+    ? lastHop.matches[0].key
+    : null;
+  point.last_hop_hash = lastHop.hash;
+  point.last_hop_candidates = lastHop.matches;
+  point.evidence_class = lastHop.evidence;
+  point.identification_evidence = lastHop.evidence === "likely"
+    ? "likely_last_hop"
+    : lastHop.evidence === "ambiguous"
+      ? "ambiguous_last_hop"
+      : "unknown";
+  point.advertisement_public_key = advertisedKey || point.advertisement_public_key || null;
+  point.advertisement_signature_verified = null;
+  point.route_hash_width = route?.width ?? point.route_hash_width ?? null;
+  point.route_type = route?.routeType ?? point.route_type ?? null;
+  point.route_hops = route?.hops ?? point.route_hops ?? [];
+  point.route_candidates = routeCandidates;
+  point.candidate_repeater_keys = candidateKeys;
+  point.candidate_repeater_names = candidateKeys.map(key =>
+    repeaterDirectory.get(key)?.name || ""
+  );
+  point.identity_basis = lastHop.evidence === "likely"
+    ? "flood_path_last_hash_likely"
+    : lastHop.evidence === "ambiguous"
+      ? "flood_path_last_hash_ambiguous"
+      : "unknown";
+  return point;
+}
+
+function routeLabel(point) {
+  if (point.evidence_class === "likely" && point.likely_last_hop_key) {
+    const repeater = repeaterDirectory.get(point.likely_last_hop_key);
+    return `Likely last hop: ${repeater?.name || point.likely_last_hop_key.slice(0, 8)}`;
+  }
+  if (point.evidence_class === "ambiguous") {
+    const candidates = (point.last_hop_candidates || [])
+      .map(repeater => `${repeater.name} (${repeater.key.slice(0, 8)})`);
+    return `Ambiguous last hop ${point.last_hop_hash || ""}: ${candidates.join(", ")}`;
+  }
+  if ([2, 3].includes(point.route_type)) {
+    return "Unknown: direct route path is remaining hops, not prior transmitter";
+  }
+  if ([0, 1].includes(point.route_type) && !(point.route_hops || []).length) {
+    return "Unknown: flood path contains no relay identifier";
+  }
+  return "Unknown";
+}
+
+function drawPacket(point) {
+  if (!map || point.lat == null || point.lon == null) return;
+  if (!packetMatchesMapFilter(point)) return;
+
+  const popup = document.createElement("div");
+  const lines = [
+    `RSSI: ${point.rssi} dBm`,
+    `SNR: ${point.snr} dB`,
+    `Evidence: ${routeLabel(point)}`,
+    "RSSI/SNR are measurements at the receiving radio. Likely last-hop is not authenticated.",
+    `Time: ${new Date(point.timestamp).toLocaleString()}`
+  ];
+  if (point.advertisement_public_key) {
+    lines.push(`Advertised origin key: ${point.advertisement_public_key.slice(0, 16)}…; signature not verified here.`);
+  }
+  for (const line of lines) {
+    const row = document.createElement("div");
+    row.textContent = line;
+    popup.appendChild(row);
+  }
+
+  const likely = point.evidence_class === "likely";
+  const direct = point.evidence_class === "direct";
+  L.circleMarker(
+    [point.lat, point.lon],
+    {
+      radius: 6,
+      color: color(point.rssi),
+      fillColor: color(point.rssi),
+      fillOpacity: direct ? 0.95 : likely ? 0.22 : 0.55,
+      opacity: direct ? 1 : likely ? 0.8 : 0.6,
+      weight: likely ? 2 : 1.5,
+      pane: "receptions",
+      renderer: packetRenderer
+    }
+  )
+  .bindPopup(popup)
+  .addTo(packetLayer);
+}
+
+function packetMatchesMapFilter(point) {
+  const evidence = point.evidence_class || "unknown";
+  if (evidenceMode === "direct" && evidence !== "direct") return false;
+  if (evidenceMode === "likely" && evidence !== "likely") return false;
+  if (!selectedRepeaterKey) return true;
+  return evidence === "direct"
+    ? point.direct_repeater_key === selectedRepeaterKey
+    : evidence === "likely" && point.likely_last_hop_key === selectedRepeaterKey;
+}
+
+function renderPacketLayer() {
+  if (!packetLayer) return;
+  const generation = ++renderGeneration;
+  packetLayer.clearLayers();
+  const points = selectedRepeaterKey
+    ? getAttributedPackets(selectedRepeaterKey).filter(packetMatchesMapFilter)
+    : evidenceMode === "both"
+      ? currentSessionPackets
+      : currentSessionPackets.filter(packetMatchesMapFilter);
+  let offset = 0;
+  function nextChunk() {
+    if (generation !== renderGeneration) return;
+    const end = Math.min(offset + 150, points.length);
+    for (; offset < end; offset++) drawPacket(points[offset]);
+    if (offset < points.length) requestAnimationFrame(nextChunk);
+  }
+  nextChunk();
+}
+
+function addRow(point) {
+  const tr = document.createElement("tr");
+
+  const values = [
+    new Date(point.timestamp).toLocaleTimeString(),
+    point.rssi + " dBm",
+    Number.isFinite(Number(point.snr)) ? Number(point.snr).toFixed(2) + " dB" : "--",
+    point.lat == null ? "No" : "Yes",
+    routeLabel(point)
+  ];
+
+  for (const value of values) {
+    const td = document.createElement("td");
+    td.textContent = value;
+    tr.appendChild(td);
+  }
+
+  $("packetRows").prepend(tr);
+
+  while ($("packetRows").children.length > 30) {
+    $("packetRows").lastElementChild.remove();
+  }
+}
+
+/* Bluetooth */
+
+
+// A failed remembered-device connection offers a fresh picker on the next tap.
+let forcePickerNext = false;
+let reconnectTimer = null;
+let reconnectAttempts = 0;
+let reconnectEnabled = false;
+const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 16000];
+
+function cancelReconnect() {
+  if (reconnectTimer !== null) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+}
+
+function scheduleReconnect() {
+  if (!reconnectEnabled || reconnectTimer !== null) return;
+  if (reconnectAttempts >= RECONNECT_DELAYS_MS.length) {
+    reconnectEnabled = false;
+    $("bleStatus").textContent = "Disconnected";
+    log("Automatic reconnect stopped after 5 attempts. Tap Reconnect Node to try again.");
+    updateButtons();
+    return;
+  }
+
+  const attempt = reconnectAttempts + 1;
+  const delay = RECONNECT_DELAYS_MS[reconnectAttempts++];
+  $("bleStatus").textContent = `Reconnecting ${attempt}/${RECONNECT_DELAYS_MS.length}...`;
+  log(`BLE reconnect attempt ${attempt}/${RECONNECT_DELAYS_MS.length} in ${delay / 1000}s`);
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    connect(true, true);
+  }, delay);
+  updateButtons();
+}
+
+async function connect(reuse = true, automatic = false) {
+  if (bleBusy) return;
+  if (!automatic) {
+    cancelReconnect();
+    reconnectAttempts = 0;
+  }
+  bleBusy = true;
+  updateButtons();
+  let chosen = null;
+  try {
+    if (!navigator.bluetooth) {
+      throw new Error(
+        window.isSecureContext
+          ? "Web Bluetooth is unavailable in this browser. Try Bluefy on iOS or a Web Bluetooth-capable Chromium browser."
+          : "Web Bluetooth requires HTTPS or localhost, and a browser that supports Web Bluetooth."
+      );
+    }
+    $("bleStatus").textContent = "Connecting...";
+
+    if (reuse && (automatic || !forcePickerNext)) {
+      if (device) chosen = device;
+      else if (typeof navigator.bluetooth.getDevices === "function") {
+        try {
+          const devices = await navigator.bluetooth.getDevices();
+          chosen = devices.find(d => d.name && d.name.toLowerCase().includes("mesh")) || devices[0] || null;
+        } catch (err) {
+          log("Remembered devices unavailable: " + (err?.message || err?.name || String(err)));
+        }
+      }
+    }
+
+    if (!chosen) {
+      log("Opening Bluetooth device selector");
+      chosen = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [SERVICE]
+      });
+    }
+
+    if (!chosen.gatt) throw new Error("Selected device does not support Bluetooth LE");
+    const server = chosen.gatt.connected ? chosen.gatt : await chosen.gatt.connect();
+    const svc = await server.getPrimaryService(SERVICE);
+    const characteristic = await svc.getCharacteristic(RX);
+    characteristic.removeEventListener("characteristicvaluechanged", onBLE);
+    characteristic.addEventListener("characteristicvaluechanged", onBLE);
+    chosen.removeEventListener("gattserverdisconnected", onDisconnect);
+    chosen.addEventListener("gattserverdisconnected", onDisconnect);
+    await characteristic.startNotifications();
+    device = chosen;
+    rxChar = characteristic;
+    reconnectEnabled = true;
+    reconnectAttempts = 0;
+    cancelReconnect();
+    forcePickerNext = false;
+    $("bleStatus").textContent = device.name || "Connected";
+    log("BLE notifications active");
+  } catch (error) {
+    const detail = error?.message || error?.name || String(error) || "Unknown error";
+    $("bleStatus").textContent = error?.name === "NotFoundError"
+      ? "Selection cancelled"
+      : "Failed: " + detail;
+    log("BLE error: " + detail);
+    // Keep the remembered device; the next tap can use the picker instead.
+    forcePickerNext = true;
+    if (chosen?.gatt?.connected) {
+      try {
+        chosen.gatt.disconnect();
+      } catch (disconnectError) {
+        log("BLE cleanup error: " + (disconnectError?.message || String(disconnectError)));
+      }
+    }
+    rxChar = null;
+    if (automatic) scheduleReconnect();
+    else log("Tap Connect Node again to choose a device manually");
+  } finally {
+    bleBusy = false;
+    updateButtons();
+  }
+}
+
+function onDisconnect() {
+  rxChar = null;
+  log("BLE disconnected");
+  if (reconnectEnabled) scheduleReconnect();
+  else {
+    $("bleStatus").textContent = "Disconnected";
+    updateButtons();
+  }
+}
+
+function onBLE(event) {
+  const v = event.target.value;
+
+  const bytes = new Uint8Array(
+    v.buffer,
+    v.byteOffset,
+    v.byteLength
+  );
+
+  bleCount++;
+  $("bleCount").textContent = bleCount;
+
+  if (bytes[0] === 0x80) {
+    observeAdvert(bytes);
+    return;
+  }
+  // Only process MeshCore 0x88 radio events.
+  if (bytes.length < 4 || bytes[0] !== 0x88) {
+    return;
+  }
+
+  const now = Date.now();
+  const rssi = signed8(bytes[2]);
+  const snr = signed8(bytes[1]) / 4;
+
+  rxCount++;
+
+  $("rxCount").textContent = rxCount;
+  $("rssi").textContent = rssi + " dBm";
+  $("snr").textContent = snr.toFixed(2) + " dB";
+
+  const radioBytes = bytes.slice(3);
+  const route = parseMeshRoute(radioBytes);
+  const routeCandidates = identifyRouteCandidates(route);
+  const lastHop = classifyLastHop(route);
+  if (lastHop.matches.length) {
+    routeCandidateStats.packets++;
+    if (lastHop.evidence === "ambiguous") routeCandidateStats.ambiguous++;
+    $("heardNote").textContent =
+      `${route.width}-byte final flood hash ${lastHop.hash}: ` +
+      `${lastHop.matches.length} directory match(es); ambiguous: ${routeCandidateStats.ambiguous}.`;
+  }
+  const valid = hasFreshGPSFix(now);
+  if (recording) updateRecordingGPSStatus(now);
+
+  const point = {
+    session: sessionId,
+    timestamp: new Date(now).toISOString(),
+    lat: valid ? fix.lat : null,
+    lon: valid ? fix.lon : null,
+    accuracy_m: valid ? fix.accuracy : null,
+    fix_age_ms: valid ? now - fix.timestamp : null,
+    rssi,
+    snr,
+    node_key: null,
+    identity_basis: "unknown",
+    route_hash_width: route?.width ?? null,
+    route_type: route?.routeType ?? null,
+    route_hops: route?.hops ?? [],
+    route_candidates: routeCandidates,
+    payload_hex: hex(radioBytes)
+  };
+
+  enrichPacketEvidence(point);
+  addRow(point);
+
+  if (recording && valid) {
+    enqueueRecordingObservation("packet",point);
+  }
+}
+
+async function saveTrackPoint(point) {
+  if(!db) throw new Error("Storage unavailable");
+  await dbPut("track",point);
+  trackCount++;
+  updateCounts();
+  drawTrack(point);
+}
+
+async function savePacket(point) {
+  if (!db) {
+    throw new Error("Storage unavailable");
+  }
+
+  try {
+    point.id = await dbPut("packets", point);
+    currentSessionPackets.push(point);
+    if (Object.prototype.hasOwnProperty.call(evidenceTotals, point.evidence_class)) {
+      evidenceTotals[point.evidence_class]++;
+    } else {
+      evidenceTotals.unknown++;
+    }
+    let newlyHeardRepeater = false;
+    for (const [mode, key] of [
+      ["direct", point.direct_repeater_key],
+      ["likely", point.likely_last_hop_key]
+    ]) {
+      if (!key || !repeaterDirectory.has(key)) continue;
+      const counts = repeaterObservationCounts.get(key);
+      if (!counts || (counts.direct === 0 && counts.likely === 0)) {
+        newlyHeardRepeater = true;
+      }
+      if (!packetsByRepeater.has(key)) {
+        packetsByRepeater.set(key, {direct: [], likely: []});
+        repeaterObservationCounts.set(key, {direct: 0, likely: 0});
+      }
+      packetsByRepeater.get(key)[mode].push(point);
+      repeaterObservationCounts.get(key)[mode]++;
+    }
+
+    packetCount++;
+
+    if (point.lat == null) noGps++;
+
+    updateCounts();
+    updateEvidenceDiagnostics();
+    if (newlyHeardRepeater) {
+      renderRepeaterResults($("repeaterSearch").value);
+    } else {
+      updateRepeaterResultCount(point.direct_repeater_key);
+      updateRepeaterResultCount(point.likely_last_hop_key);
+    }
+    updateSelectionSummary();
+    drawPacket(point);
+
+  } catch (error) {
+    log("Packet storage error: " + error.message);
+    stopRecord();
+    throw error;
+  }
+}
+
+/* GPS */
+
+function hasFreshGPSFix(now = Date.now()) {
+  if (!fix || !Number.isFinite(fix.lat) || !Number.isFinite(fix.lon) ||
+      fix.lat < -90 || fix.lat > 90 || fix.lon < -180 || fix.lon > 180 ||
+      !Number.isFinite(fix.timestamp)) return false;
+  const age = now - fix.timestamp;
+  return age >= 0 && age <= fixMaxAge;
+}
+
+function updateRecordingGPSStatus(now = Date.now()) {
+  const fresh = hasFreshGPSFix(now);
+  if (recordingStartPending && !recordingStartBusy) {
+    $("statePill").textContent = "Waiting for GPS...";
+    $("statePill").className = "pill";
+    if (fresh) void beginRecordingWithGPS();
+  } else if (recording) {
+    $("statePill").textContent = fresh
+      ? "Recording"
+      : "GPS unavailable - recording paused";
+    $("statePill").className = fresh ? "pill ok" : "pill";
+  }
+}
+
+function startGPS() {
+  if (gpsWatch !== null) return true;
+
+  if (!navigator.geolocation) {
+    $("gpsStatus").textContent = "Unavailable";
+    log("GPS unavailable");
+    return false;
+  }
+
+  $("gpsStatus").textContent = "Waiting for GPS...";
+  const generation = ++gpsWatchGeneration;
+  try {
+    gpsWatch = navigator.geolocation.watchPosition(
+      async position => {
+        if (generation !== gpsWatchGeneration) return;
+        const c = position.coords;
+
+        fix = {
+          lat: c.latitude,
+          lon: c.longitude,
+          accuracy: c.accuracy,
+          speed: c.speed,
+          timestamp: position.timestamp
+        };
+
+        const fresh = hasFreshGPSFix();
+        $("gpsStatus").textContent = fresh ? "Active" : "Unavailable";
+        $("gpsAcc").textContent =
+          Math.round(c.accuracy) + " m";
+
+        $("coords").textContent =
+          c.latitude.toFixed(5) + ", " +
+          c.longitude.toFixed(5);
+
+        if (map) {
+          const coordinates = [fix.lat, fix.lon];
+
+          if (!positionMarker) {
+            positionMarker = L.circleMarker(
+              coordinates,
+              {
+                radius: 8,
+                color: "#ffffff",
+                fillColor: "#2386ff",
+                fillOpacity: 1,
+                weight: 2
+              }
+            ).addTo(map);
+          } else {
+            positionMarker.setLatLng(coordinates);
+          }
+
+          if (repeaterDirectory.size &&
+              (!window.lastRepeaterRefresh || Date.now()-window.lastRepeaterRefresh>15000)) {
+            window.lastRepeaterRefresh=Date.now();
+            renderRepeaterMarkers();
+          }
+          if (follow) {
+            map.setView(
+              coordinates,
+              Math.max(map.getZoom(), 15)
+            );
+          }
+        }
+
+        updateRecordingGPSStatus();
+
+        if (
+          recording &&
+          fresh &&
+          position.timestamp - lastTrackAt >= 900
+        ) {
+          lastTrackAt = position.timestamp;
+
+          const point = {
+            session: sessionId,
+            timestamp:
+              new Date(position.timestamp).toISOString(),
+            lat: fix.lat,
+            lon: fix.lon,
+            accuracy_m: fix.accuracy,
+            speed_kmh:
+              fix.speed == null ? null : fix.speed * 3.6
+          };
+
+          try {
+            await enqueueRecordingObservation("track",point);
+          } catch (error) {
+            log("Track storage error: " + error.message);
+            stopRecord();
+          }
+        }
+      },
+      error => {
+        if (generation !== gpsWatchGeneration) return;
+        fix = null;
+        $("gpsStatus").textContent = "Unavailable";
+        updateRecordingGPSStatus();
+        log("GPS: " + error.message);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 1000,
+        timeout: 15000
+      }
+    );
+  } catch (error) {
+    gpsWatch = null;
+    $("gpsStatus").textContent = "Unavailable";
+    log("GPS: " + (error?.message || String(error)));
+    updateButtons();
+    return false;
+  }
+  gpsFreshnessTimer = setInterval(() => {
+    if (generation !== gpsWatchGeneration) return;
+    if (!hasFreshGPSFix()) $("gpsStatus").textContent = "Unavailable";
+    updateRecordingGPSStatus();
+  }, 1000);
+  updateButtons();
+  return true;
+}
+
+function stopGPS() {
+  gpsWatchGeneration++;
+  if (gpsWatch !== null) {
+    navigator.geolocation.clearWatch(gpsWatch);
+  }
+  if (gpsFreshnessTimer !== null) {
+    clearInterval(gpsFreshnessTimer);
+    gpsFreshnessTimer = null;
+  }
+
+  gpsWatch = null;
+  fix = null;
+
+  $("gpsStatus").textContent = "Stopped";
+  $("gpsAcc").textContent = "--";
+  updateButtons();
+}
+
+/* Recording */
+
+function startRecord() {
+  if (recording || recordingStartPending || recordingStartBusy ||
+      recordingStopBusy || gpsStopPromise ||
+      (managerUploadingId!==null&&!managerUploadAutomatic)) return;
+  if (!db) {
+    log("Storage not ready");
+    return;
+  }
+
+  recordingStartPending = true;
+  recordingSessionPrepared = false;
+  $("statePill").textContent = "Waiting for GPS...";
+  $("statePill").className = "pill";
+  if (!startGPS()) {
+    recordingStartPending = false;
+    $("statePill").textContent = "GPS unavailable";
+    updateButtons();
+    return;
+  }
+  updateRecordingGPSStatus();
+  updateButtons();
+}
+
+async function beginRecordingWithGPS() {
+  if (!recordingStartPending || recordingStartBusy || !hasFreshGPSFix()) return;
+  if (managerUploadingId!==null&&!managerUploadAutomatic) {
+    cancelRecordingStart();
+    return;
+  }
+  recordingStartBusy = true;
+  updateButtons();
+  try {
+    if (!db) throw new Error("Storage not ready");
+    if(!recordingSessionPrepared) {
+      const resetSession=completedSession;
+      recordingReceiverName=connectedReceiverName();
+      await createRecordingSession(recordingReceiverName);
+      if (resetSession) {
+        packetCount = 0; trackCount = 0; noGps = 0; rxCount = 0;
+        sessionPacketEstimateCount=0;
+        sessionUploadEstimatedBytes=emptyUploadPayloadBytes(sessionId);
+        updateCounts();
+        $("rxCount").textContent = "0";
+        $("packetRows").textContent = "";
+        currentSessionPackets = [];
+        rebuildObservationCounts();
+        if (packetLayer) packetLayer.clearLayers();
+        if (trackLine) trackLine.setLatLngs([]);
+      }
+      recordingSessionPrepared=true;
+    }
+    $("sessionStatus").textContent = sessionDisplayName(sessionId);
+    if (!recordingStartPending || !hasFreshGPSFix()) return;
+
+    recordingStartPending = false;
+    recordingSessionPrepared=false;
+    recording = true;
+    lastTrackAt = 0;
+    $("statePill").textContent = "Recording";
+    $("statePill").className = "pill ok";
+    log("Recording started");
+  } catch (error) {
+    recordingStartPending = false;
+    recordingSessionPrepared=false;
+    $("statePill").textContent = "Not recording";
+    $("statePill").className = "pill";
+    log("Recording start error: " + (error?.message || String(error)));
+    await stopGPSAfterWrites();
+  } finally {
+    recordingStartBusy = false;
+    updateRecordingGPSStatus();
+    updateButtons();
+  }
+}
+
+function receiverSessionPrefix(name) {
+  const cleaned=Array.from(String(name||"").trim()
+    .replace(/\s+/gu,"-")
+    .replace(/[^\p{L}\p{N}_-]/gu,"-")
+    .replace(/-+/g,"-")
+    .replace(/^-+|-+$/g,""))
+    .slice(0,40).join("").replace(/-+$/g,"");
+  return cleaned||"Unknown-Receiver";
+}
+function createReceiverSessionId(name,date=new Date()) {
+  return `${receiverSessionPrefix(name)}_${date.toISOString()}`;
+}
+function sessionTimestamp(id) {
+  const match=String(id).match(/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)$/);
+  return match?match[1]:String(id);
+}
+function sessionReceiverName(id) {
+  const match=String(id).match(/^(.*)_(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)$/);
+  return match?match[1]:"";
+}
+function sessionDisplayName(id) {
+  const date=new Date(sessionTimestamp(id));
+  const dateText=Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
+  const receiver=sessionReceiverName(id);
+  return receiver?`${receiver} · ${dateText}`:dateText;
+}
+function compareSessionIds(a,b) {
+  const ta=Date.parse(sessionTimestamp(a)),tb=Date.parse(sessionTimestamp(b));
+  const validA=Number.isFinite(ta),validB=Number.isFinite(tb);
+  if(validA&&validB&&ta!==tb) return tb-ta;
+  if(validA!==validB) return validA?-1:1;
+  return b.localeCompare(a);
+}
+function connectedReceiverName() {
+  return device?.gatt?.connected?device.name:null;
+}
+async function createRecordingSession(receiverName=recordingReceiverName) {
+  const previousTimestamp=Date.parse(sessionTimestamp(sessionId||""));
+  const timestamp=Math.max(new Date().getTime(),lastRecordingSessionTimestamp+1,
+    Number.isFinite(previousTimestamp)?previousTimestamp+1:0);
+  sessionId=createReceiverSessionId(receiverName,new Date(timestamp));
+  await dbPut("meta",{key:"current",value:sessionId});
+  lastRecordingSessionTimestamp=timestamp;
+  completedSession=false;
+  sessionPacketEstimateCount=0;
+  sessionUploadEstimatedBytes=emptyUploadPayloadBytes(sessionId);
+  return sessionId;
+}
+
+function cancelRecordingStart() {
+  if (!recordingStartPending || recordingStartBusy) return;
+  recordingStartPending = false;
+  $("statePill").textContent = "Not recording";
+  $("statePill").className = "pill";
+  stopGPS();
+  updateButtons();
+}
+
+function stopGPSAfterWrites() {
+  if (gpsStopPromise) return gpsStopPromise;
+  gpsStopPromise = (async () => {
+    while (writeJobs.size) {
+      await Promise.allSettled([...writeJobs]);
+    }
+    stopGPS();
+  })().finally(() => {
+    gpsStopPromise = null;
+    updateButtons();
+  });
+  return gpsStopPromise;
+}
+
+function stopRecord() {
+  if (!recording) return;
+  recording = false;
+  $("statePill").textContent = "Not recording";
+  $("statePill").className = "pill";
+  log("Recording stopped");
+  void stopGPSAfterWrites();
+  updateButtons();
+}
+
+function trackWrite(promise,session=sessionId) {
+  let tracked;
+  tracked=Promise.resolve(promise).catch(error=>{
+    const failures=recordingWriteFailures.get(session)||[];
+    failures.push(error);
+    recordingWriteFailures.set(session,failures);
+    log("Recording storage error: "+error.message);
+    stopRecord();
+  }).finally(()=>writeJobs.delete(tracked));
+  writeJobs.add(tracked);
+  return tracked;
+}
+
+function utf8ByteLength(value) {
+  return new TextEncoder().encode(value).length;
+}
+function uploadPacketRecord(point) {
+  const {
+    id:localId,session,raw_packet_hex,advertisement_public_key,
+    advertisement_signature_verified,candidate_repeater_keys,
+    candidate_repeater_names,identification_evidence,evidence_class,
+    direct_repeater_key,likely_last_hop_key,last_hop_hash,
+    last_hop_candidates,...rest
+  }=point;
+  return {...rest,node_id:rest.node_key||null};
+}
+function uploadTrackRecord(point) {
+  const {id:localId,session,...rest}=point;
+  return rest;
+}
+function emptyUploadPayloadBytes(id) {
+  return utf8ByteLength(JSON.stringify(uploadPayload(id,[],[])));
+}
+function estimatedUploadRowBytes(row) {
+  const bytes=utf8ByteLength(JSON.stringify(row));
+  return bytes+Math.ceil(bytes*0.1)+24;
+}
+function estimateUploadPayloadBytes(id,packets,track) {
+  return emptyUploadPayloadBytes(id)+
+    packets.reduce((total,row)=>total+estimatedUploadRowBytes(uploadPacketRecord(row)),0)+
+    track.reduce((total,row)=>total+estimatedUploadRowBytes(uploadTrackRecord(row)),0);
+}
+function sessionRotationThresholdReached() {
+  return sessionPacketEstimateCount>=MAX_SESSION_PACKETS||
+    sessionUploadEstimatedBytes>=SESSION_UPLOAD_SAFETY_BYTES;
+}
+function enqueueRecordingObservation(kind,point,force=false) {
+  if(!recording&&!force) return Promise.resolve();
+  if(sessionRotationPending) {
+    rotationObservationBuffer.push({kind,point});
+    return Promise.resolve();
+  }
+  point.session=sessionId;
+  const observationSession=sessionId;
+  sessionUploadEstimatedBytes+=estimatedUploadRowBytes(
+    kind==="packet"?uploadPacketRecord(point):uploadTrackRecord(point));
+  if(kind==="packet") sessionPacketEstimateCount++;
+  const write=trackWrite(
+    kind==="packet"?savePacket(point):saveTrackPoint(point),
+    observationSession
+  );
+  if(sessionRotationThresholdReached()) {
+    void scheduleSessionRotation();
+  }
+  return write;
+}
+function scheduleSessionRotation() {
+  sessionRotationPending=true;
+  if(sessionRotationPromise) return sessionRotationPromise;
+  sessionRotationPromise=rotateRecordingSessions().catch(error=>{
+    log("Session rotation failed: "+error.message);
+    recording=false;
+    $("statePill").textContent="Recording stopped — storage error";
+    $("statePill").className="pill";
+  }).finally(()=>{
+    sessionRotationPromise=null;
+    updateButtons();
+  });
+  return sessionRotationPromise;
+}
+async function waitForRecordingWrites() {
+  while(writeJobs.size) {
+    await Promise.allSettled([...writeJobs]);
+  }
+}
+async function waitForSessionWrites(id) {
+  await waitForRecordingWrites();
+  const failures=recordingWriteFailures.get(id);
+  if(failures?.length) {
+    throw new Error(`Storage write failed for session ${id}: ${failures[0].message}`);
+  }
+}
+async function markCompletedSessionPending(id) {
+  await dbPut("meta",{key:"pending:"+id,value:id});
+  await refreshPending();
+  await refreshSessionManager();
+}
+function resetRotatedSessionView() {
+  packetCount=0;
+  trackCount=0;
+  noGps=0;
+  rxCount=0;
+  sessionPacketEstimateCount=0;
+  sessionUploadEstimatedBytes=emptyUploadPayloadBytes(sessionId);
+  updateCounts();
+  $("rxCount").textContent="0";
+  $("packetRows").textContent="";
+  currentSessionPackets=[];
+  rebuildObservationCounts();
+  if(packetLayer) packetLayer.clearLayers();
+  if(trackLine) trackLine.setLatLngs([]);
+  $("sessionStatus").textContent=sessionDisplayName(sessionId);
+}
+async function rotateRecordingSessions() {
+  while(sessionRotationPending) {
+    const completedId=sessionId;
+    await waitForSessionWrites(completedId);
+    await markCompletedSessionPending(completedId);
+    completedSession=true;
+    if(!recording&&!rotationObservationBuffer.length) {
+      sessionRotationPending=false;
+      break;
+    }
+    await createRecordingSession(recordingReceiverName);
+    resetRotatedSessionView();
+    const buffered=rotationObservationBuffer.splice(0);
+    sessionRotationPending=false;
+    for(const observation of buffered) {
+      enqueueRecordingObservation(observation.kind,observation.point,true);
+    }
+    await waitForSessionWrites(sessionId);
+    if(!recording||sessionRotationThresholdReached()) {
+      if(recording) {
+        sessionRotationPending=true;
+        continue;
+      }
+      await markCompletedSessionPending(sessionId);
+      completedSession=true;
+      break;
+    }
+  }
+  void syncPending();
+}
+
+async function stopAndSync() {
+  if (recordingStopBusy) return;
+  if (recordingStartPending) {
+    cancelRecordingStart();
+    return;
+  }
+  if (!recording) return;
+  recordingStopBusy = true;
+  stopRecord();
+  try {
+    if(sessionRotationPromise) await sessionRotationPromise;
+    const completedId = sessionId;
+    await waitForSessionWrites(completedId);
+    await stopGPSAfterWrites();
+    // Wait for any GPS write that began just before Stop.
+    await new Promise(resolve => setTimeout(resolve, 150));
+    await waitForSessionWrites(completedId);
+    await dbPut("meta", {key:"pending:" + completedId, value:completedId});
+    completedSession = true;
+    await refreshPending();
+    await refreshSessionManager();
+    await syncPending();
+  } catch(e) {
+    syncState("Pending - " + e.message);
+  } finally {
+    recordingStopBusy = false;
+    updateButtons();
+  }
+}
+
+/* Export */
+
+let exportGeneration = 0;
+let exportActionPanel = null;
+
+function csv(rows, fields) {
+  const serialize = value => value == null ? "" :
+    typeof value === "object" ? JSON.stringify(value) : String(value);
+  return [
+    fields.join(","),
+    ...rows.map(row =>
+      fields.map(key =>
+        '"' +
+        serialize(row[key]).replace(/"/g, '""') +
+        '"'
+      ).join(",")
+    )
+  ].join("\r\n");
+}
+
+function clearExportActionPanel() {
+  if (exportActionPanel) {
+    exportActionPanel.remove();
+    exportActionPanel = null;
+  }
+}
+
+function saveFile(name, contents, mime) {
+  const file = new File(
+    [contents],
+    name,
+    { type: mime }
+  );
+
+  const url = URL.createObjectURL(file);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 60000);
+
+  clearExportActionPanel();
+  const panel = document.createElement("div");
+  panel.className = "panel";
+
+  const message = document.createElement("p");
+  message.className = "foot";
+  message.textContent = "Export ready: " + name + ". Choose Download or Share.";
+  panel.appendChild(message);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const download = document.createElement("a");
+  download.className = "export-download";
+  download.href = url;
+  download.download = name;
+  download.textContent = "Download";
+  download.addEventListener("click", () => {
+    log("Download requested (completion cannot be confirmed): " + name);
+  });
+  actions.appendChild(download);
+
+  let canShareFile = false;
+  if (typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function") {
+    try {
+      canShareFile = navigator.canShare({ files: [file] });
+    } catch (error) {
+      log("Share unavailable for this file; use Download.");
+    }
+  }
+
+  if (canShareFile) {
+    const share = document.createElement("button");
+    share.type = "button";
+    share.className = "secondary";
+    share.textContent = "Share";
+    share.addEventListener("click", () => {
+      let sharePromise;
+      try {
+        sharePromise = navigator.share({
+          files: [file],
+          title: "MeshCore WarDriver export"
+        });
+      } catch (error) {
+        log("Share failed: " +
+          ((error && error.message) || String(error)));
+        return;
+      }
+
+      Promise.resolve(sharePromise).then(() => {
+        log("Share completed: " + name);
+      }).catch(error => {
+        if (error && error.name === "AbortError") {
+          log("Share cancelled: " + name);
+          return;
+        }
+        log("Share failed: " +
+          ((error && error.message) || String(error)));
+      });
+    });
+    actions.appendChild(share);
+  }
+
+  const dismiss = document.createElement("button");
+  dismiss.type = "button";
+  dismiss.className = "secondary";
+  dismiss.textContent = "Dismiss";
+  dismiss.addEventListener("click", () => {
+    clearExportActionPanel();
+    log("Export dismissed: " + name);
+  });
+  actions.appendChild(dismiss);
+
+  panel.appendChild(actions);
+  $("csv").parentElement.insertAdjacentElement("afterend", panel);
+  exportActionPanel = panel;
+  log("Export ready: " + name);
+}
+
+async function exportData(kind) {
+  const generation = ++exportGeneration;
+  clearExportActionPanel();
+
+  if (!db) {
+    log("Storage unavailable");
+    return;
+  }
+
+  log("Preparing " + kind + " export");
+  try {
+    const packets = await dbAll("packets");
+    const track = await dbAll("track");
+    if (generation !== exportGeneration) return;
+    const exportPackets = packets.map(point => enrichPacketEvidence({...point}));
+
+    const prefix =
+      "MeshCore-WarDriver-" +
+      sessionId.replace(/[:.]/g, "-");
+
+    if (kind === "packets") {
+      if (!packets.length) {
+        log("No packets to export");
+        return;
+      }
+
+      await saveFile(
+        prefix + "-packets.csv",
+        csv(exportPackets, [
+          "timestamp",
+          "lat",
+          "lon",
+          "accuracy_m",
+          "fix_age_ms",
+          "rssi",
+          "snr",
+          "node_key",
+          "identity_basis",
+          "identification_evidence",
+          "evidence_class",
+          "direct_repeater_key",
+          "likely_last_hop_key",
+          "last_hop_hash",
+          "last_hop_candidates",
+          "advertisement_public_key",
+          "advertisement_signature_verified",
+          "route_hash_width",
+          "route_type",
+          "route_hops",
+          "route_candidates",
+          "candidate_repeater_keys",
+          "candidate_repeater_names",
+          "payload_hex"
+        ]),
+        "text/csv"
+      );
+
+    } else if (kind === "track") {
+      if (!track.length) {
+        log("No GPS track to export");
+        return;
+      }
+
+      await saveFile(
+        prefix + "-track.csv",
+        csv(track, [
+          "timestamp",
+          "lat",
+          "lon",
+          "accuracy_m",
+          "speed_kmh"
+        ]),
+        "text/csv"
+      );
+
+    } else {
+      const features = [
+        ...track.filter(p => p.lat != null).map(p => ({
+          type: "Feature",
+          geometry: {
+            type: "Point",
+            coordinates: [p.lon, p.lat]
+          },
+          properties: {
+            kind: "track",
+            timestamp: p.timestamp,
+            accuracy_m: p.accuracy_m
+          }
+        })),
+
+        ...exportPackets.filter(p => p.lat != null).map(p => ({
+          type: "Feature",
+          geometry: {
+            type: "Point",
+            coordinates: [p.lon, p.lat]
+          },
+          properties: {
+            kind: "reception",
+            timestamp: p.timestamp,
+            rssi_dbm: p.rssi,
+            snr_db: p.snr,
+            node_key: p.node_key || null,
+            identity_basis: p.identity_basis || "unknown",
+            identification_evidence: p.identification_evidence || "unknown",
+            evidence_class: p.evidence_class || "unknown",
+            direct_repeater_key: p.direct_repeater_key || null,
+            likely_last_hop_key: p.likely_last_hop_key || null,
+            last_hop_hash: p.last_hop_hash || null,
+            last_hop_candidates: p.last_hop_candidates || [],
+            advertisement_public_key: p.advertisement_public_key || null,
+            advertisement_signature_verified: p.advertisement_signature_verified ?? null,
+            route_hash_width: p.route_hash_width ?? null,
+            route_type: p.route_type ?? null,
+            route_hops: p.route_hops || [],
+            route_candidates: p.route_candidates || [],
+            candidate_repeater_keys: p.candidate_repeater_keys || [],
+            candidate_repeater_names: p.candidate_repeater_names || [],
+            payload_hex: p.payload_hex || null,
+            accuracy_m: p.accuracy_m
+          }
+        }))
+      ];
+
+      if (!features.length) {
+        log("No mapped points to export");
+        return;
+      }
+
+      await saveFile(
+        prefix + ".geojson",
+        JSON.stringify({
+          type: "FeatureCollection",
+          features
+        }),
+        "application/geo+json"
+      );
+    }
+
+  } catch (error) {
+    log("Export failed: " + error.message);
+  }
+}
+
+/* New session */
+
+async function newSession() {
+  const message =
+    "Start a new session?\n\n" +
+    "Existing data will remain stored, but only " +
+    "the new session will be shown and exported.\n\n" +
+    "Export your current session first.";
+
+  if (!confirm(message)) return;
+
+  if (recording || recordingStartPending || recordingStartBusy ||
+      recordingStopBusy || syncBusy || managerUploadingId!==null) {
+    alert("Stop recording and wait for GPS or sync before creating a new session.");
+    return;
+  }
+  try {
+    completedSession = true;
+
+    packetCount = 0;
+    trackCount = 0;
+    noGps = 0;
+    rxCount = 0;
+    lastTrackAt = 0;
+
+    updateCounts();
+
+    $("rxCount").textContent = "0";
+    $("packetRows").textContent = "";
+
+    currentSessionPackets = [];
+    rebuildObservationCounts();
+    nodeDirectory.clear(); renderNodes();
+    if (packetLayer) packetLayer.clearLayers();
+    if (trackLine) trackLine.setLatLngs([]);
+
+    $("sessionStatus").textContent = "Ready for recording";
+
+    log("New session started");
+    await refreshSessionManager();
+
+  } catch (error) {
+    log("New session error: " + error.message);
+  }
+}
+
+
+/* Server sync: only completed sessions, never raw live BLE streaming. */
+function syncState(message) {
+  $("syncStatus").textContent = message;
+  const badge = $("syncBadge");
+  const detail = String(message || "");
+  const normalized = detail.toLowerCase();
+  const pending = Number($("pendingCount").textContent) || 0;
+  let state = "pending";
+  let label;
+
+  if (normalized.includes("failed")) {
+    state = "failed";
+    label = "Upload failed";
+  } else if (normalized.includes("uploading")) {
+    state = "uploading";
+    label = "Uploading";
+  } else if (normalized.includes("storage unavailable")) {
+    state = "failed";
+    label = "Storage unavailable";
+  } else if (!syncUrl.trim() || normalized.includes("not configured") ||
+      normalized.includes("set server url")) {
+    label = "Server not configured";
+  } else if (pending > 0) {
+    label = uploadToken ? "Pending upload" : "Pending upload · add token";
+  } else if (normalized === "synced" || normalized === "all synced") {
+    state = "synced";
+    label = "All synced";
+  } else {
+    label = "No pending uploads";
+  }
+
+  if (pending > 0) {
+    label += ` · ${pending} pending session${pending === 1 ? "" : "s"}`;
+  }
+  badge.className = `sync-badge--${state}`;
+  badge.textContent = label;
+}
+function serverBase() {
+  const u = new URL(syncUrl.trim());
+  if (u.protocol !== "https:") throw new Error("HTTPS URL required");
+  if (u.username || u.password || u.search || u.hash) throw new Error("Use server base URL only");
+  return u.origin + u.pathname.replace(/\/+$/, "");
+}
+async function pendingIds() {
+  if (!db) return [];
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction("meta").objectStore("meta").getAll();
+    req.onsuccess=()=>resolve(req.result
+      .filter(x=>x.key.startsWith("pending:")).map(x=>x.value));
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function refreshPending() {
+  const ids=await pendingIds();
+  $("pendingCount").textContent=ids.length;
+  syncState($("syncStatus").textContent);
+  return ids;
+}
+function dbAllFor(store,id) {
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction(store).objectStore(store).index("session").getAll(id);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+function dbCountFor(store,id) {
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction(store).objectStore(store).index("session").count(id);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+function indexedSessionIds(store) {
+  return new Promise((resolve,reject)=>{
+    const ids=new Set();
+    const req=db.transaction(store).objectStore(store).index("session").openKeyCursor();
+    req.onsuccess=()=>{
+      const cursor=req.result;
+      if(!cursor) {resolve([...ids]);return;}
+      if(typeof cursor.key==="string") ids.add(cursor.key);
+      cursor.continue();
+    };
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function sessionCatalog() {
+  const [packetIds,trackIds,metadata]=await Promise.all([
+    indexedSessionIds("packets"),indexedSessionIds("track"),
+    new Promise((resolve,reject)=>{
+      const req=db.transaction("meta").objectStore("meta").getAll();
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    })
+  ]);
+  const ids=new Set([...packetIds,...trackIds]);
+  const pending=new Map(),synced=new Map(),acks=new Map(),checks=new Map();
+  for(const item of metadata) {
+    if(item.key==="current" && typeof item.value==="string") ids.add(item.value);
+    else if(item.key.startsWith("pending:")) {
+      const id=typeof item.value==="string"?item.value:item.key.slice(8);
+      ids.add(id);pending.set(id,item.value);
+    } else if(item.key.startsWith("synced:")) {
+      const id=item.key.slice(7);ids.add(id);synced.set(id,item.value);
+    } else if(item.key.startsWith("upload_ack:")) {
+      const id=item.key.slice(11);ids.add(id);acks.set(id,item.value);
+    } else if(item.key.startsWith("server_check:")) {
+      checks.set(item.key.slice(13),item.value);
+    }
+  }
+  const sessions=await Promise.all([...ids].map(async id=>{
+    const [packets,track]=await Promise.all([
+      dbCountFor("packets",id),dbCountFor("track",id)
+    ]);
+    return {id,packets,track,pending:pending.has(id),synced:synced.has(id),
+      ack:acks.get(id)||null,check:checks.get(id)||null};
+  }));
+  sessions.sort((a,b)=>compareSessionIds(a.id,b.id));
+  return sessions;
+}
+const sessionVerification=new Map();
+function formattedSessionDate(id) {
+  const date=new Date(sessionTimestamp(id));
+  return Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
+}
+function activeSession(id) {
+  return id===sessionId && (recording || recordingStartPending ||
+    recordingStartBusy || (recordingStopBusy&&!completedSession) ||
+    sessionRotationPending ||
+    (!completedSession&&packetCount===0&&trackCount===0));
+}
+function usableServerBase() {
+  try { return serverBase(); } catch { return ""; }
+}
+function verificationFor(session) {
+  const result=sessionVerification.get(session.id)||session.check;
+  const base=usableServerBase();
+  if(!result || result.serverBase!==base ||
+      result.localPackets!==session.packets || result.localTrack!==session.track) {
+    return {status:"Not checked"};
+  }
+  return result;
+}
+function appendSessionRow(card,label,value) {
+  const row=document.createElement("div");
+  row.className="row";
+  const name=document.createElement("span");
+  name.textContent=label;
+  const content=document.createElement("b");
+  content.textContent=String(value);
+  row.append(name,content);
+  card.append(row);
+}
+function renderSessionManager(sessions) {
+  const list=$("sessionList");
+  list.replaceChildren();
+  $("sessionManagerStatus").textContent=
+    `${sessions.length} locally saved session${sessions.length===1?"":"s"}`;
+  if(!sessions.length) {
+    const empty=document.createElement("p");
+    empty.className="foot";
+    empty.textContent="No saved sessions found.";
+    list.append(empty);
+    return;
+  }
+  for(const session of sessions) {
+    const card=document.createElement("article");
+    card.className="session-card";
+    const title=document.createElement("h4");
+    title.textContent=`${session.id} · ${formattedSessionDate(session.id)}`;
+    card.append(title);
+    appendSessionRow(card,"Receiver",sessionReceiverName(session.id)||"Not recorded (historical)");
+    appendSessionRow(card,"Radio packets",session.packets);
+    appendSessionRow(card,"GPS track points",session.track);
+    const localStatus=managerUploadingId===session.id?"Uploading":
+      session.pending?"Upload pending":
+      session.ack?.status==="already_exists"?"Already exists; verification pending":
+      session.ack?"Upload acknowledged; verification pending":
+      session.synced?"Synced marker (not server-verified)":"Not uploaded";
+    appendSessionRow(card,"Local upload status",localStatus);
+    const check=verificationFor(session);
+    appendSessionRow(card,"Server verification",check.status);
+    if(Number.isInteger(check.serverPackets)&&Number.isInteger(check.serverTrack)) {
+      appendSessionRow(card,"Counts (local / server)",
+        `${session.packets}/${check.serverPackets} packets · ${session.track}/${check.serverTrack} track`);
+    }
+    if(check.checkedAt) appendSessionRow(card,"Last checked",
+      new Date(check.checkedAt).toLocaleString());
+    const actions=document.createElement("div");
+    actions.className="actions";
+    const verify=document.createElement("button");
+    verify.type="button";
+    verify.className="secondary";
+    verify.textContent="Verify";
+    verify.disabled=managerVerifying||syncBusy||managerUploadingId!==null;
+    verify.onclick=()=>void verifyOneSession(session.id);
+    const upload=document.createElement("button");
+    upload.type="button";
+    upload.textContent=session.ack?"Retry verification":
+      check.status==="Verification unavailable"||
+      check.status.startsWith("Not confirmed")?
+      "Manual upload (unverified)":"Upload / Retry";
+    upload.disabled=managerVerifying||syncBusy||managerUploadingId!==null||
+      activeSession(session.id);
+    if(activeSession(session.id)) upload.title="Stop recording and complete this session before uploading.";
+    upload.onclick=()=>void uploadManagedSession(session.id);
+    actions.append(verify,upload);
+    card.append(actions);
+    list.append(card);
+  }
+}
+async function refreshSessionManager() {
+  if(!db) return;
+  const sessions=await sessionCatalog();
+  const countLabel = $("sessionManagerCount");
+  if (countLabel) {
+    countLabel.textContent =
+      `${sessions.length} saved`;
+ }
+  for(const session of sessions) {
+    if(session.check && session.check.serverBase===usableServerBase() &&
+        session.check.localPackets===session.packets &&
+        session.check.localTrack===session.track) {
+      sessionVerification.set(session.id,session.check);
+    }
+  }
+  renderSessionManager(sessions);
+}
+function serverRowsFromResponse(data) {
+  const rows=Array.isArray(data)?data:data?.sessions;
+  if(!Array.isArray(rows) || rows.some(row=>!row || typeof row!=="object" ||
+      typeof row.id!=="string")) {
+    throw new Error("Invalid session list response");
+  }
+  return rows;
+}
+async function fetchServerSessions(base=serverBase()) {
+  const headers=uploadToken?{"Authorization":"Bearer "+uploadToken}:{};
+  const response=await fetch(base+"/api/sessions",{
+    method:"GET",headers,cache:"no-store"
+  });
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  return serverRowsFromResponse(await response.json());
+}
+function serverEntryFor(rows,id) {
+  return rows.find(row=>row.id===id)||null;
+}
+function classifyServerEntry(entry,localPackets,localTrack) {
+  if(!entry) return {status:"Missing"};
+  const packets=Number(entry.packets),track=Number(entry.track);
+  if(!Number.isInteger(packets)||packets<0||!Number.isInteger(track)||track<0) {
+    return {status:"Verification unavailable"};
+  }
+  return {status:packets===localPackets&&track===localTrack?
+    "Verified":"Count mismatch",serverPackets:packets,serverTrack:track};
+}
+async function recordVerification(id,localPackets,localTrack,result,base) {
+  const value={...result,localPackets,localTrack,serverBase:base,
+    checkedAt:new Date().toISOString()};
+  sessionVerification.set(id,value);
+  await dbPut("meta",{key:"server_check:"+id,value});
+  return value;
+}
+async function markSessionVerified(id) {
+  await deleteMeta("pending:"+id);
+  await deleteMeta("upload_ack:"+id);
+  await dbPut("meta",{key:"synced:"+id,value:new Date().toISOString()});
+  await refreshPending();
+}
+async function setSessionVerificationUnavailable(id,message) {
+  const counts=await Promise.all([
+    dbCountFor("packets",id),dbCountFor("track",id)
+  ]);
+  const value={status:"Verification unavailable",localPackets:counts[0],
+    localTrack:counts[1],serverBase:usableServerBase(),detail:message,
+    checkedAt:new Date().toISOString()};
+  sessionVerification.set(id,value);
+  await dbPut("meta",{key:"server_check:"+id,value});
+}
+async function verifyOneSession(id) {
+  if(managerVerifying||syncBusy||managerUploadingId!==null) return;
+  managerVerifying=true;
+  try {
+    const base=serverBase();
+    const [rows,packets,track]=await Promise.all([
+      fetchServerSessions(base),dbCountFor("packets",id),dbCountFor("track",id)
+    ]);
+    const result=classifyServerEntry(serverEntryFor(rows,id),packets,track);
+    if(result.status==="Missing"&&rows.length>=500) {
+      result.status="Not confirmed — server list limit";
+    }
+    await recordVerification(id,packets,track,result,base);
+    if(result.status==="Verified") await markSessionVerified(id);
+    $("sessionManagerStatus").textContent=`Verification complete for ${id}`;
+  } catch(error) {
+    await setSessionVerificationUnavailable(id,error.message);
+    $("sessionManagerStatus").textContent=`Verification unavailable: ${error.message}`;
+  } finally {
+    managerVerifying=false;
+    await refreshSessionManager();
+  }
+}
+async function verifyAllSessions() {
+  if(managerVerifying||syncBusy||managerUploadingId!==null) return;
+  managerVerifying=true;
+  try {
+    const base=serverBase();
+    const sessions=await sessionCatalog();
+    if(!sessions.length) {
+      renderSessionManager(sessions);
+      return;
+    }
+    const rows=await fetchServerSessions(base);
+    for(const session of sessions) {
+      const result=classifyServerEntry(
+        serverEntryFor(rows,session.id),session.packets,session.track);
+      if(result.status==="Missing"&&rows.length>=500) {
+        result.status="Not confirmed — server list limit";
+      }
+      await recordVerification(session.id,session.packets,session.track,result,base);
+      if(result.status==="Verified") await markSessionVerified(session.id);
+    }
+    $("sessionManagerStatus").textContent=
+      `Checked ${sessions.length} session${sessions.length===1?"":"s"} using one server-list request`;
+  } catch(error) {
+    const sessions=await sessionCatalog();
+    await Promise.all(sessions.map(session=>
+      setSessionVerificationUnavailable(session.id,error.message)));
+    $("sessionManagerStatus").textContent=`Verification unavailable: ${error.message}`;
+  } finally {
+    managerVerifying=false;
+    await refreshSessionManager();
+  }
+}
+function uploadPayload(id,packets,track) {
+  return {session_id:id,source:"WarDriver-v0.7.8.1",
+    packets:packets.map(uploadPacketRecord),
+    track:track.map(uploadTrackRecord)};
+}
+async function postSession(id,packets,track,base=serverBase()) {
+  const body=JSON.stringify(uploadPayload(id,packets,track));
+  if(utf8ByteLength(body)>MAX_SESSION_UPLOAD_BYTES) {
+    throw new Error("Session upload payload exceeds the 5 MB server limit; local data and pending marker were retained.");
+  }
+  const response=await fetch(base+"/api/sessions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json",
+      "Authorization":"Bearer "+uploadToken},
+    body,
+    cache:"no-store"
+  });
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  const result=await response.json();
+  if(result.status!=="saved"&&result.status!=="already_exists") {
+    throw new Error("Unexpected server acknowledgement");
+  }
+  return result.status;
+}
+async function finishPostWithVerification(id,localPackets,localTrack,ackStatus,base) {
+  await dbPut("meta",{key:"upload_ack:"+id,value:{
+    status:ackStatus,at:new Date().toISOString()
+  }});
+  try {
+    const rows=await fetchServerSessions(base);
+    let result=classifyServerEntry(serverEntryFor(rows,id),localPackets,localTrack);
+    if(result.status==="Missing"&&rows.length>=500) {
+      result.status="Not confirmed — server list limit";
+    } else if(result.status==="Missing") {
+      result.status="Verification unavailable";
+    }
+    await recordVerification(id,localPackets,localTrack,result,base);
+    if(result.status==="Verified") await markSessionVerified(id);
+    return result;
+  } catch(error) {
+    await setSessionVerificationUnavailable(id,error.message);
+    return {status:"Verification unavailable",detail:error.message};
+  }
+}
+async function attemptSessionUpload(id,{manual=false,knownRows=null,base=serverBase()}={}) {
+  if(activeSession(id)) throw new Error("The current active session cannot be uploaded.");
+  const [localPackets,localTrack]=await Promise.all([
+    dbCountFor("packets",id),dbCountFor("track",id)
+  ]);
+  const previousAck=await dbGet("meta","upload_ack:"+id);
+  let rows=knownRows;
+  let unverifiedReason="";
+  if(!rows) {
+    try { rows=await fetchServerSessions(base); }
+    catch(error) {
+      await setSessionVerificationUnavailable(id,error.message);
+      if(!manual) {
+        return {status:"Verification unavailable"};
+      }
+      unverifiedReason=`Server verification failed (${error.message}).`;
+    }
+  }
+  if(rows) {
+    const existing=serverEntryFor(rows,id);
+    if(existing) {
+      const result=classifyServerEntry(existing,localPackets,localTrack);
+      await recordVerification(id,localPackets,localTrack,result,base);
+      if(result.status==="Verified") {
+        await markSessionVerified(id);
+        return result;
+      }
+      if(result.status==="Count mismatch") return result;
+      unverifiedReason="Server returned this ID with unreadable counts.";
+    } else if(rows.length>=500) {
+      unverifiedReason="The server list reached its 500-session limit; the ID is not confirmed.";
+      await recordVerification(id,localPackets,localTrack,{
+        status:"Not confirmed — server list limit"
+      },base);
+      if(!manual) return {status:"Not confirmed — server list limit"};
+    } else {
+      await recordVerification(id,localPackets,localTrack,{status:"Missing"},base);
+    }
+  }
+  const confirmedMissing=manual&&Array.isArray(rows)&&rows.length<500&&
+    !serverEntryFor(rows,id);
+  if(previousAck&&!confirmedMissing) {
+    const result={status:rows?.length>=500?
+      "Not confirmed — server list limit":"Verification unavailable"};
+    await recordVerification(id,localPackets,localTrack,result,base);
+    return result;
+  }
+  if(!uploadToken) throw new Error("Upload token missing. Set the token in Settings first.");
+  if(unverifiedReason) {
+    if(!manual) return {status:"Verification unavailable"};
+    if(!confirm(`${unverifiedReason}\n\nAttempt a manual upload without confirming whether this session already exists?`)) {
+      return {status:"Verification unavailable"};
+    }
+  }
+  await dbPut("meta",{key:"pending:"+id,value:id});
+  await refreshPending();
+  const [packets,track]=await Promise.all([
+    dbAllFor("packets",id),dbAllFor("track",id)
+  ]);
+  const ackStatus=await postSession(id,packets,track,base);
+  const result=await finishPostWithVerification(
+    id,localPackets,localTrack,ackStatus,base);
+  await refreshSessionManager();
+  return result;
+}
+async function uploadManagedSession(id) {
+  if(managerVerifying||managerUploadingId!==null||syncBusy) return;
+  if(activeSession(id)) {
+    $("sessionManagerStatus").textContent=
+      "Stop and complete the active recording before uploading it.";
+    return;
+  }
+  managerUploadingId=id;
+  try {
+    renderSessionManager(await sessionCatalog());
+    const result=await attemptSessionUpload(id,{manual:true});
+    $("sessionManagerStatus").textContent=
+      result.status==="Verified"?"Session verified on server":
+      result.status==="Count mismatch"?"Count mismatch — session was not overwritten":
+      result.status;
+  } catch(error) {
+    $("sessionManagerStatus").textContent=error.message;
+    log("Session upload failed: "+error.message);
+  } finally {
+    managerUploadingId=null;
+    await refreshSessionManager();
+    if(syncQueued) {
+      syncQueued=false;
+      setTimeout(()=>void syncPending(),0);
+    }
+  }
+}
+function deleteMeta(key) {
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction("meta","readwrite").objectStore("meta").delete(key);
+    req.onsuccess=()=>resolve();
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function syncPending() {
+  if (syncBusy||managerUploadingId!==null) {
+    syncQueued=true;
+    return;
+  }
+  syncQueued=false;
+  syncBusy=true;
+  let ids=[];
+  let serverListLoaded=false;
+  try {
+    if (!db) {syncState("Storage unavailable");return;}
+    ids=await refreshPending();
+    if (!syncUrl.trim()) {syncState("Server not configured");return;}
+    if (!ids.length) {syncState("No pending uploads");return;}
+    if (!uploadToken) {syncState("Pending - enter token");return;}
+    const base=serverBase();
+    const rows=await fetchServerSessions(base);
+    serverListLoaded=true;
+    for (const id of ids) {
+      if(activeSession(id)) continue;
+      syncState("Uploading...");
+      const [localPackets,localTrack,ack]=await Promise.all([
+        dbCountFor("packets",id),dbCountFor("track",id),dbGet("meta","upload_ack:"+id)
+      ]);
+      const existing=serverEntryFor(rows,id);
+      if(existing) {
+        const result=classifyServerEntry(existing,localPackets,localTrack);
+        await recordVerification(id,localPackets,localTrack,result,base);
+        if(result.status==="Verified") await markSessionVerified(id);
+        else syncState(result.status==="Count mismatch"?
+          "Pending - server count mismatch":"Pending - verification unavailable");
+        continue;
+      }
+      if(rows.length>=500) {
+        await recordVerification(id,localPackets,localTrack,{
+          status:"Not confirmed — server list limit"
+        },base);
+        syncState("Pending - server list limit");
+        continue;
+      }
+      if(ack) {
+        await recordVerification(id,localPackets,localTrack,{
+          status:"Verification unavailable"
+        },base);
+        syncState("Pending - awaiting server verification");
+        continue;
+      }
+      managerUploadingId=id;
+      managerUploadAutomatic=true;
+      try {
+        await refreshSessionManager();
+        const result=await attemptSessionUpload(id,{knownRows:rows,base});
+        if(result.status==="Verified") log("Verified session "+id);
+        else if(result.status==="Count mismatch") syncState("Pending - server count mismatch");
+      } finally {
+        managerUploadingId=null;
+        managerUploadAutomatic=false;
+      }
+    }
+    await refreshPending();
+    const remaining=await pendingIds();
+    syncState(remaining.length?"Pending - verification or upload required":"All synced");
+  } catch(e) {
+    syncState("Pending - verification or upload failed");
+    log("Sync error: "+e.message);
+    if(!serverListLoaded) {
+      await Promise.all(ids.map(id=>setSessionVerificationUnavailable(id,e.message)));
+    }
+  } finally {
+    syncBusy=false;
+    managerUploadAutomatic=false;
+    try {
+      if(db) {
+        await refreshPending();
+        await refreshSessionManager();
+      }
+    } finally {
+      if(syncQueued) {
+        syncQueued=false;
+        setTimeout(()=>void syncPending(),0);
+      }
+    }
+  }
+}
+
+/* One-button connection and recording controls */
+function updateButtons() {
+  const connected = Boolean(device?.gatt?.connected);
+  const reconnectPending = reconnectTimer !== null;
+  const ble = $("connect");
+  ble.textContent = bleBusy ? "Connecting..." :
+    connected ? "Node connected" :
+    reconnectPending ? "Cancel reconnect" : "Connect Node";
+  ble.className = connected ? "active-on" : "";
+  ble.disabled = bleBusy || connected;
+  const disconnect = $("disconnectNode");
+  disconnect.disabled = !connected || bleBusy || recording ||
+    recordingStartPending || recordingStartBusy || recordingStopBusy ||
+    sessionRotationPending || Boolean(gpsStopPromise);
+
+  const rec = $("recordBtn");
+  rec.textContent = recording ? "Stop Recording" :
+    recordingStartPending ? "Cancel GPS wait" : "Start Recording";
+  rec.className = recording ? "active-stop" : "";
+  rec.setAttribute("aria-pressed", String(recording));
+  rec.disabled = recordingStartBusy || recordingStopBusy ||
+    (managerUploadingId!==null&&!managerUploadAutomatic) ||
+    Boolean(gpsStopPromise);
+  ble.setAttribute("aria-pressed", String(connected));
+}
+
+$("connect").onclick = () => {
+  if (device?.gatt?.connected) return;
+  if (reconnectTimer !== null) {
+    reconnectEnabled = false;
+    reconnectAttempts = 0;
+    cancelReconnect();
+    $("bleStatus").textContent = "Disconnected";
+    log("Automatic reconnect cancelled");
+    updateButtons();
+  } else {
+    connect(true);
+  }
+};
+$("disconnectNode").onclick = () => {
+  if (!device?.gatt?.connected || recording || recordingStartPending ||
+      recordingStartBusy || recordingStopBusy || sessionRotationPending || gpsStopPromise) return;
+  if (!confirm("Disconnect from the MeshCore receiver?")) return;
+  reconnectEnabled = false;
+  reconnectAttempts = 0;
+  cancelReconnect();
+  device.gatt.disconnect();
+  updateButtons();
+};
+$("reconnect").onclick = () => {
+  if (device?.gatt?.connected) {
+    log("Node is already connected");
+  } else {
+    forcePickerNext = false;
+    connect(true);
+  }
+};
+$("recordBtn").onclick = () => {
+  if (recording) stopAndSync();
+  else if (recordingStartPending) cancelRecordingStart();
+  else startRecord();
+};
+
+$("follow").onclick = () => {
+  follow = !follow;
+
+  $("follow").textContent =
+    "Follow GPS: " + (follow ? "On" : "Off");
+
+  if (follow && fix && map) {
+    map.setView(
+      [fix.lat, fix.lon],
+      Math.max(map.getZoom(), 15)
+    );
+  }
+};
+
+$("csv").onclick = () => exportData("packets");
+$("trackCsv").onclick = () => exportData("track");
+$("geo").onclick = () => exportData("geo");
+
+$("newSession").onclick = newSession;
+$("repeaterSearch").addEventListener("input", () => {
+  renderRepeaterResults($("repeaterSearch").value);
+});
+$("clearRepeaterSearch").onclick = () => {
+  $("repeaterSearch").value = "";
+  renderRepeaterResults("");
+  $("repeaterSearch").focus();
+};
+$("clearSelectedRepeater").onclick = clearRepeaterSelection;
+document.querySelectorAll("[data-evidence-mode]").forEach(button => {
+  button.onclick = () => {
+    evidenceMode = button.dataset.evidenceMode;
+    document.querySelectorAll("[data-evidence-mode]").forEach(option => {
+      const active = option === button;
+      option.classList.toggle("active", active);
+      option.setAttribute("aria-pressed", String(active));
+    });
+    renderPacketLayer();
+    updateSelectionSummary();
+  };
+});
+$("repeaterImport").onchange = async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (repeaterSyncRunning) { alert("Wait for directory sync to finish."); event.target.value = ""; return; }
+  repeaterSyncGeneration++;
+  try {
+    if (file.size > 15 * 1024 * 1024) throw new Error("File exceeds 15 MB");
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.discovered_contacts))
+      throw new Error("Expected discovered_contacts array");
+    const repeaters = data.discovered_contacts.filter(e => Number(e?.type) === 2);
+    installRepeaterDirectory(repeaters);
+    await dbPut("meta", {key:"repeater_directory", value:[...repeaterDirectory.values()].map(r => ({
+      type:2, name:r.name, public_key:r.key, latitude:r.lat, longitude:r.lon
+    }))});
+    $("packetRows").replaceChildren();
+    currentSessionPackets.slice(-30).forEach(addRow);
+    log(`Imported ${repeaterDirectory.size} repeaters; other contacts excluded`);
+  } catch (error) {
+    log("Repeater import failed: " + error.message);
+    alert("Import failed: " + error.message);
+  }
+  event.target.value = "";
+};
+$("repeaterSyncNow").onclick = () => {
+  if (!repeaterSyncEnabled()) {
+    updateRepeaterSyncControls("Enable auto-sync first");
+    return;
+  }
+  void syncRepeaterDirectory(true);
+};
+$("repeaterAutoSync").onclick = () => {
+  const enabled = !repeaterSyncEnabled();
+  writeLocalStorage(REPEATER_SYNC_ENABLED_KEY, String(enabled));
+  repeaterSyncGeneration++;
+  updateRepeaterSyncControls(enabled ? "Enabled" : "Paused");
+  if (enabled) void syncRepeaterDirectory(true);
+};
+$("toggleRepeaters").onclick = () => {
+  showRepeaters = !showRepeaters;
+  $("toggleRepeaters").textContent = showRepeaters ? "Hide repeater locations" : "Show repeater locations";
+  renderRepeaterMarkers();
+};
+$("clearRepeaters").onclick = async () => {
+  if (repeaterSyncRunning) { alert("Wait for directory sync to finish."); return; }
+  if (!confirm("Clear the saved repeater directory and turn off automatic updates?")) return;
+  repeaterSyncGeneration++;
+  writeLocalStorage(REPEATER_SYNC_ENABLED_KEY, "false");
+  removeLocalStorage(REPEATER_SYNC_LAST_KEY);
+  updateRepeaterSyncControls("Cleared; auto-sync off");
+  await dbPut("meta", {key:"repeater_directory", value:[]});
+  nodeDirectory.clear();
+  installRepeaterDirectory([]);
+  log("Repeater directory cleared");
+};
+function persistRememberedConfiguration() {
+  const urlSaved = writeLocalStorage(SYNC_URL_KEY, syncUrl);
+  const settingSaved = writeLocalStorage(REMEMBER_UPLOAD_TOKEN_KEY, "true");
+  const tokenSaved = uploadToken
+    ? writeLocalStorage(SAVED_UPLOAD_TOKEN_KEY, uploadToken)
+    : removeLocalStorage(SAVED_UPLOAD_TOKEN_KEY);
+  const saved = urlSaved && settingSaved && tokenSaved;
+  if (saved) {
+    clearTokenStorageWarning(
+      uploadToken
+        ? "Upload token and server URL will be remembered on this device."
+        : "Server URL saved; upload token will be remembered after it is set."
+    );
+  }
+  return saved;
+}
+function disableRememberedConfiguration() {
+  const tokenRemoved = removeLocalStorage(SAVED_UPLOAD_TOKEN_KEY);
+  const settingRemoved = removeLocalStorage(REMEMBER_UPLOAD_TOKEN_KEY);
+  const removed = tokenRemoved && settingRemoved;
+  if (removed) {
+    clearTokenStorageWarning("Saved upload token removed. Current token remains for this session.");
+  }
+  return removed;
+}
+function updateCurrentUploadToken() {
+  uploadToken = $("uploadToken").value.trim();
+  $("uploadToken").value = uploadToken;
+  const sessionSaved = uploadToken
+    ? writeSessionStorage("wardriver_upload_token", uploadToken)
+    : removeSessionStorage("wardriver_upload_token");
+  const persistentSaved = $("rememberUploadToken").checked
+    ? persistRememberedConfiguration()
+    : removeLocalStorage(SAVED_UPLOAD_TOKEN_KEY);
+  if (sessionSaved && persistentSaved && !$("rememberUploadToken").checked) {
+    clearTokenStorageWarning(
+      uploadToken ? "Upload token set for this browser session." : "Upload token cleared."
+    );
+  }
+  syncState(uploadToken ? "Token set" : "Token cleared");
+}
+
+$("serverUrl").value=syncUrl;
+$("uploadToken").value=uploadToken;
+$("rememberUploadToken").checked=rememberedUploadToken;
+$("serverUrl").addEventListener("change",()=>{
+  syncUrl=$("serverUrl").value.trim();
+  writeLocalStorage(SYNC_URL_KEY,syncUrl);
+  if ($("rememberUploadToken").checked) persistRememberedConfiguration();
+  syncState("Configured - not synced");
+  void refreshSessionManager().catch(error=>{
+    $("sessionManagerStatus").textContent="Session refresh failed: "+error.message;
+    log("Session refresh failed: "+error.message);
+  });
+});
+$("uploadToken").addEventListener("change",updateCurrentUploadToken);
+$("setToken").onclick=updateCurrentUploadToken;
+$("rememberUploadToken").addEventListener("change",()=>{
+  uploadToken=$("uploadToken").value.trim();
+  $("uploadToken").value=uploadToken;
+  if ($("rememberUploadToken").checked) {
+    syncUrl=$("serverUrl").value.trim();
+    persistRememberedConfiguration();
+  } else {
+    disableRememberedConfiguration();
+  }
+  if(uploadToken) writeSessionStorage("wardriver_upload_token",uploadToken);
+  else removeSessionStorage("wardriver_upload_token");
+});
+$("forgetSavedToken").onclick=()=>{
+  $("rememberUploadToken").checked=false;
+  $("uploadToken").value="";
+  uploadToken="";
+  const tokenRemoved = removeSessionStorage("wardriver_upload_token");
+  const persistentRemoved = disableRememberedConfiguration();
+  if (tokenRemoved && persistentRemoved) {
+    clearTokenStorageWarning("Saved and current upload tokens forgotten.");
+  }
+  syncState("Token cleared");
+};
+$("retrySync").onclick=syncPending;
+$("refreshSessions").onclick=async()=>{
+  try { await refreshSessionManager(); }
+  catch(error) {
+    $("sessionManagerStatus").textContent="Session refresh failed: "+error.message;
+  }
+};
+$("verifyAllSessions").onclick=verifyAllSessions;
+if(syncUrl) syncState("Server configured");
+
+
+/* Tabs */
+
+function switchTab(tabId) {
+  if (!document.getElementById(tabId)) return;
+  document.querySelectorAll("[data-tab]").forEach(button => {
+    button.classList.toggle("active", button.dataset.tab === tabId);
+  });
+  document.querySelectorAll(".view").forEach(view => {
+    view.classList.toggle("active", view.id === tabId);
+  });
+  if (tabId === "repeatersView") {
+    renderRepeaterResults($("repeaterSearch").value);
+  }
+  if (tabId === "mapView" && map) {
+    requestAnimationFrame(() => map.invalidateSize(true));
+    setTimeout(() => map.invalidateSize(true), 200);
+  }
+}
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.onclick = () => switchTab(button.dataset.tab);
+});
+
+/* Initialise */
+
+initMap();
+
+initSession()
+  .then(() => syncRepeaterDirectory())
+  .catch(error => {
+    log("Repeater startup sync skipped: " + error.message);
+  });
+
+updateButtons();
+updateRepeaterSyncControls(repeaterSyncEnabled() ? "Ready" : "Auto-sync off");
+renderNodes();
+renderRepeaterResults("");
+updateSelectionSummary();
+
+ setInterval(() => {
+  syncRepeaterDirectory();
+}, 60 * 60 * 1000);
+
+ /* Session Manager collapse preference */
+const sessionManagerPanel = $("sessionManagerPanel");
+
+if (sessionManagerPanel) {
+  const savedState =
+    readLocalStorage("wardriver_session_manager_open");
+
+  sessionManagerPanel.open = savedState === "true";
+
+  sessionManagerPanel.addEventListener("toggle", () => {
+    writeLocalStorage(
+      "wardriver_session_manager_open",
+      String(sessionManagerPanel.open)
+    );
+  });
+}
+
+</script>
+</body>
+</html>
