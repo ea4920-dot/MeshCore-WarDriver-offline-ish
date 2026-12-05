@@ -95,6 +95,8 @@ test("recording IDs are created after GPS fix and stay fixed across disconnects"
     completedSession: true,
     device: {name: "Terracan Mobile RX", gatt: {connected: true}},
     sessionId: "historical-id",
+    surveyId: null,
+    surveySegmentIndex: 0,
     recordingReceiverName: "",
     lastRecordingSessionTimestamp: 0,
     sessionPacketEstimateCount: 0,
@@ -130,7 +132,10 @@ test("recording IDs are created after GPS fix and stay fixed across disconnects"
   const firstId = context.sessionId;
   assert.equal(firstId, "Terracan-Mobile-RX_2026-11-27T10:15:23.123Z");
   assert.equal(context.recording, true);
-  assert.equal(writes[0].value.value, firstId);
+  assert.equal(writes[0].value.key, "survey:" + firstId);
+  assert.equal(writes[0].value.value.survey_id, firstId);
+  assert.equal(writes[0].value.value.segment_index, 0);
+  assert.equal(writes[1].value.value, firstId);
 
   context.device = null;
   assert.equal(context.sessionId, firstId, "disconnect does not rename active session");
@@ -141,7 +146,10 @@ test("recording IDs are created after GPS fix and stay fixed across disconnects"
   await app.beginRecordingWithGPS();
   assert.equal(context.sessionId, "Next_RX_2026-11-27T10:20:00.000Z");
   assert.notEqual(context.sessionId, firstId);
-  assert.equal(writes[1].value.value, context.sessionId);
+  assert.notEqual(context.surveyId, firstId);
+  assert.equal(context.surveyId, context.sessionId);
+  assert.equal(writes[2].value.value.survey_id, context.sessionId);
+  assert.equal(writes[3].value.value, context.sessionId);
 });
 
 test("manual upload and server duplicate checks retain the full prefixed ID", async () => {

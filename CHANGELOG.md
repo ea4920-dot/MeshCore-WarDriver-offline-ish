@@ -1,0 +1,44 @@
+# Changelog
+
+## v0.7.9.0-dev.2 — 2026-12-05 (D1 development, not deployed)
+
+### Added
+- Passive GPS-fix and Bluetooth notification-connection state transitions during recording, with timestamps and survey/segment provenance.
+- Quality-event counts in Session Manager and a `recording_events` array in current-segment GeoJSON exports.
+- Regression tests for deduplication, restoration, rotation, metadata-write failure, and unchanged upload contract.
+
+### Preserved
+- No active MeshCore transmissions, radio test messages, or repeater queries.
+- Existing C3-R1 upload schema, session rotation and pending upload recovery.
+- Raw packet and routing evidence; local likely/ambiguous classification remains non-authoritative.
+
+### Limitations
+- Interruption timestamps represent detection time, not guaranteed exact outage start; browser suspension can delay them.
+- Quality events are local-only and not sent to C3-R1. Historical sessions remain readable.
+- Stage D server grouping and repeater/coverage verification remain future work.
+
+## v0.7.9.0-dev.1 — 2026-12-05 (D1 development, not deployed)
+
+### Added
+- Persistent local survey identity shared by automatic upload segments.
+- Zero-based segment index for each uploaded session.
+- Nominal 3 dBi omnidirectional antenna profile in local survey metadata.
+- Survey and segment details in Session Manager.
+- Survey and antenna metadata in current-session CSV and GeoJSON exports.
+- Regression tests for survey rotation, reload, historical sessions, storage failure and unchanged upload schema.
+
+### Preserved
+- Passive MeshCore packet recording; no RF transmissions added.
+- Connect → Record → Stop workflow.
+- Existing IndexedDB object stores and session identifiers.
+- Existing C3-R1 `POST /api/sessions` JSON contract and upload retry behaviour.
+
+### Limitations
+- Server-side grouping and repeater verification are not yet implemented.
+- The upload `source` identifier remains the legacy `WarDriver-v0.7.8.1` value for compatibility pending a coordinated server update.
+- Recording-interruption evidence was added in dev.2.
+
+## v0.7.8.5 — Stable baseline
+
+- Removed unused Direct evidence filter and corrected map filtering.
+- Preserved passive reception and session rotation functionality.

@@ -53,6 +53,7 @@ function makeRotationHarness(options = {}) {
   const completed = [];
   const pending = [];
   const labels = new Map();
+  const surveyRecords = new Map();
   const dates = options.dates||[
     "2026-11-27T10:00:00.000Z",
     "2026-11-27T10:01:00.000Z",
@@ -72,6 +73,7 @@ function makeRotationHarness(options = {}) {
     SESSION_UPLOAD_SAFETY_BYTES: options.byteLimit ??
       Math.floor(5 * 1024 * 1024 * 0.9),
     writeJobs: new Set(),
+    waitForRecordingQualityWrites: async () => {},
     recording: true,
     recordingStartPending: false,
     recordingStartBusy: false,
@@ -88,6 +90,8 @@ function makeRotationHarness(options = {}) {
     lastRecordingSessionTimestamp: 0,
     completedSession: false,
     sessionId: "Receiver-RX_2026-11-27T09:00:00.000Z",
+    surveyId: "Receiver-RX_2026-11-27T09:00:00.000Z",
+    surveySegmentIndex: 0,
     recordingReceiverName: "Receiver RX",
     sessionPacketEstimateCount: 0,
     sessionUploadEstimatedBytes: 100,
@@ -117,6 +121,9 @@ function makeRotationHarness(options = {}) {
       if (store === "meta" && value.key.startsWith("pending:")) {
         pending.push(value.value);
         context.pendingMarkers.add(value.value);
+      }
+      if (store === "meta" && value.key.startsWith("survey:")) {
+        surveyRecords.set(value.key.slice(7), value.value);
       }
       if (store === "meta" && value.key === "current") {
         labels.set(value.value, context.recordingReceiverName);
@@ -161,14 +168,14 @@ function makeRotationHarness(options = {}) {
     `({enqueueRecordingObservation,startRecord,scheduleSessionRotation,activeSession,saveTrackPoint,createRecordingSession,` +
     `${options.integratedSync?"syncPending,stopAndSync,":""}`+
     `estimatedUploadRowBytes,uploadTrackRecord,` +
-    `get:()=>({sessionId,recording,sessionRotationPending,sessionRotationPromise,` +
+    `get:()=>({sessionId,surveyId,surveySegmentIndex,recording,sessionRotationPending,sessionRotationPromise,` +
     `sessionPacketEstimateCount,sessionUploadEstimatedBytes,rotationObservationBuffer,trackCount,` +
     `managerUploadAutomatic,recordingStartPending,pendingWrites:writeJobs.size,` +
     `syncQueued,syncBusy,recordingStopBusy,completedSession}),` +
     `set:(values)=>Object.assign(globalThis,values)})`,
     context
   );
-  return {api, context, writes, completed, pending, labels};
+  return {api, context, writes, completed, pending, labels, surveyRecords};
 }
 
 async function waitForRotation(api) {
@@ -377,8 +384,10 @@ test("Stop Recording queues final-session sync behind an earlier session upload"
   assert.deepEqual(uploads,["Receiver-RX_2026-11-27T09:00:00.000Z"]);
 
   releaseEarlierUpload();
+  // The queued sync is scheduled with setTimeout(0); yielding only via
+  // setImmediate can starve timers under some Node versions.
   for(let i=0;i<50&&uploads.length<2;i++) {
-    await new Promise(resolve=>setImmediate(resolve));
+    await new Promise(resolve=>setTimeout(resolve,5));
   }
   assert.deepEqual(uploads,[
     "Receiver-RX_2026-11-27T09:00:00.000Z",
@@ -477,4 +486,52 @@ test("the final serialized upload is rejected above 5 MB", async () => {
     /exceeds the 5 MB server limit/
   );
   assert.equal(requests,0);
+});
+
+test("D1 keeps one survey ID across rotated upload segments", async () => {
+  const {api, surveyRecords} = makeRotationHarness();
+  const originalSurvey = api.get().surveyId;
+  const originalSession = api.get().sessionId;
+  await api.createRecordingSession("Receiver RX");
+  const secondSession = api.get().sessionId;
+  await api.createRecordingSession("Receiver RX");
+  const thirdSession = api.get().sessionId;
+
+  assert.notEqual(originalSession, secondSession);
+  assert.notEqual(secondSession, thirdSession);
+  assert.equal(api.get().surveyId, originalSurvey);
+  assert.equal(api.get().surveySegmentIndex, 2);
+  assert.equal(surveyRecords.get(secondSession).survey_id, originalSurvey);
+  assert.equal(surveyRecords.get(secondSession).segment_index, 1);
+  assert.equal(surveyRecords.get(thirdSession).segment_index, 2);
+  assert.equal(surveyRecords.get(thirdSession).antenna_gain_dbi, 3);
+  assert.equal(surveyRecords.get(thirdSession).antenna_profile_basis,
+    "agreed_standard_not_device_verified");
+});
+
+test("D1 starts a new survey only for a new recording", async () => {
+  const {api, surveyRecords} = makeRotationHarness();
+  const previousSurvey = api.get().surveyId;
+  await api.createRecordingSession("Receiver RX", true);
+  const newSurvey = api.get().surveyId;
+  assert.notEqual(newSurvey, previousSurvey);
+  assert.equal(newSurvey, api.get().sessionId);
+  assert.equal(api.get().surveySegmentIndex, 0);
+  assert.equal(surveyRecords.get(newSurvey).segment_index, 0);
+});
+
+test("D1 refuses to activate a segment when survey metadata cannot be saved", async () => {
+  const {api, context} = makeRotationHarness();
+  const previous = api.get().sessionId;
+  const previousSurvey = api.get().surveyId;
+  const originalPut = context.dbPut;
+  context.dbPut = async (store, value) => {
+    if (store === "meta" && value.key.startsWith("survey:"))
+      throw new Error("storage full");
+    return originalPut(store, value);
+  };
+  await assert.rejects(api.createRecordingSession("Receiver RX"),
+    /storage full/);
+  assert.equal(api.get().sessionId, previous);
+  assert.equal(api.get().surveyId, previousSurvey);
 });

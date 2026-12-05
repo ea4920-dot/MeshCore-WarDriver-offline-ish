@@ -1,134 +1,141 @@
 # MeshCore WarDriver
 
-**A browser-based, GPS-enabled MeshCore reception and repeater-coverage recorder.**
+**Passive, GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-MeshCore WarDriver connects to a compatible MeshCore companion node using Web Bluetooth, records received radio packets alongside GPS coordinates and signal measurements, and displays reception observations on an interactive map. It is designed for mobile wardriving and can synchronise completed sessions to a separate coverage-map server.
+**Development version:** `v0.7.9.0-dev.2` (D1 survey-evidence foundation)
+**Last stable version:** `v0.7.8.5` (`main`, unchanged)
+**Development branch:** `feature/d1-survey-evidence`
 
-**Current documented version:** v0.7.8.1
+WarDriver records MeshCore packets received by your own companion radio, with GPS, RSSI, SNR and raw packet data. It does not send MeshCore test messages or attempt to query repeaters over the radio. The phone may use Bluetooth for receiving notifications and HTTPS for optional server upload.
 
-> WarDriver measures reception at your own radio. Its *likely last-hop* repeater matches are estimates based on MeshCore flood-routing identifiers, not proof of direct RF reception or continuous coverage.
-
-## Features
-
-- Connect to a MeshCore companion node over Web Bluetooth, with reconnect controls.
-- Start and stop GPS tracking and recording independently.
-- Record received packet timestamps, RSSI, SNR, GPS position, GPS accuracy, and raw packet data.
-- Show RSSI-coloured reception dots on a Leaflet / OpenStreetMap map.
-- Import a MeshCore discovered-contacts JSON file; retain **type 2 repeaters only**.
-- Show a searchable, alphabetically sorted **Repeaters** tab containing only repeaters with recorded, attributable reception evidence in the current session.
-- Select a heard repeater to filter its reception observations on the map.
-- Switch between **Both / Direct / Likely** evidence views.
-- Export packets as CSV, GPS track points as CSV, and mapped observations as GeoJSON.
-- Save recordings locally in browser IndexedDB and queue completed sessions for optional server upload.
-- Name new session IDs with the connected receiver's sanitized Bluetooth name and recording timestamp; historical session IDs remain unchanged.
-- Automatically rotate recordings at 500 packets or an estimated 5 MB upload payload (with a safety margin), queueing completed sessions for server sync while GPS and Bluetooth recording continue.
-- Show synchronisation state, including pending uploads and failures.
+> A *likely last-hop* repeater match is an estimate from a flood-routing identifier, not proof of the immediate RF transmitter. Published repeater locations are directory data, not reception evidence.
 
 ## Quick start
 
-1. Open the hosted WarDriver page in a browser with working Web Bluetooth support.
-2. Tap **Connect Node** and select your compatible MeshCore companion device.
-3. Tap **Start GPS** and allow location access.
-4. Optional: under **Settings**, import your MeshCore discovered-contacts JSON file to enable repeater names and likely last-hop matching.
-5. Tap **Start recording** before your survey and **Stop recording** when finished.
-6. Use the **Map** and **Repeaters** tabs to inspect observations, then export a backup from **Settings**.
+1. Open the WarDriver HTTPS page in a browser with working Bluetooth bridge support.
+2. Tap **Connect Node** and select your MeshCore companion radio.
+3. Tap **Start Recording**. WarDriver waits for a fresh GPS fix automatically.
+4. Leave the page in the foreground while surveying.
+5. Tap **Stop Recording**. Completed upload segments are queued for optional server sync.
 
-For iPhone use, Safari with a suitable Bluetooth bridge such as Beacio has been used in testing; Bluefy has also been used. Browser and bridge capabilities vary, so confirm Bluetooth and file-export behaviour on your own device before relying on it for a long survey. Other browsers must support the required Web Bluetooth and geolocation APIs.
+There is no driving/walking/cycling mode selector. For consistent surveys, use the agreed **nominal 3 dBi, approximately 20 cm omnidirectional antenna**. The software records that standard as user-agreed equipment metadata; it cannot verify the physical antenna or mounting position.
 
-**Keep the browser in the foreground while recording.** iOS can suspend Bluetooth, GPS, or page execution when the screen locks. Keeping the screen awake may be necessary for uninterrupted recording.
+## D1 development changes
 
-## Repeater identification: what the labels mean
+- A single press of **Start Recording** begins one **survey**.
+- Each 500-packet / size-limited automatic upload rotation creates a new **segment**, retaining the same `survey_id` and incrementing `segment_index` from zero.
+- The `survey_id` is the first segment's existing session ID. This preserves the original server session naming and duplicate-detection behaviour.
+- The mapping is stored locally in IndexedDB `meta` entries named `survey:<session_id>`, along with the nominal 3 dBi antenna profile and receiver name.
+- Session Manager shows the survey ID and segment number for new recordings.
+- Current-session CSV and GeoJSON exports include survey and antenna metadata. Historical recordings without these fields remain readable.
+- Uploads to the existing C3-R1 Map Server retain the **same JSON schema** (`session_id`, `source`, `packets`, `track`) and session IDs. **The server does not yet receive survey grouping**, so it must not count upload segments as independent field surveys for Stage D verification.
 
-WarDriver reads supported MeshCore packet routing fields and compares **1-, 2-, or 3-byte** routing identifiers with the imported repeater directory.
+The upload `source` field is deliberately left at the legacy `WarDriver-v0.7.8.1` value for compatibility pending a coordinated server-side schema/version update. This is not the displayed application version.
+
+### Passive recording-quality events (D1.3)
+
+- During an active recording, WarDriver logs **Bluetooth unavailable/restored** and **GPS unavailable/restored** state transitions automatically. No new buttons or activity-mode selector are required.
+- A stale GPS fix is detected by the existing freshness check; the recorded timestamp is when the interruption was **detected**, not necessarily when it began. Browser suspension can delay detection.
+- Events are stored in the existing IndexedDB `meta` store as separate `recording_quality:<segment_id>:...` entries, with `survey_id`, segment ID/index and detection timestamp. Session Manager displays the number of quality events per segment.
+- The existing GeoJSON export contains a top-level `recording_events` array for the **currently selected upload segment**. These events have no invented GPS coordinates. CSV packet/track exports and C3-R1 server uploads remain unchanged.
+- A gap in packets is **not** automatically treated as an RF outage. The logger only records observable GPS/Bluetooth state transitions, not radio silence.
+- If a quality-event write fails, WarDriver logs the failure and continues reception recording; the interruption log may then be incomplete.
+
+### Passive repeater attribution (D1.4)
+
+Raw packet bytes and supported routing fields remain stored and uploaded under the existing C3-R1 contract. Local likely/ambiguous labels are derived interpretations, **not** authenticated direct-transmitter verification. The existing upload omits those local derived labels so the server can apply its own evidence rules. No RF test transmissions or repeater queries are added.
+
+**Not yet implemented:** server-side survey grouping, confirmed repeater locations, and repeater/coverage verification. Do not use this development build to claim verified RF links.
+
+## Features
+
+- Web Bluetooth receive-only packet and repeater advertisement notifications.
+- RSSI/SNR and fresh GPS coordinates with accuracy and fix age.
+- Raw packet hex and parsed route information stored locally.
+- Likely, ambiguous and unknown flood last-hop attribution; no direct transmitter identity is asserted.
+- Automatic repeater directory sync and a searchable list of likely heard repeaters.
+- Leaflet map with RSSI-coloured reception observations and published repeater markers.
+- IndexedDB offline packet, track and session storage.
+- Automatic 500-packet / approximately 5 MB upload rotation and pending-upload recovery.
+- CSV and GeoJSON export, plus session upload-count verification against the Map Server.
+
+## Repeater evidence
 
 | Classification | Meaning |
 | --- | --- |
-| **Likely** | The final flood-routing identifier uniquely matches one repeater in the imported directory. This is an estimate of the last relay, not authenticated transmitter identity. |
-| **Ambiguous** | The identifier matches multiple imported repeaters. It is not attributed to a single repeater. |
-| **Unknown** | The packet does not provide sufficient supported evidence for repeater attribution. |
-| **Direct** | Reserved for verified direct-transmitter evidence. The current decoder does **not** establish this from ordinary routing information. |
+| Likely | A final flood-route hash matches one repeater in the local directory; collision or incomplete-directory risk remains. |
+| Ambiguous | Multiple repeaters match the hash. |
+| Unknown | No supported unique attribution is available. |
+| Direct | Not established by the current passive decoder. |
 
-A unique match in your local directory is not necessarily globally unique. Short hashes can collide, and the directory may be incomplete. Direct-routed packets must not be treated as if their route list identifies the previous RF transmitter.
+The map has **All** and **Likely** evidence filters. RSSI colours indicate strength at the receiver, not validated coverage: green >= -90 dBm; yellow >= -110 dBm; orange >= -120 dBm; red below -120 dBm.
 
-The **Repeaters** tab shows only repeaters with at least one uniquely attributed likely last-hop observation (or verified direct evidence, if supported in future). The full imported directory remains available internally for matching and map markers. Published repeater locations are directory data, **not** evidence that your node received them.
+No reception dot does **not** prove a dead zone. The absence of a received packet can mean no packet was transmitted, poor RF, invalid GPS, or recording interruption.
 
-## Map and measurements
+## Storage and server compatibility
 
-The map uses colour thresholds for received RSSI:
+The browser stores data in IndexedDB (`meshcore-wardriver-v03`). This D1 update adds metadata records; it does **not** change the IndexedDB database version or object stores.
 
-| RSSI at receiving node | Display colour |
-| --- | --- |
-| âˆ’90 dBm or stronger | Green |
-| âˆ’110 to below âˆ’90 dBm | Yellow |
-| âˆ’120 to below âˆ’110 dBm | Orange |
-| Below âˆ’120 dBm | Red |
+Existing session IDs and `POST /api/sessions` payloads are unchanged. Session Manager's **Verified** status means packet and track **upload counts** match the server; it does **not** verify a repeater, link or coverage area.
 
-These are visual thresholds, not validated coverage grades. RSSI and SNR describe what **your receiving node** measured at a particular place and time. The absence of a dot does not necessarily mean there is no radio coverage: no packet may have been transmitted during that interval.
+The server session list is currently limited to 500 entries. WarDriver reports that limitation rather than treating an absent ID as definitely missing.
 
-The blue GPS driving line is hidden; the map focuses on reception dots. The **Both / Direct / Likely** selector controls evidence filtering. With no repeater selected, **Both** shows general receptions, including unknown observations.
+**Do not clear browser site data without exporting important recordings.** Upload tokens are sensitive and must not be committed to GitHub. Session exports can reveal journeys.
 
-## Recording and storage
+## Local tests
 
-WarDriver stores packets, GPS track points, and session metadata in the browser's **IndexedDB**. Data is local to that browser and website origin: Safari and Bluefy do not automatically share the same recordings or repeater directory.
+```bash
+node --test --test-concurrency=1 tests/
+```
 
-- **Stopping recording** finishes the session and can queue it for upload.
-- **New session** starts a fresh active session; older data may remain stored but is not necessarily shown or exported by the current-session interface.
-- **Clearing browser website data** can delete locally stored recordings and imported repeater information.
+Node 26 supports test-directory discovery. On older Node releases, run:
 
-Export important recordings before changing browser settings or clearing site data. On iPhone, an export may first prepare a file and then show separate **Download** and **Share** actions. Saving a file should be verified in the Files app.
+```bash
+node --test --test-concurrency=1 tests/*.test.js
+```
 
-## Optional server synchronisation
+The sequential setting avoids timing interference in existing rotation/upload recovery tests. Tests do not replace a real-device Bluetooth and GPS check.
 
-WarDriver can optionally upload **completed sessions** to a compatible **self-hosted Docker map server**. You can run your own map server on a home server, NAS, VPS, or another Docker-capable machine. WarDriver does not stream live Bluetooth packets to the server, and a server is not required for local recording or exports.
+## Map Server synchronisation
 
-In **Settings â†’ Map server synchronisation**:
+The WarDriver can queue completed segments for upload to a compatible HTTPS Map Server. In **Settings → Map server synchronisation**, enter the server URL and upload token. The recorder does not stream every packet live; completed segments are uploaded, and failed uploads can be retried through Session Manager. Keep tokens out of GitHub.
 
-1. Enter the HTTPS base URL of your map server, for example `https://your-map-server.example`.
-2. Enter the upload token provided by the server administrator.
-3. Stop a recording to queue/synchronise the completed session, or use **Retry pending uploads**.
-4. Check the sync indicator for uploading, pending, completed, or failed status.
-5. Use **Session Manager** to find any locally saved session, verify its packet and track counts against the server, or upload/retry it individually. Session discovery includes recordings without a pending-upload marker.
+The server receives `POST /api/sessions` containing `session_id`, `source`, `packets` and `track`. The server must maintain its own repeater directory for centralised attribution. **Survey IDs and interruption events are not yet uploaded**, so Stage D cannot count independent surveys correctly on the deployed server until its schema is updated.
 
-The upload API uses `POST /api/sessions` with bearer-token authentication. A compatible self-hosted Docker map server can combine historical sessions and generate RSSI heatmaps and repeater-specific coverage comparisons. The server needs its **own repeater directory** for centralised identification; importing repeaters into WarDriver does not automatically import them to the server.
+The Session Manager checks `GET /api/sessions` for matching packet/track counts. The current list is limited to 500 sessions; a missing entry in a full list is not definitive evidence of absence. “Verified” there refers only to upload counts, not RF connectivity.
 
-Session verification uses `GET /api/sessions`. The current server returns at most 500 sessions, so an absent ID cannot be confirmed missing when that list is full. WarDriver reports this limit rather than treating the session as missing. A local synced marker alone is not considered server verification.
+## GitHub Pages and local hosting
 
-**Security:** Do not commit upload tokens or private recordings to a public GitHub repository. Use HTTPS for the public upload endpoint.
-
-## Hosting on GitHub Pages
-
-WarDriver is a client-side web application, primarily contained in `index.html`. To publish it:
-
-1. Put `index.html` in your GitHub repository.
-2. Enable **GitHub Pages** for the intended branch and folder.
-3. Open the published HTTPS URL in a compatible browser.
-
-The map uses Leaflet and OpenStreetMap tiles loaded from online services. GPS and packet storage can continue locally, but map tiles may not be available without an internet connection or an existing browser cache.
+The application is a static `index.html` page. For local testing, run `python3 -m http.server 8765 --bind 127.0.0.1` in the project directory. For deployment, GitHub Pages must serve the approved `main` branch over HTTPS. The map uses Leaflet and OpenStreetMap tiles; GPS and local packet storage can work without cached map tiles, but the map background may require connectivity.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| **Connect Node** unavailable | Browser/bridge supports Web Bluetooth; page is served over HTTPS; companion node is powered on. |
-| Bluetooth disconnects when locked | Keep iPhone awake and WarDriver in the foreground. |
-| **Storage: Ready**, but no export | Check the active session's saved-packet count, then use the prepared Download/Share action. |
-| Repeaters list empty | Import the discovered-contacts JSON and record packets with uniquely attributable last-hop evidence. |
-| **Direct** view empty | Expected until the application has independently verified direct-transmitter evidence. |
-| Map tiles missing | Check internet access and availability of the tile provider. |
-| Upload remains pending | Confirm HTTPS server URL, token, server availability, and completed-session status. |
+| Connect Node unavailable | Browser supports Web Bluetooth or Safari Bluetooth bridge; page is HTTPS or localhost. |
+| Bluetooth disconnects on screen lock | Keep the phone awake and the page in the foreground; browser suspension may delay interruption timestamps. |
+| No saved packets | Check the GPS freshness indicator and that recording has started; packets without a fresh fix are not saved. |
+| Repeater list empty | Import discovered contacts and collect uniquely attributable likely last-hop evidence. |
+| Map tiles missing | Check online tile availability or cached tiles. |
+| Upload remains pending | Check HTTPS URL, token, server reachability and retry completed sessions in Session Manager. |
+| Export missing | Confirm the active segment contains records and check browser Download/Share behaviour. |
 
-## Limitations and safety
+## Deployment
 
-- Repeater coverage shown by likely last-hop matching is **estimated** and may be affected by hash collisions, missing directory entries, or unsupported packet forms.
-- Reception dots and server heatmaps represent **observations**, not guaranteed or predicted RF coverage.
-- Browser backgrounding and screen locking may interrupt mobile recording.
-- Location and radio reception data can reveal journeys and places visited. Review exports before sharing them publicly.
-- Configure the device before driving. Do not interact with the phone while driving; have a passenger operate it if necessary.
+Do not publish this development build over the stable GitHub Pages site until it has passed local tests, a real-device recording/rotation/export test and Map Server upload checks.
 
-## Related project
+Use the feature branch for development. Commit and push only after inspecting `git diff`; merge into `main` after the full D1 release is complete.
 
-You can optionally run your own **MeshCore Map Server** using Docker to combine uploaded wardrives, display historical coverage, and compare likely last-hop repeater observations. Set up your own HTTPS endpoint and upload token, then configure them in WarDriver under **Settings â†’ Map server synchronisation**. WarDriver itself does not require Docker or a server for local recording or exports.
+## Known limitations and safety
 
-## Project status
+- D1 survey metadata is **local/export-only** until the Map Server supports it.
+- The nominal 3 dBi antenna profile is a survey convention, not measured equipment verification.
+- A survey is one recording started with **Start Recording**; stopping and starting again creates a new survey.
+- Old recordings without D1 metadata remain ungrouped.
+- Safari may suspend Bluetooth and GPS when locked; keep the page in the foreground.
+- Use a passenger to operate the phone while driving.
+- This WarDriver is passive with respect to MeshCore RF; it does not transmit test packets.
 
-v0.7.8.1 is the currently documented WarDriver version. New session IDs include the connected receiver name and timestamp; older timestamp-only IDs remain supported and are not migrated. Its Bluetooth, GPS, recording, heard-only repeater selection, session management, and export workflows have been exercised during development; behaviour still depends on the browser, Bluetooth bridge, and companion firmware. Server synchronisation should be tested against each deployment before relying on automatic backups.
+## Release history
+
+See [CHANGELOG.md](CHANGELOG.md). The stable `main` branch remains at `v0.7.8.5` until D1 is tested and approved.

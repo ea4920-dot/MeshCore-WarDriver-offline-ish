@@ -5,7 +5,7 @@
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>MeshCore WarDriver v0.7.8.5 — Passive Reception Filters</title>
+<title>MeshCore WarDriver v0.7.9.0-dev.2 — Survey Evidence Foundation</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -470,7 +470,7 @@ button { padding:8px 7px; font-size:12px; }
 <header>
   <div>
     <h1>MeshCore WarDriver</h1>
-    <small>v0.7.8.5 | Automatic Repeater Sync</small>
+    <small>v0.7.9.0-dev.2 | Automatic Repeater Sync</small>
   </div>
   <span id="statePill" class="pill">Not recording</span>
 </header>
@@ -844,7 +844,14 @@ let packetCount = 0;
 let trackCount = 0;
 
 let sessionId = null;
+let surveyId = null;
+let surveySegmentIndex = 0;
 let recordingReceiverName = "";
+// Quality evidence is passive, local-only and records transitions, not
+// inferred RF dead zones. It never sends BLE or MeshCore commands.
+let recordingQualityState = {gps:null, bluetooth:null};
+let recordingQualitySequence = 0;
+const recordingQualityWrites = new Set();
 let sessionPacketEstimateCount = 0;
 let sessionUploadEstimatedBytes = 0;
 let lastTrackAt = 0;
@@ -986,6 +993,13 @@ async function initSession() {
         value: sessionId
       });
     }
+    // D1: restore locally persisted survey grouping after a page reload.
+    // Historical sessions have no survey metadata and remain valid.
+    const currentSurvey = await dbGet("meta", "survey:" + sessionId);
+    surveyId = typeof currentSurvey?.value?.survey_id === "string"
+      ? currentSurvey.value.survey_id : null;
+    surveySegmentIndex = Number.isInteger(currentSurvey?.value?.segment_index)
+      ? currentSurvey.value.segment_index : 0;
     const [pendingCurrent,syncedCurrent,ackCurrent]=await Promise.all([
       dbGet("meta","pending:"+sessionId),
       dbGet("meta","synced:"+sessionId),
@@ -1761,6 +1775,52 @@ function addRow(point) {
   }
 }
 
+/* Passive recording-quality evidence */
+
+function recordRecordingQualityTransition(kind, available, now=Date.now()) {
+  if (!recording || !db || !surveyId ||
+      (kind!=="gps" && kind!=="bluetooth")) return;
+  const previous=recordingQualityState[kind];
+  if (previous===available) return;
+  recordingQualityState[kind]=available;
+  // An initially available connection/fix is normal, not a recovery.
+  if (previous===null && available) return;
+  const event={
+    schema_version:1,
+    survey_id:surveyId,
+    session_id:sessionId,
+    segment_index:surveySegmentIndex,
+    kind,
+    status:available?"restored":"unavailable",
+    timestamp:new Date(now).toISOString(),
+    timing_basis:"detected_at_not_exact_outage_start"
+  };
+  const key=`recording_quality:${sessionId}:${now}:${++recordingQualitySequence}`;
+  let job;
+  job=Promise.resolve().then(()=>dbPut("meta",{key,value:event}))
+    .catch(error=>log("Quality evidence could not be saved: "+error.message))
+    .finally(()=>recordingQualityWrites.delete(job));
+  recordingQualityWrites.add(job);
+}
+
+async function waitForRecordingQualityWrites() {
+  while(recordingQualityWrites.size) {
+    await Promise.allSettled([...recordingQualityWrites]);
+  }
+}
+
+async function recordingQualityEventsForSession(id) {
+  if(!db) return [];
+  const rows=await new Promise((resolve,reject)=>{
+    const request=db.transaction("meta").objectStore("meta").getAll();
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+  return rows.filter(row=>row.key.startsWith("recording_quality:") &&
+    row.value?.session_id===id).map(row=>row.value)
+    .sort((a,b)=>a.timestamp.localeCompare(b.timestamp));
+}
+
 /* Bluetooth */
 
 
@@ -1812,7 +1872,7 @@ async function connect(reuse = true, automatic = false) {
     if (!navigator.bluetooth) {
       throw new Error(
         window.isSecureContext
-          ? "Web Bluetooth is unavailable in this browser. Try Bluefy on iOS or a Web Bluetooth-capable Chromium browser."
+          ? "Web Bluetooth is unavailable in this browser. Try Safari with a compatible Bluetooth plugin on iOS, or a Web Bluetooth-capable Chromium browser."
           : "Web Bluetooth requires HTTPS or localhost, and a browser that supports Web Bluetooth."
       );
     }
@@ -1855,6 +1915,7 @@ async function connect(reuse = true, automatic = false) {
     forcePickerNext = false;
     $("bleStatus").textContent = device.name || "Connected";
     log("BLE notifications active");
+    recordRecordingQualityTransition("bluetooth",true);
   } catch (error) {
     const detail = error?.message || error?.name || String(error) || "Unknown error";
     $("bleStatus").textContent = error?.name === "NotFoundError"
@@ -1871,6 +1932,7 @@ async function connect(reuse = true, automatic = false) {
       }
     }
     rxChar = null;
+    recordRecordingQualityTransition("bluetooth",false);
     if (automatic) scheduleReconnect();
     else log("Tap Connect Node again to choose a device manually");
   } finally {
@@ -1881,6 +1943,7 @@ async function connect(reuse = true, automatic = false) {
 
 function onDisconnect() {
   rxChar = null;
+  recordRecordingQualityTransition("bluetooth",false);
   log("BLE disconnected");
   if (reconnectEnabled) scheduleReconnect();
   else {
@@ -2038,6 +2101,7 @@ function updateRecordingGPSStatus(now = Date.now()) {
     $("statePill").className = "pill";
     if (fresh) void beginRecordingWithGPS();
   } else if (recording) {
+    recordRecordingQualityTransition("gps",fresh,now);
     $("statePill").textContent = fresh
       ? "Recording"
       : "GPS unavailable - recording paused";
@@ -2223,7 +2287,7 @@ async function beginRecordingWithGPS() {
     if(!recordingSessionPrepared) {
       const resetSession=completedSession;
       recordingReceiverName=connectedReceiverName();
-      await createRecordingSession(recordingReceiverName);
+      await createRecordingSession(recordingReceiverName, true);
       if (resetSession) {
         packetCount = 0; trackCount = 0; noGps = 0; rxCount = 0;
         sessionPacketEstimateCount=0;
@@ -2244,6 +2308,8 @@ async function beginRecordingWithGPS() {
     recordingStartPending = false;
     recordingSessionPrepared=false;
     recording = true;
+    recordingQualityState={gps:true,bluetooth:null};
+    recordRecordingQualityTransition("bluetooth",Boolean(rxChar && device?.gatt?.connected));
     lastTrackAt = 0;
     $("statePill").textContent = "Recording";
     $("statePill").className = "pill ok";
@@ -2298,12 +2364,31 @@ function compareSessionIds(a,b) {
 function connectedReceiverName() {
   return device?.gatt?.connected?device.name:null;
 }
-async function createRecordingSession(receiverName=recordingReceiverName) {
+// Each press of Record starts one survey. Upload rotation creates new
+// segments of that survey without manufacturing independent journeys.
+async function createRecordingSession(receiverName=recordingReceiverName, newSurvey=false) {
   const previousTimestamp=Date.parse(sessionTimestamp(sessionId||""));
   const timestamp=Math.max(new Date().getTime(),lastRecordingSessionTimestamp+1,
     Number.isFinite(previousTimestamp)?previousTimestamp+1:0);
-  sessionId=createReceiverSessionId(receiverName,new Date(timestamp));
-  await dbPut("meta",{key:"current",value:sessionId});
+  const nextId=createReceiverSessionId(receiverName,new Date(timestamp));
+  const nextSurveyId=(newSurvey||!surveyId)?nextId:surveyId;
+  const nextSegmentIndex=(newSurvey||!surveyId)?0:surveySegmentIndex+1;
+
+  // Write survey metadata before activating a segment, so a failed metadata
+  // write cannot silently create an ungrouped recording. No DB schema upgrade.
+  await dbPut("meta",{key:"survey:"+nextId,value:{
+    schema_version:1,
+    survey_id:nextSurveyId,
+    segment_index:nextSegmentIndex,
+    receiver_name:receiverName||null,
+    antenna_gain_dbi:3,
+    antenna_type:"omnidirectional",
+    antenna_profile_basis:"agreed_standard_not_device_verified"
+  }});
+  await dbPut("meta",{key:"current",value:nextId});
+  sessionId=nextId;
+  surveyId=nextSurveyId;
+  surveySegmentIndex=nextSegmentIndex;
   lastRecordingSessionTimestamp=timestamp;
   completedSession=false;
   sessionPacketEstimateCount=0;
@@ -2337,6 +2422,7 @@ function stopGPSAfterWrites() {
 function stopRecord() {
   if (!recording) return;
   recording = false;
+  recordingQualityState={gps:null,bluetooth:null};
   $("statePill").textContent = "Not recording";
   $("statePill").className = "pill";
   log("Recording stopped");
@@ -2502,6 +2588,7 @@ async function stopAndSync() {
     const completedId = sessionId;
     await waitForSessionWrites(completedId);
     await stopGPSAfterWrites();
+    await waitForRecordingQualityWrites();
     // Wait for any GPS write that began just before Stop.
     await new Promise(resolve => setTimeout(resolve, 150));
     await waitForSessionWrites(completedId);
@@ -2651,7 +2738,25 @@ async function exportData(kind) {
     const packets = await dbAll("packets");
     const track = await dbAll("track");
     if (generation !== exportGeneration) return;
-    const exportPackets = packets.map(point => enrichPacketEvidence({...point}));
+    const survey = (await dbGet("meta", "survey:" + sessionId))?.value || null;
+    // These events are stored separately from packet/track uploads and have
+    // no GPS point; expose them in the existing GeoJSON export only.
+    const recordingEvents = kind === "geo"
+      ? await recordingQualityEventsForSession(sessionId) : [];
+    const exportPackets = packets.map(point => ({
+      ...enrichPacketEvidence({...point}),
+      survey_id: survey?.survey_id ?? null,
+      segment_index: survey?.segment_index ?? null,
+      antenna_gain_dbi: survey?.antenna_gain_dbi ?? null,
+      antenna_type: survey?.antenna_type ?? null
+    }));
+    const exportTrack = track.map(point => ({
+      ...point,
+      survey_id: survey?.survey_id ?? null,
+      segment_index: survey?.segment_index ?? null,
+      antenna_gain_dbi: survey?.antenna_gain_dbi ?? null,
+      antenna_type: survey?.antenna_type ?? null
+    }));
 
     const prefix =
       "MeshCore-WarDriver-" +
@@ -2667,6 +2772,10 @@ async function exportData(kind) {
         prefix + "-packets.csv",
         csv(exportPackets, [
           "timestamp",
+          "survey_id",
+          "segment_index",
+          "antenna_gain_dbi",
+          "antenna_type",
           "lat",
           "lon",
           "accuracy_m",
@@ -2702,8 +2811,12 @@ async function exportData(kind) {
 
       await saveFile(
         prefix + "-track.csv",
-        csv(track, [
+        csv(exportTrack, [
           "timestamp",
+          "survey_id",
+          "segment_index",
+          "antenna_gain_dbi",
+          "antenna_type",
           "lat",
           "lon",
           "accuracy_m",
@@ -2714,7 +2827,7 @@ async function exportData(kind) {
 
     } else {
       const features = [
-        ...track.filter(p => p.lat != null).map(p => ({
+        ...exportTrack.filter(p => p.lat != null).map(p => ({
           type: "Feature",
           geometry: {
             type: "Point",
@@ -2723,6 +2836,10 @@ async function exportData(kind) {
           properties: {
             kind: "track",
             timestamp: p.timestamp,
+            survey_id: p.survey_id,
+            segment_index: p.segment_index,
+            antenna_gain_dbi: p.antenna_gain_dbi,
+            antenna_type: p.antenna_type,
             accuracy_m: p.accuracy_m
           }
         })),
@@ -2736,6 +2853,10 @@ async function exportData(kind) {
           properties: {
             kind: "reception",
             timestamp: p.timestamp,
+            survey_id: p.survey_id,
+            segment_index: p.segment_index,
+            antenna_gain_dbi: p.antenna_gain_dbi,
+            antenna_type: p.antenna_type,
             rssi_dbm: p.rssi,
             snr_db: p.snr,
             node_key: p.node_key || null,
@@ -2769,7 +2890,8 @@ async function exportData(kind) {
         prefix + ".geojson",
         JSON.stringify({
           type: "FeatureCollection",
-          features
+          features,
+          recording_events: recordingEvents
         }),
         "application/geo+json"
       );
@@ -2922,7 +3044,8 @@ async function sessionCatalog() {
     })
   ]);
   const ids=new Set([...packetIds,...trackIds]);
-  const pending=new Map(),synced=new Map(),acks=new Map(),checks=new Map();
+  const pending=new Map(),synced=new Map(),acks=new Map(),checks=new Map(),surveys=new Map();
+  const qualityCounts=new Map();
   for(const item of metadata) {
     if(item.key==="current" && typeof item.value==="string") ids.add(item.value);
     else if(item.key.startsWith("pending:")) {
@@ -2934,6 +3057,12 @@ async function sessionCatalog() {
       const id=item.key.slice(11);ids.add(id);acks.set(id,item.value);
     } else if(item.key.startsWith("server_check:")) {
       checks.set(item.key.slice(13),item.value);
+    } else if(item.key.startsWith("survey:")) {
+      surveys.set(item.key.slice(7),item.value);
+    } else if(item.key.startsWith("recording_quality:") &&
+              typeof item.value?.session_id==="string") {
+      const id=item.value.session_id;
+      qualityCounts.set(id,(qualityCounts.get(id)||0)+1);
     }
   }
   const sessions=await Promise.all([...ids].map(async id=>{
@@ -2941,7 +3070,9 @@ async function sessionCatalog() {
       dbCountFor("packets",id),dbCountFor("track",id)
     ]);
     return {id,packets,track,pending:pending.has(id),synced:synced.has(id),
-      ack:acks.get(id)||null,check:checks.get(id)||null};
+      ack:acks.get(id)||null,check:checks.get(id)||null,
+      survey:surveys.get(id)||null,
+      qualityTransitions:qualityCounts.get(id)||0};
   }));
   sessions.sort((a,b)=>compareSessionIds(a.id,b.id));
   return sessions;
@@ -2998,6 +3129,11 @@ function renderSessionManager(sessions) {
     title.textContent=`${session.id} · ${formattedSessionDate(session.id)}`;
     card.append(title);
     appendSessionRow(card,"Receiver",sessionReceiverName(session.id)||"Not recorded (historical)");
+    if(session.survey?.survey_id) {
+      appendSessionRow(card,"Survey",session.survey.survey_id);
+      appendSessionRow(card,"Upload segment",session.survey.segment_index+1);
+      appendSessionRow(card,"Recording quality events",session.qualityTransitions||0);
+    }
     appendSessionRow(card,"Radio packets",session.packets);
     appendSessionRow(card,"GPS track points",session.track);
     const localStatus=managerUploadingId===session.id?"Uploading":
