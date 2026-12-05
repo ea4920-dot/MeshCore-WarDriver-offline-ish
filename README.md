@@ -2,7 +2,7 @@
 
 **Passive, GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.2` (D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.3` (D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -37,7 +37,7 @@ The upload `source` field is deliberately left at the legacy `WarDriver-v0.7.8.1
 - During an active recording, WarDriver logs **Bluetooth unavailable/restored** and **GPS unavailable/restored** state transitions automatically. No new buttons or activity-mode selector are required.
 - A stale GPS fix is detected by the existing freshness check; the recorded timestamp is when the interruption was **detected**, not necessarily when it began. Browser suspension can delay detection.
 - Events are stored in the existing IndexedDB `meta` store as separate `recording_quality:<segment_id>:...` entries, with `survey_id`, segment ID/index and detection timestamp. Session Manager displays the number of quality events per segment.
-- The existing GeoJSON export contains a top-level `recording_events` array for the **currently selected upload segment**. These events have no invented GPS coordinates. CSV packet/track exports and C3-R1 server uploads remain unchanged.
+- The existing GeoJSON export contains a top-level `recording_events` array for the **currently selected upload segment**. These events have no invented GPS coordinates. CSV packet/track exports retain their format. D1 adds optional metadata to server uploads while leaving packet/track arrays unchanged.
 - A gap in packets is **not** automatically treated as an RF outage. The logger only records observable GPS/Bluetooth state transitions, not radio silence.
 - If a quality-event write fails, WarDriver logs the failure and continues reception recording; the interruption log may then be incomplete.
 
@@ -45,7 +45,7 @@ The upload `source` field is deliberately left at the legacy `WarDriver-v0.7.8.1
 
 Raw packet bytes and supported routing fields remain stored and uploaded under the existing C3-R1 contract. Local likely/ambiguous labels are derived interpretations, **not** authenticated direct-transmitter verification. The existing upload omits those local derived labels so the server can apply its own evidence rules. No RF test transmissions or repeater queries are added.
 
-**Not yet implemented:** server-side survey grouping, confirmed repeater locations, and repeater/coverage verification. Do not use this development build to claim verified RF links.
+**Not yet deployed:** server-side survey grouping. Confirmed repeater locations and repeater/coverage verification are not implemented. Do not use this development build to claim verified RF links.
 
 ## Features
 
@@ -76,7 +76,7 @@ No reception dot does **not** prove a dead zone. The absence of a received packe
 
 The browser stores data in IndexedDB (`meshcore-wardriver-v03`). This D1 update adds metadata records; it does **not** change the IndexedDB database version or object stores.
 
-Existing session IDs and `POST /api/sessions` payloads are unchanged. Session Manager's **Verified** status means packet and track **upload counts** match the server; it does **not** verify a repeater, link or coverage area.
+Existing session IDs and packet/track arrays are unchanged. D1 recordings now include optional survey metadata in `POST /api/sessions`; historical sessions retain the original payload. Session Manager's **Verified** status means packet and track **upload counts** match the server; it does **not** verify a repeater, link or coverage area.
 
 The server session list is currently limited to 500 entries. WarDriver reports that limitation rather than treating an absent ID as definitely missing.
 
@@ -98,9 +98,18 @@ The sequential setting avoids timing interference in existing rotation/upload re
 
 ## Map Server synchronisation
 
+### D1 upload compatibility
+
+- Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
+- If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
+- The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.3`.
+- Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
+
+
 The WarDriver can queue completed segments for upload to a compatible HTTPS Map Server. In **Settings → Map server synchronisation**, enter the server URL and upload token. The recorder does not stream every packet live; completed segments are uploaded, and failed uploads can be retried through Session Manager. Keep tokens out of GitHub.
 
-The server receives `POST /api/sessions` containing `session_id`, `source`, `packets` and `track`. The server must maintain its own repeater directory for centralised attribution. **Survey IDs and interruption events are not yet uploaded**, so Stage D cannot count independent surveys correctly on the deployed server until its schema is updated.
+The server receives `POST /api/sessions` containing `session_id`, `source`, `packets` and `track`. For D1 recordings, the payload also includes top-level `survey_id`, `segment_index` (zero-based) and `antenna_gain_dbi: 3`, retrieved from the completed segment's persisted IndexedDB metadata. Historical sessions without this metadata retain the original four-field payload. The server must maintain its own repeater directory for centralised attribution. **The currently deployed C3-R1 server does not yet store survey metadata**; it may accept and silently ignore these fields. Only the separately tested D1 Map Server patch provides survey-aware grouping. Recording-interruption events remain local/export-only.
 
 The Session Manager checks `GET /api/sessions` for matching packet/track counts. The current list is limited to 500 sessions; a missing entry in a full list is not definitive evidence of absence. “Verified” there refers only to upload counts, not RF connectivity.
 
@@ -128,7 +137,7 @@ Use the feature branch for development. Commit and push only after inspecting `g
 
 ## Known limitations and safety
 
-- D1 survey metadata is **local/export-only** until the Map Server supports it.
+- D1 survey metadata is stored locally, exported, and included in D1 upload requests. **It is only useful for server grouping after the D1 Map Server update is deployed.**
 - The nominal 3 dBi antenna profile is a survey convention, not measured equipment verification.
 - A survey is one recording started with **Start Recording**; stopping and starting again creates a new survey.
 - Old recordings without D1 metadata remain ungrouped.

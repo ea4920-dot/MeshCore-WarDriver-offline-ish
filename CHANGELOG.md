@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.7.9.0-dev.3 — 2026-12-05 (D1 upload integration, not deployed)
+
+### Added
+- Optional top-level `survey_id`, `segment_index` and nominal `antenna_gain_dbi` in uploads of D1-recorded segments.
+- Survey metadata loaded from each segment's IndexedDB record, including upload retries.
+- Legacy uploads without survey metadata remain unchanged; malformed D1 metadata fails safely.
+- Tests for payload fields, retries, legacy compatibility and passive upload-only behaviour.
+
+### Limitations
+- The deployed C3-R1 server does not yet persist survey metadata. The D1 server patch must be deployed before survey grouping is effective.
+- Non-ASCII receiver-name survey IDs require a coordinated server validation fix.
+- Recording interruption evidence remains local/export-only. No MeshCore RF transmissions added.
+
 ## v0.7.9.0-dev.2 — 2026-12-05 (D1 development, not deployed)
 
 ### Added

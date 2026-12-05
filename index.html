@@ -5,7 +5,7 @@
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>MeshCore WarDriver v0.7.9.0-dev.2 — Survey Evidence Foundation</title>
+<title>MeshCore WarDriver v0.7.9.0-dev.3 — Survey Evidence Foundation</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -470,7 +470,7 @@ button { padding:8px 7px; font-size:12px; }
 <header>
   <div>
     <h1>MeshCore WarDriver</h1>
-    <small>v0.7.9.0-dev.2 | Automatic Repeater Sync</small>
+    <small>v0.7.9.0-dev.3 | Automatic Repeater Sync</small>
   </div>
   <span id="statePill" class="pill">Not recording</span>
 </header>
@@ -3296,13 +3296,34 @@ async function verifyAllSessions() {
     await refreshSessionManager();
   }
 }
-function uploadPayload(id,packets,track) {
-  return {session_id:id,source:"WarDriver-v0.7.8.1",
+// D1: upload metadata belongs to the completed segment, not the current
+// recording. Look it up by session ID so pending retries and old sessions work.
+async function surveyMetadataForUpload(id) {
+  const row=await dbGet("meta","survey:"+id);
+  if(!row) return null; // Historical recordings keep their original payload.
+  const meta=row.value;
+  if(!meta || typeof meta.survey_id!=="string" ||
+      !meta.survey_id || meta.survey_id.length>120 ||
+      !Number.isInteger(meta.segment_index) ||
+      meta.segment_index<0 || meta.segment_index>100000 ||
+      meta.antenna_gain_dbi!==3 ||
+      (meta.segment_index===0)!==(meta.survey_id===id)) {
+    throw new Error("Invalid saved survey metadata for "+id+"; upload retained for review.");
+  }
+  return {survey_id:meta.survey_id,
+    segment_index:meta.segment_index,
+    antenna_gain_dbi:meta.antenna_gain_dbi};
+}
+function uploadPayload(id,packets,track,survey=null) {
+  const body={session_id:id,source:"WarDriver-v0.7.8.1",
     packets:packets.map(uploadPacketRecord),
     track:track.map(uploadTrackRecord)};
+  if(survey) Object.assign(body,survey);
+  return body;
 }
 async function postSession(id,packets,track,base=serverBase()) {
-  const body=JSON.stringify(uploadPayload(id,packets,track));
+  const survey=await surveyMetadataForUpload(id);
+  const body=JSON.stringify(uploadPayload(id,packets,track,survey));
   if(utf8ByteLength(body)>MAX_SESSION_UPLOAD_BYTES) {
     throw new Error("Session upload payload exceeds the 5 MB server limit; local data and pending marker were retained.");
   }
