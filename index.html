@@ -166,14 +166,14 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .session-card .actions{margin-top:8px}
 #sessionManagerCount{font-size:10px}
 #debug{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:var(--muted);font:10px var(--mono)}
-/* Mobile portrait: map 55% of available screen, inspector 45%; no page scroll */
+/* Mobile portrait: map 45% of available screen, inspector 55%; no page scroll */
 @media(max-width:900px){
  header{gap:6px;padding:0 8px}
  .brand h1{font-size:11px}.brand small{display:none}
  .tabs button{padding:0 8px;font-size:11px}
  .command-right #connect{max-width:105px;padding:0 7px}
  .pill{max-width:102px;padding:4px 6px;font-size:9px}
- #mapView.active{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,55fr) minmax(0,45fr)}
+ #mapView.active{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,45fr) minmax(0,55fr)}
  #map{grid-column:1;grid-row:1}
  .stats{grid-column:1;grid-row:1;margin:0 0 8px 8px;width:min(410px,calc(100% - 16px))}
  .map-inspector{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--border)}
