@@ -95,6 +95,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .live-last-hop[data-evidence='likely']{border-left-color:var(--amber)}
 .live-last-hop[data-evidence='ambiguous']{border-left-color:var(--red)}
 .live-last-hop[data-evidence='unknown']{border-left-color:var(--muted)}
+.live-last-hop[data-evidence='advert']{border-left-color:var(--cyan)}
 .live-last-hop .eyebrow{color:var(--muted);font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.05em}
 #lastHopValue{margin:5px 0;color:var(--text);font-size:13px;font-weight:600;overflow-wrap:anywhere}
 #lastHopMeta{color:var(--cyan);font:500 11px var(--mono);overflow-wrap:anywhere}
@@ -109,6 +110,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .packet-item .packet-signal{color:var(--cyan);white-space:nowrap}
 .packet-item[data-evidence='likely'] .packet-evidence{color:var(--amber)}
 .packet-item[data-evidence='ambiguous'] .packet-evidence{color:var(--red)}
+.packet-item[data-evidence='advert'] .packet-evidence{color:var(--cyan)}
 .packet-empty{padding:12px;color:var(--muted);font-size:11px}
 #mapFilterRow{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 8px}
 #mapSelectedRepeater{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cyan);font-size:11px}
@@ -237,7 +239,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
     </div>
     <div class="inspector-scroll">
       <section class="inspector-section" aria-label="Latest last-hop evidence">
-        <h3>Last-hop evidence <span class="muted">/ latest packet</span></h3>
+        <h3>Packet evidence <span class="muted">/ latest reception</span></h3>
         <div id="liveLastHop" class="live-last-hop" data-evidence="unknown">
           <div id="lastHopEvidence" class="eyebrow">NO PACKETS YET</div>
           <div id="lastHopValue">Awaiting receiver data</div>
@@ -248,7 +250,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
           <div><small>Ambiguous</small><b id="liveAmbiguous">0</b></div>
           <div><small>Unknown</small><b id="liveUnknown">0</b></div>
         </div>
-        <p class="hint" style="margin:8px 0 0">A likely flood last-hop is a routing estimate, not proof of the immediate RF transmitter.</p>
+        <p class="hint" style="margin:8px 0 0">A likely flood last-hop is a routing estimate. Advertised public keys are unverified and do not prove the immediate RF transmitter.</p>
       </section>
       <section class="inspector-section" aria-label="Recent packet notifications">
         <h3>Recent receptions <span class="muted">/ live notifications</span></h3>
@@ -1369,6 +1371,19 @@ function enrichPacketEvidence(point) {
 }
 
 function routeLabel(point) {
+  // Advertisement origin is unverified, not the proven RF transmitter.
+  // Keep the separate last-hop evidence classification unchanged.
+  if (point.advertisement_public_key &&
+      Array.isArray(point.route_hops) && point.route_hops.length === 0) {
+    const key = point.advertisement_public_key.toLowerCase();
+    const repeater = repeaterDirectory.get(key);
+    const identity = repeater
+      ? `${repeater.name} (${key.slice(0, 12).toUpperCase()}…)`
+      : `key ${key.slice(0, 16).toUpperCase()}…`;
+    const route = [0, 1].includes(point.route_type) ? "flood" :
+      [2, 3].includes(point.route_type) ? "direct" : "unknown";
+    return `Advertisement (unverified): ${identity} · ${route} route · 0 hops`;
+  }
   if (point.evidence_class === "likely" && point.likely_last_hop_key) {
     const repeater = repeaterDirectory.get(point.likely_last_hop_key);
     return `Likely last hop: ${repeater?.name || point.likely_last_hop_key.slice(0, 8)}`;
@@ -3590,7 +3605,8 @@ if (sessionManagerPanel) {
     for (const packet of packets) {
       const values = Array.from(packet.cells, cell => cell.textContent.trim());
       const [time = '—', rssi = '—', snr = '—', gps = '—', evidence = 'Unknown'] = values;
-      const category = evidence.startsWith('Likely last hop:') ? 'likely' :
+      const category = evidence.startsWith('Advertisement (unverified):') ? 'advert' :
+        evidence.startsWith('Likely last hop:') ? 'likely' :
         evidence.startsWith('Ambiguous last hop') ? 'ambiguous' : 'unknown';
       const item = document.createElement('div');
       item.className = 'packet-item';
@@ -3609,13 +3625,17 @@ if (sessionManagerPanel) {
     }
     const first = Array.from(packets[0].cells, cell => cell.textContent.trim());
     const evidence = first[4] || 'Unknown';
-    const category = evidence.startsWith('Likely last hop:') ? 'likely' :
+    const category = evidence.startsWith('Advertisement (unverified):') ? 'advert' :
+      evidence.startsWith('Likely last hop:') ? 'likely' :
       evidence.startsWith('Ambiguous last hop') ? 'ambiguous' : 'unknown';
     latest.dataset.evidence = category;
     byId('lastHopEvidence').textContent = category === 'likely' ? 'LIKELY FLOOD LAST-HOP' :
-      category === 'ambiguous' ? 'AMBIGUOUS ROUTE HASH' : 'UNATTRIBUTED RECEPTION';
+      category === 'ambiguous' ? 'AMBIGUOUS ROUTE HASH' :
+      category === 'advert' ? 'ADVERTISEMENT · KEY UNVERIFIED' : 'UNATTRIBUTED RECEPTION';
     byId('lastHopValue').textContent = category === 'likely'
-      ? evidence.replace(/^Likely last hop:\s*/, '') : evidence;
+      ? evidence.replace(/^Likely last hop:\s*/, '') :
+      category === 'advert'
+        ? evidence.replace(/^Advertisement \(unverified\):\s*/, '') : evidence;
     byId('lastHopMeta').textContent = `${first[1] || '—'} · SNR ${first[2] || '—'} · GPS ${first[3] || '—'}`;
   };
   new MutationObserver(redraw).observe(rows,{childList:true});
