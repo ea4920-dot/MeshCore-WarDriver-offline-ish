@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.7.9.0-dev.5 — 2026-12-14 (connection reliability, not deployed)
+
+### Changed
+- Connect Node retries the Bluetooth handshake up to 3 times in one tap; every GATT step times out after 12 s.
+- The picker lists MeshCore nodes (name prefix `MeshCore` or the UART service). The old all-devices list is kept as **Show all Bluetooth devices**.
+- The last node is remembered and auto-connected on page open and return to foreground where `getDevices` is supported (setting, on by default).
+- Automatic reconnect keeps trying while recording (30 s cap); about 5 minutes otherwise. Late disconnect events from a replaced node are ignored.
+- Disconnect Node also stops auto-connect until the next manual connect. New **Choose node** button.
+
+### Added
+- 60 s timeout on session upload and session-list requests; pending uploads retried every 2 minutes, on `online` and on return to foreground.
+- `navigator.storage.persist()` request, with status in Diagnostics.
+- Screen Wake Lock while recording or waiting for GPS, re-taken on return to foreground, with status in Diagnostics.
+- `tests/ble-connect.test.js`.
+
 ## v0.7.9.0-dev.3 — 2026-12-05 (D1 upload integration, not deployed)
 
 ### Added

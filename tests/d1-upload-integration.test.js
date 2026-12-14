@@ -23,6 +23,7 @@ function harness(records = new Map()) {
     TextEncoder,
     uploadToken: "local-test-token",
     serverBase: () => "https://map.example",
+    networkTimeoutSignal: () => undefined,
     utf8ByteLength: value => new TextEncoder().encode(value).length,
     fetch: async (url, options) => {
       calls.push({url, options, body:JSON.parse(options.body)});

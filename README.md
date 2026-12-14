@@ -13,12 +13,21 @@ WarDriver records MeshCore packets received by your own companion radio, with GP
 ## Quick start
 
 1. Open the WarDriver HTTPS page in a browser with working Bluetooth bridge support.
-2. Tap **Connect Node** and select your MeshCore companion radio.
+2. Tap **Connect Node** and select your MeshCore companion radio. The list shows MeshCore nodes only; if yours is missing, use **Settings → Bluetooth connection → Show all Bluetooth devices**. The node accepts one Bluetooth connection at a time, so disconnect it in the MeshCore app first.
 3. Tap **Start Recording**. WarDriver waits for a fresh GPS fix automatically.
 4. Leave the page in the foreground while surveying.
 5. Tap **Stop Recording**. Completed upload segments are queued for optional server sync.
 
 There is no driving/walking/cycling mode selector. For consistent surveys, use the agreed **nominal 3 dBi, approximately 20 cm omnidirectional antenna**. The software records that standard as user-agreed equipment metadata; it cannot verify the physical antenna or mounting position.
+
+## Connection and reliability
+
+- **One tap to connect.** WarDriver retries the Bluetooth handshake up to three times by itself, and each step times out after 12 s instead of hanging.
+- **Auto-connect.** Where the browser allows it (`getDevices` support), the node used last time reconnects without a tap when the page opens or returns to the foreground. Browsers without that support still need one tap and a pick from the list. Turn it off under **Settings → Bluetooth connection**.
+- **Reconnect after drops.** A lost connection is retried automatically: indefinitely, every 30 s at most, while recording; for about 5 minutes otherwise. **Choose node** switches to a different node.
+- **Screen stays on while recording** through the Screen Wake Lock API, where supported. **Settings → Diagnostics → Screen wake lock** shows whether it is active.
+- **Uploads time out after 60 s**, so a connection lost mid-upload cannot block the queue. Pending uploads are retried every 2 minutes, when the network returns, and when the page comes back to the foreground.
+- **Persistent storage** is requested so the browser does not clear unsynced recordings. **Diagnostics → Persistent storage** shows the result. If it says *Not persistent*, Safari may delete site data after about 7 days without a visit: upload or export regularly.
 
 ## D1 development changes
 
@@ -122,7 +131,8 @@ The application is a static `index.html` page. For local testing, run `python3 -
 | Symptom | Check |
 | --- | --- |
 | Connect Node unavailable | Browser supports Web Bluetooth or Safari Bluetooth bridge; page is HTTPS or localhost. |
-| Bluetooth disconnects on screen lock | Keep the phone awake and the page in the foreground; browser suspension may delay interruption timestamps. |
+| Bluetooth disconnects on screen lock | Check **Screen wake lock** in Diagnostics; if unsupported, keep the phone awake manually. Keep the page in the foreground; browser suspension may delay interruption timestamps. |
+| Node not in the Connect list, or connection fails | Disconnect the node in the MeshCore app (one connection at a time), then try again; or use **Show all Bluetooth devices**. |
 | No saved packets | Check the GPS freshness indicator and that recording has started; packets without a fresh fix are not saved. |
 | Repeater list empty | Import discovered contacts and collect uniquely attributable likely last-hop evidence. |
 | Map tiles missing | Check online tile availability or cached tiles. |

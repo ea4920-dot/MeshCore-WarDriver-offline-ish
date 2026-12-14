@@ -217,7 +217,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>MeshCore WarDriver</h1><small>v0.7.9.0-dev.4</small></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>MeshCore WarDriver</h1><small>v0.7.9.0-dev.5</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -385,9 +385,14 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
     <summary>Bluetooth connection <span class="settings-summary-note">Advanced</span></summary>
     <div class="settings-section-body">
       <p class="foot">Connection management is separated from recording controls to prevent accidental disconnection.</p>
+      <div class="row"><span>Remembered node</span><b id="bleRememberedNode">None yet</b></div>
+      <label class="foot"><input id="bleAutoConnect" type="checkbox" checked> Auto-connect the remembered node when the page opens or returns to the foreground (where the browser allows it)</label>
       <div class="actions settings-action-row">
         <button id="reconnect" class="secondary" type="button">Reconnect Node</button>
+        <button id="chooseNode" class="secondary" type="button">Choose node</button>
+        <button id="chooseAnyDevice" class="secondary" type="button">Show all Bluetooth devices</button>
       </div>
+      <p class="foot">Connect Node lists MeshCore nodes only. If yours is missing, use Show all Bluetooth devices. The node accepts one Bluetooth connection at a time: disconnect it in the MeshCore app before connecting here.</p>
       <div class="settings-separated-action">
         <button id="disconnectNode" class="danger" type="button" disabled>Disconnect Node</button>
         <p class="foot">Unavailable while recording. Confirmation required.</p>
@@ -409,6 +414,8 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
       <span>Storage</span>
       <b id="dbStatus">Opening...</b>
     </div>
+    <div class="row"><span>Persistent storage</span><b id="storagePersist">Checking...</b></div>
+    <div class="row"><span>Screen wake lock</span><b id="wakeLockStatus">Off</b></div>
     <div class="row"><span>Likely last-hop receptions</span><b id="likelyEvidenceCount">0</b></div>
     <div class="row"><span>Ambiguous last-hop receptions</span><b id="ambiguousEvidenceCount">0</b></div>
     <div class="row"><span>Unknown receptions</span><b id="unknownEvidenceCount">0</b></div>
@@ -436,6 +443,21 @@ const SAVED_UPLOAD_TOKEN_KEY = "wardriver_saved_upload_token";
 const MAX_SESSION_PACKETS = 500;
 const MAX_SESSION_UPLOAD_BYTES = 5 * 1024 * 1024;
 const SESSION_UPLOAD_SAFETY_BYTES = Math.floor(MAX_SESSION_UPLOAD_BYTES * 0.9);
+// A request that has not finished in this time is abandoned, so a connection
+// lost mid-upload cannot block the sync queue until the page is reloaded.
+const NETWORK_TIMEOUT_MS = 60000;
+const SYNC_RETRY_INTERVAL_MS = 2 * 60 * 1000;
+
+function networkTimeoutSignal(ms = NETWORK_TIMEOUT_MS) {
+  if (typeof AbortController !== "function") return undefined;
+  const controller = new AbortController();
+  setTimeout(() => {
+    const error = new Error("Request timed out after " + (ms / 1000) + " s");
+    error.name = "TimeoutError";
+    controller.abort(error);
+  }, ms);
+  return controller.signal;
+}
 
 let tokenStorageWarning = "";
 function showTokenStorageWarning() {
@@ -532,6 +554,8 @@ let managerUploadAutomatic = false;
 let bleBusy = false;
 let writeJobs = new Set();
 let syncBusy = false;
+let wakeLock = null;
+let wakeLockRequest = null;
 let managerUploadingId = null;
 let managerVerifying = false;
 let completedSession = false;
@@ -1546,7 +1570,105 @@ let forcePickerNext = false;
 let reconnectTimer = null;
 let reconnectAttempts = 0;
 let reconnectEnabled = false;
-const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 16000];
+// Set by Disconnect Node, so auto-connect does not undo a deliberate disconnect.
+let bleUserDisconnected = false;
+const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
+// Outside recording, give up after this many reconnect attempts (about 5 minutes).
+// While recording, keep trying every 30 s until the node returns or the user cancels.
+const RECONNECT_IDLE_LIMIT = 14;
+const BLE_STEP_TIMEOUT_MS = 12000;
+const BLE_CONNECT_TRIES = 3;
+const BLE_LAST_DEVICE_ID_KEY = "wardriver_ble_device_id";
+const BLE_LAST_DEVICE_NAME_KEY = "wardriver_ble_device_name";
+const BLE_AUTO_CONNECT_KEY = "wardriver_ble_auto_connect";
+// MeshCore companion firmware advertises as "MeshCore-<node name>" with the
+// Nordic UART service; either match shows the node in the picker.
+const MESHCORE_NAME_PREFIX = "MeshCore";
+
+function bleAutoConnectEnabled() {
+  return readLocalStorage(BLE_AUTO_CONNECT_KEY) !== "false";
+}
+
+function rememberBleDevice(chosen) {
+  if (chosen?.id) writeLocalStorage(BLE_LAST_DEVICE_ID_KEY, chosen.id);
+  if (chosen?.name) writeLocalStorage(BLE_LAST_DEVICE_NAME_KEY, chosen.name);
+  updateBleRememberedNote();
+}
+
+function updateBleRememberedNote() {
+  const note = $("bleRememberedNode");
+  if (!note) return;
+  const name = readLocalStorage(BLE_LAST_DEVICE_NAME_KEY);
+  note.textContent = name ? name : "None yet";
+}
+
+function bleErrorDetail(error) {
+  return error?.message || error?.name || String(error) || "Unknown error";
+}
+
+function withBleTimeout(promise, label) {
+  let timer = null;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error(label + " timed out after " + (BLE_STEP_TIMEOUT_MS / 1000) + " s");
+      error.name = "TimeoutError";
+      reject(error);
+    }, BLE_STEP_TIMEOUT_MS);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function bleDelay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Find a node this browser already has permission for, without a picker.
+// Prefers the node used last time, then any MeshCore-named node.
+async function findPermittedNode() {
+  if (typeof navigator.bluetooth?.getDevices !== "function") return null;
+  try {
+    const devices = await navigator.bluetooth.getDevices();
+    const lastId = readLocalStorage(BLE_LAST_DEVICE_ID_KEY);
+    const lastName = readLocalStorage(BLE_LAST_DEVICE_NAME_KEY);
+    return devices.find(d => lastId && d.id === lastId) ||
+      devices.find(d => lastName && d.name === lastName) ||
+      devices.find(d => d.name && d.name.toLowerCase().includes("mesh")) ||
+      devices[0] || null;
+  } catch (err) {
+    log("Remembered devices unavailable: " + bleErrorDetail(err));
+    return null;
+  }
+}
+
+// pickerMode: "node" lists MeshCore nodes only; "all" lists every Bluetooth device.
+function openNodePicker(pickerMode = "node") {
+  if (pickerMode === "all") {
+    log("Opening Bluetooth device selector (all devices)");
+    return navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [SERVICE]
+    });
+  }
+  log("Opening Bluetooth device selector");
+  return navigator.bluetooth.requestDevice({
+    filters: [{namePrefix: MESHCORE_NAME_PREFIX}, {services: [SERVICE]}],
+    optionalServices: [SERVICE]
+  });
+}
+
+// One connection attempt: GATT connect, find the UART service, start notifications.
+// Each step has a timeout so a stuck connection fails instead of hanging forever.
+async function openNodeNotifications(chosen) {
+  if (!chosen.gatt) throw new Error("Selected device does not support Bluetooth LE");
+  const server = chosen.gatt.connected ? chosen.gatt :
+    await withBleTimeout(chosen.gatt.connect(), "Bluetooth connection");
+  const svc = await withBleTimeout(server.getPrimaryService(SERVICE), "Service discovery");
+  const characteristic = await withBleTimeout(svc.getCharacteristic(RX), "Characteristic discovery");
+  characteristic.removeEventListener("characteristicvaluechanged", onBLE);
+  characteristic.addEventListener("characteristicvaluechanged", onBLE);
+  await withBleTimeout(characteristic.startNotifications(), "Starting notifications");
+  return characteristic;
+}
 
 function cancelReconnect() {
   if (reconnectTimer !== null) {
@@ -1555,20 +1677,25 @@ function cancelReconnect() {
   }
 }
 
+function reconnectLimit() {
+  return recording || recordingStartPending ? Infinity : RECONNECT_IDLE_LIMIT;
+}
+
 function scheduleReconnect() {
   if (!reconnectEnabled || reconnectTimer !== null) return;
-  if (reconnectAttempts >= RECONNECT_DELAYS_MS.length) {
+  if (reconnectAttempts >= reconnectLimit()) {
     reconnectEnabled = false;
     $("bleStatus").textContent = "Disconnected";
-    log("Automatic reconnect stopped after 5 attempts. Tap Reconnect Node to try again.");
+    log(`Automatic reconnect stopped after ${reconnectAttempts} attempts. Tap Connect Node to try again.`);
     updateButtons();
     return;
   }
 
   const attempt = reconnectAttempts + 1;
-  const delay = RECONNECT_DELAYS_MS[reconnectAttempts++];
-  $("bleStatus").textContent = `Reconnecting ${attempt}/${RECONNECT_DELAYS_MS.length}...`;
-  log(`BLE reconnect attempt ${attempt}/${RECONNECT_DELAYS_MS.length} in ${delay / 1000}s`);
+  const delay = RECONNECT_DELAYS_MS[Math.min(reconnectAttempts, RECONNECT_DELAYS_MS.length - 1)];
+  reconnectAttempts++;
+  $("bleStatus").textContent = `Reconnecting (attempt ${attempt})...`;
+  log(`BLE reconnect attempt ${attempt} in ${delay / 1000}s`);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     connect(true, true);
@@ -1576,12 +1703,30 @@ function scheduleReconnect() {
   updateButtons();
 }
 
-async function connect(reuse = true, automatic = false) {
+// reuse: try the current or remembered node before opening a picker.
+// automatic: called by the reconnect timer or page load, never opens a picker.
+// pickerMode: "node" (MeshCore nodes) or "all" (every device) when a picker is needed.
+// tries: GATT attempts before giving up (the reconnect timer makes its own retries).
+async function connect(reuse = true, automatic = false, pickerMode = "node",
+    tries = automatic ? 1 : BLE_CONNECT_TRIES) {
   if (bleBusy) return;
+  if (device?.gatt?.connected && rxChar) {
+    if (reuse) {
+      updateButtons();
+      return;
+    }
+    // Switching node: release the current one without triggering auto-reconnect.
+    reconnectEnabled = false;
+    const previous = device;
+    try { previous.gatt.disconnect(); } catch {}
+    device = null;
+    rxChar = null;
+  }
   if (!automatic) {
     cancelReconnect();
     reconnectAttempts = 0;
   }
+  if (!automatic) bleUserDisconnected = false;
   bleBusy = true;
   updateButtons();
   let chosen = null;
@@ -1596,69 +1741,97 @@ async function connect(reuse = true, automatic = false) {
     $("bleStatus").textContent = "Connecting...";
 
     if (reuse && (automatic || !forcePickerNext)) {
-      if (device) chosen = device;
-      else if (typeof navigator.bluetooth.getDevices === "function") {
-        try {
-          const devices = await navigator.bluetooth.getDevices();
-          chosen = devices.find(d => d.name && d.name.toLowerCase().includes("mesh")) || devices[0] || null;
-        } catch (err) {
-          log("Remembered devices unavailable: " + (err?.message || err?.name || String(err)));
-        }
-      }
+      chosen = device || await findPermittedNode();
     }
 
     if (!chosen) {
-      log("Opening Bluetooth device selector");
-      chosen = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: [SERVICE]
-      });
+      if (automatic) {
+        // A picker needs a tap; leave the button ready for one.
+        $("bleStatus").textContent = "Disconnected";
+        return;
+      }
+      chosen = await openNodePicker(pickerMode);
     }
 
-    if (!chosen.gatt) throw new Error("Selected device does not support Bluetooth LE");
-    const server = chosen.gatt.connected ? chosen.gatt : await chosen.gatt.connect();
-    const svc = await server.getPrimaryService(SERVICE);
-    const characteristic = await svc.getCharacteristic(RX);
-    characteristic.removeEventListener("characteristicvaluechanged", onBLE);
-    characteristic.addEventListener("characteristicvaluechanged", onBLE);
     chosen.removeEventListener("gattserverdisconnected", onDisconnect);
     chosen.addEventListener("gattserverdisconnected", onDisconnect);
-    await characteristic.startNotifications();
+    // Set before connecting so a disconnect during setup is recognised as ours.
     device = chosen;
+
+    // Retry the GATT handshake here, so one tap is enough: first attempts
+    // often fail on a node that has just been released by another app.
+    let characteristic = null;
+    let lastError = null;
+    for (let attempt = 1; attempt <= tries && !characteristic; attempt++) {
+      if (attempt > 1) {
+        $("bleStatus").textContent = `Connecting (try ${attempt}/${tries})...`;
+        log(`BLE connect try ${attempt}/${tries}`);
+        try { if (chosen.gatt?.connected) chosen.gatt.disconnect(); } catch {}
+        await bleDelay(attempt === 2 ? 700 : 1500);
+      }
+      try {
+        characteristic = await openNodeNotifications(chosen);
+      } catch (error) {
+        lastError = error;
+        log("BLE connect try " + attempt + " failed: " + bleErrorDetail(error));
+        if (error?.name === "SecurityError" || error?.name === "NotFoundError") break;
+      }
+    }
+    if (!characteristic) throw lastError || new Error("Connection failed");
+
     rxChar = characteristic;
     reconnectEnabled = true;
     reconnectAttempts = 0;
     cancelReconnect();
     forcePickerNext = false;
+    rememberBleDevice(device);
     $("bleStatus").textContent = device.name || "Connected";
     log("BLE notifications active");
     recordRecordingQualityTransition("bluetooth",true);
   } catch (error) {
-    const detail = error?.message || error?.name || String(error) || "Unknown error";
+    const detail = bleErrorDetail(error);
     $("bleStatus").textContent = error?.name === "NotFoundError"
       ? "Selection cancelled"
       : "Failed: " + detail;
     log("BLE error: " + detail);
-    // Keep the remembered device; the next tap can use the picker instead.
-    forcePickerNext = true;
+    // Keep the remembered device. After a manual failure the next tap opens the
+    // picker, in case the remembered node is the wrong one.
+    if (!automatic) forcePickerNext = true;
     if (chosen?.gatt?.connected) {
       try {
         chosen.gatt.disconnect();
       } catch (disconnectError) {
-        log("BLE cleanup error: " + (disconnectError?.message || String(disconnectError)));
+        log("BLE cleanup error: " + bleErrorDetail(disconnectError));
       }
     }
     rxChar = null;
     recordRecordingQualityTransition("bluetooth",false);
     if (automatic) scheduleReconnect();
-    else log("Tap Connect Node again to choose a device manually");
+    else if (error?.name !== "NotFoundError") {
+      log("If the MeshCore app is connected to this node, disconnect it there first: the node accepts one Bluetooth connection at a time.");
+      log("Tap Connect Node again to choose the node from the list");
+    }
   } finally {
     bleBusy = false;
     updateButtons();
   }
 }
 
-function onDisconnect() {
+// Reconnect without a tap when the page opens or comes back to the foreground,
+// if the browser already has permission for the node (getDevices support).
+async function autoConnectRememberedNode(reason) {
+  if (!bleAutoConnectEnabled() || bleUserDisconnected || bleBusy || device?.gatt?.connected ||
+      reconnectTimer !== null || !navigator.bluetooth) return;
+  if (!device && !(await findPermittedNode())) return;
+  log("Auto-connecting node (" + reason + ")");
+  reconnectAttempts = 0;
+  await connect(true, true, "node", BLE_CONNECT_TRIES);
+}
+
+function onDisconnect(event) {
+  // Ignore late events from a node that is no longer the active one.
+  const source = event?.target;
+  if (source && device && source !== device) return;
   rxChar = null;
   recordRecordingQualityTransition("bluetooth",false);
   log("BLE disconnected");
@@ -2918,7 +3091,7 @@ function serverRowsFromResponse(data) {
 async function fetchServerSessions(base=serverBase()) {
   const headers=uploadToken?{"Authorization":"Bearer "+uploadToken}:{};
   const response=await fetch(base+"/api/sessions",{
-    method:"GET",headers,cache:"no-store"
+    method:"GET",headers,cache:"no-store",signal:networkTimeoutSignal()
   });
   if(!response.ok) throw new Error("HTTP "+response.status);
   return serverRowsFromResponse(await response.json());
@@ -3049,7 +3222,8 @@ async function postSession(id,packets,track,base=serverBase()) {
     headers:{"Content-Type":"application/json",
       "Authorization":"Bearer "+uploadToken},
     body,
-    cache:"no-store"
+    cache:"no-store",
+    signal:networkTimeoutSignal()
   });
   if(!response.ok) throw new Error("HTTP "+response.status);
   const result=await response.json();
@@ -3286,6 +3460,7 @@ function updateButtons() {
     (managerUploadingId!==null&&!managerUploadAutomatic) ||
     Boolean(gpsStopPromise);
   ble.setAttribute("aria-pressed", String(connected));
+  if (typeof updateWakeLock === "function") void updateWakeLock();
 }
 
 $("connect").onclick = () => {
@@ -3307,6 +3482,7 @@ $("disconnectNode").onclick = () => {
   if (!confirm("Disconnect from the MeshCore receiver?")) return;
   reconnectEnabled = false;
   reconnectAttempts = 0;
+  bleUserDisconnected = true;
   cancelReconnect();
   device.gatt.disconnect();
   updateButtons();
@@ -3319,6 +3495,23 @@ $("reconnect").onclick = () => {
     connect(true);
   }
 };
+$("chooseNode").onclick = () => {
+  if (recording || recordingStartPending) {
+    if (!confirm("Recording is active. Switch to a different node?")) return;
+  }
+  connect(false, false, "node");
+};
+$("chooseAnyDevice").onclick = () => {
+  if (recording || recordingStartPending) {
+    if (!confirm("Recording is active. Switch to a different device?")) return;
+  }
+  connect(false, false, "all");
+};
+$("bleAutoConnect").checked = bleAutoConnectEnabled();
+$("bleAutoConnect").onchange = () => {
+  writeLocalStorage(BLE_AUTO_CONNECT_KEY, String($("bleAutoConnect").checked));
+};
+updateBleRememberedNote();
 $("recordBtn").onclick = () => {
   if (recording) stopAndSync();
   else if (recordingStartPending) cancelRecordingStart();
@@ -3511,6 +3704,91 @@ $("verifyAllSessions").onclick=verifyAllSessions;
 if(syncUrl) syncState("Server configured");
 
 
+/* Background sync retry */
+
+// Pending sessions are retried every few minutes, when the network returns,
+// and when the page comes back to the foreground.
+async function retryPendingSync(reason) {
+  if (!db || syncBusy || managerUploadingId!==null || managerVerifying) return;
+  if (!syncUrl.trim() || !uploadToken) return;
+  try {
+    const ids=await pendingIds();
+    if (!ids.some(id=>!activeSession(id))) return;
+    log("Retrying pending uploads ("+reason+")");
+    await syncPending();
+  } catch (error) {
+    log("Sync retry skipped: "+error.message);
+  }
+}
+setInterval(()=>void retryPendingSync("timer"),SYNC_RETRY_INTERVAL_MS);
+window.addEventListener("online",()=>void retryPendingSync("network back"));
+
+/* Persistent storage */
+
+// Ask the browser not to evict saved recordings (Safari otherwise clears site
+// data after about 7 days without a visit).
+async function requestPersistentStorage() {
+  const status=$("storagePersist");
+  if (!navigator.storage?.persist) {
+    status.textContent="Not supported - upload or export regularly";
+    return;
+  }
+  try {
+    let persisted=await navigator.storage.persisted();
+    if (!persisted) persisted=await navigator.storage.persist();
+    status.textContent=persisted?"Persistent":"Not persistent - upload or export regularly";
+    log("Persistent storage "+(persisted?"granted":"not granted"));
+  } catch (error) {
+    status.textContent="Unknown";
+    log("Persistent storage request failed: "+error.message);
+  }
+}
+void requestPersistentStorage();
+
+/* Screen wake lock */
+
+// Keeps the screen on while recording or waiting for GPS to start recording.
+function wakeLockWanted() {
+  return recording || recordingStartPending;
+}
+function updateWakeLockStatus(text) {
+  const status=$("wakeLockStatus");
+  if (status) status.textContent=text;
+}
+async function updateWakeLock() {
+  if (!("wakeLock" in navigator)) {
+    updateWakeLockStatus("Not supported - keep the screen on manually");
+    return;
+  }
+  if (wakeLockWanted()) {
+    if (wakeLock || wakeLockRequest || document.visibilityState!=="visible") return;
+    wakeLockRequest=navigator.wakeLock.request("screen").then(lock=>{
+      wakeLock=lock;
+      updateWakeLockStatus("Screen kept on");
+      lock.addEventListener("release",()=>{
+        if (wakeLock===lock) wakeLock=null;
+        updateWakeLockStatus(wakeLockWanted()?"Released - returns when page is visible":"Off");
+      });
+      if (!wakeLockWanted()) void lock.release();
+    }).catch(error=>{
+      updateWakeLockStatus("Unavailable - keep the screen on manually");
+      log("Screen wake lock failed: "+error.message);
+    }).finally(()=>{wakeLockRequest=null;});
+  } else if (wakeLock) {
+    const lock=wakeLock;
+    wakeLock=null;
+    try { await lock.release(); } catch {}
+    updateWakeLockStatus("Off");
+  }
+}
+
+document.addEventListener("visibilitychange",()=>{
+  if (document.visibilityState!=="visible") return;
+  void updateWakeLock();
+  void autoConnectRememberedNode("page visible");
+  void retryPendingSync("page visible");
+});
+
 /* Tabs */
 
 function switchTab(tabId) {
@@ -3545,6 +3823,7 @@ initSession()
   });
 
 updateButtons();
+void autoConnectRememberedNode("page opened");
 updateRepeaterSyncControls(repeaterSyncEnabled() ? "Ready" : "Auto-sync off");
 renderNodes();
 renderRepeaterResults("");

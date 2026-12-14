@@ -11,7 +11,7 @@ function extract(startText,endText) {
 }
 const functions=extract("function recordRecordingQualityTransition(","\n/* Bluetooth */");
 const gpsStatus=extract("function updateRecordingGPSStatus(","\nfunction startGPS()");
-const disconnect=extract("function onDisconnect()", "\nfunction onBLE(");
+const disconnect=extract("function onDisconnect(", "\nfunction onBLE(");
 const uploadRecords=extract("function uploadPacketRecord(","\nfunction emptyUploadPayloadBytes(");
 const uploadPayload=extract("function uploadPayload(","\nasync function postSession(");
 
