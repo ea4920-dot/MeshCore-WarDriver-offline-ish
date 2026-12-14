@@ -16,6 +16,7 @@
 - `tests/ble-connect.test.js`.
 
 ### Layout and versioning
+- ☢️ favicon (inline SVG, no extra file).
 - Phones: the Connect Node button sizes to its label instead of being cut off ("Connect No..."); the title area shrinks instead.
 - Short screens (phone landscape): the BLE/GPS status line is shown compactly instead of hidden.
 - Portrait split stays at map 45% / panel 55%; the layout test now checks for a bounded two-row split rather than one fixed ratio.
