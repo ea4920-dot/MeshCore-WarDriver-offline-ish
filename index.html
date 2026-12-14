@@ -5,7 +5,7 @@
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D10">
-<title>MeshCore WarDriver v0.7.9.0-dev.3 — Survey Evidence Foundation</title>
+<title>MeshCore WarDriver v0.7.9.0-dev.5</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -173,7 +173,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  header{gap:6px;padding:0 8px}
  .brand h1{font-size:11px}.brand small{display:none}
  .tabs button{padding:0 8px;font-size:11px}
- .command-right #connect{max-width:105px;padding:0 7px}
+ .command-right #connect{max-width:none;flex:none;padding:0 8px}
  .pill{max-width:102px;padding:4px 6px;font-size:9px}
  #mapView.active{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,45fr) minmax(0,55fr)}
  #map{grid-column:1;grid-row:1}
@@ -188,20 +188,20 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  #repeatersView>.panel{padding:10px}
 }
 @media(max-width:520px){
- header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+ header{grid-template-columns:minmax(0,1fr) auto auto}
  .brand h1{font-size:0}.brand h1::after{content:'WARDRIVER';font-size:10px}
  .tabs button[data-tab='repeatersView'],.tabs button[data-tab='settingsView']{font-size:0}
  .tabs button[data-tab='repeatersView']::after{content:'Hops';font-size:10px}
  .tabs button[data-tab='settingsView']::after{content:'Setup';font-size:10px}
  .tabs{gap:1px;padding:2px}.tabs button{padding:0 6px;font-size:10px}
- .command-right{gap:4px}.command-right #connect{max-width:82px;font-size:10px}
+ .command-right{gap:4px;flex:none}.command-right #connect{max-width:none;flex:none;padding:0 8px;font-size:10px}
  .pill{max-width:30px;width:24px;height:24px;padding:0;justify-content:center;font-size:0}.pill::before{width:7px;height:7px}
  .stat{padding:6px 5px}.stat small{font-size:8px}.stat b{font-size:11px}
  #mapView .leaflet-control-zoom{margin-top:8px;margin-left:8px}
  #settingsView.active{padding:8px}
  .packet-item{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px 6px;font-size:9px}
 }
-@media(max-width:350px){.brand h1::after{content:'WD'}.tabs button{padding:0 5px}.command-right #connect{max-width:74px}.stat b{font-size:10px}}
+@media(max-width:350px){.brand h1::after{content:'WD'}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat b{font-size:10px}}
 /* Landscape phones: retain a usable full-height map and compact inspector */
 @media(min-width:600px) and (max-width:900px) and (orientation:landscape){
  #mapView.active{grid-template-columns:minmax(0,1fr) minmax(250px,42vw);grid-template-rows:minmax(0,1fr)}
@@ -211,13 +211,13 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  #recordBtn,#follow{height:30px}
  .stat{padding:5px}.stat b{font-size:10px}
 }
-@media(max-height:460px){.inspector-heading{min-height:27px}.connection-strip{display:none}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
+@media(max-height:460px){.inspector-heading{min-height:27px}.connection-strip{padding:0 8px 3px}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>MeshCore WarDriver</h1><small>v0.7.9.0-dev.5</small></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>MeshCore WarDriver</h1><small id="appVersion">v0.7.9.0-dev.5</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -428,6 +428,12 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 
 <script>
 "use strict";
+
+// The one place to change the app version: the header badge and page title follow it.
+// The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
+const APP_VERSION = "v0.7.9.0-dev.5";
+document.title = "MeshCore WarDriver " + APP_VERSION;
+document.getElementById("appVersion").textContent = APP_VERSION;
 
 const SERVICE =
   "6e400001-b5a3-f393-e0a9-e50e24dcca9e";

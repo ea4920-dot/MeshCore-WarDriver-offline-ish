@@ -15,6 +15,12 @@
 - Screen Wake Lock while recording or waiting for GPS, re-taken on return to foreground, with status in Diagnostics.
 - `tests/ble-connect.test.js`.
 
+### Layout and versioning
+- Phones: the Connect Node button sizes to its label instead of being cut off ("Connect No..."); the title area shrinks instead.
+- Short screens (phone landscape): the BLE/GPS status line is shown compactly instead of hidden.
+- Portrait split stays at map 45% / panel 55%; the layout test now checks for a bounded two-row split rather than one fixed ratio.
+- Version is set once (`APP_VERSION`) and drives the header badge and page title; the title no longer lags behind (was dev.3).
+
 ## v0.7.9.0-dev.3 — 2026-12-05 (D1 upload integration, not deployed)
 
 ### Added

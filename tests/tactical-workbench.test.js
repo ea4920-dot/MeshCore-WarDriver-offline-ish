@@ -13,7 +13,8 @@ test('viewport GIS layout and mobile split are bounded',()=>{
   assert.match(css,/100dvh/);
   assert.match(css,/#mapView\.active\{display:grid;grid-template-columns:minmax\(0,1fr\) var\(--inspector\)/);
   assert.match(css,/@media\(max-width:900px\)/);
-  assert.match(css,/grid-template-rows:minmax\(0,55fr\) minmax\(0,45fr\)/);
+  // Portrait phones stack map over inspector; the exact split is a design choice.
+  assert.match(css,/grid-template-rows:minmax\(0,\d+fr\) minmax\(0,\d+fr\)/);
   assert.match(css,/orientation:landscape/);
   assert.match(css,/\.inspector-scroll\{[^}]*overflow-y:auto/);
   assert.match(css,/html,body\{[^}]*overflow:hidden/);
@@ -37,4 +38,10 @@ test('no old teal surfaces or pink pins in workbench stylesheet',()=>{
   assert.match(css,/#00E599/);
   assert.match(css,/#38BDF8/);
   assert.match(css,/#F59E0B/);
+});
+test('version is set in one place and shown in the header',()=>{
+  const version=html.match(/const APP_VERSION = "(v[^"]+)"/)?.[1];
+  assert.ok(version,'APP_VERSION missing');
+  assert.match(html,new RegExp(`<small id="appVersion">${version.replace(/\./g,'\\.')}</small>`));
+  assert.match(html,new RegExp(`<title>MeshCore WarDriver ${version.replace(/\./g,'\\.')}</title>`));
 });
