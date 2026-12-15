@@ -15,6 +15,10 @@
 - Screen Wake Lock while recording or waiting for GPS, re-taken on return to foreground, with status in Diagnostics.
 - `tests/ble-connect.test.js`.
 
+### Opens without signal
+- New `sw.js` service worker: the page is network-first with a 4 s fallback to the saved copy; Leaflet and fonts are cache-first; viewed OpenStreetMap tiles are network-first with offline fallback, capped at 3,000. Other requests (sync, uploads, repeater directory) pass straight through.
+- Diagnostics shows **Offline app** status.
+
 ### Repeater tags and grouping (same as kingnode map)
 - Directory repeaters within 50 km are shown as short-ID tags: the shortest public-key prefix (1–3 bytes) unique across the whole imported directory.
 - Solid amber tag: heard as likely last hop this session. Outlined tag: published location only, not reception evidence. Purple ring: the selected repeater.

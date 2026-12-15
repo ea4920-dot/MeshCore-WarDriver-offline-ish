@@ -425,6 +425,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
     </div>
     <div class="row"><span>Persistent storage</span><b id="storagePersist">Checking...</b></div>
     <div class="row"><span>Screen wake lock</span><b id="wakeLockStatus">Off</b></div>
+    <div class="row"><span>Offline app</span><b id="offlineAppStatus">Checking...</b></div>
     <div class="row"><span>Likely last-hop receptions</span><b id="likelyEvidenceCount">0</b></div>
     <div class="row"><span>Ambiguous last-hop receptions</span><b id="ambiguousEvidenceCount">0</b></div>
     <div class="row"><span>Unknown receptions</span><b id="unknownEvidenceCount">0</b></div>
@@ -3812,6 +3813,27 @@ async function requestPersistentStorage() {
   }
 }
 void requestPersistentStorage();
+
+/* Offline app (service worker) */
+
+// Saves the app on the phone so it opens without signal (see sw.js).
+// The page still loads fresh whenever there is signal.
+async function registerOfflineApp() {
+  const status=$("offlineAppStatus");
+  if (!("serviceWorker" in navigator) || !window.isSecureContext) {
+    status.textContent="Not supported - needs signal to open";
+    return;
+  }
+  try {
+    await navigator.serviceWorker.register("./sw.js");
+    await navigator.serviceWorker.ready;
+    status.textContent="Ready - opens without signal";
+  } catch (error) {
+    status.textContent="Unavailable - needs signal to open";
+    log("Offline app setup failed: "+error.message);
+  }
+}
+void registerOfflineApp();
 
 /* Screen wake lock */
 
