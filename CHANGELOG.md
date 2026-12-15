@@ -15,6 +15,11 @@
 - Screen Wake Lock while recording or waiting for GPS, re-taken on return to foreground, with status in Diagnostics.
 - `tests/ble-connect.test.js`.
 
+### kingnode rebrand
+- Name shown as lower-case "kingnode" / "kingnode wardriver", with the kingnode.uk three-node mark in the header and as the favicon (until a dedicated logo exists). The ☢️ favicon is replaced.
+- kingnode.uk palette: `#0b0c12` background, purple–pink–orange gradient (`#8b5cf6 → #e2489c → #ff7a3d`) for primary buttons, `#c084fc` accent, `#4ade80` / `#fbbf24` status colours, rounder controls. Map RSSI colours unchanged.
+- Storage (IndexedDB name), upload `source` field and export data are unchanged.
+
 ### Layout and versioning
 - ☢️ favicon (inline SVG, no extra file).
 - Phones: the Connect Node button sizes to its label instead of being cut off ("Connect No..."); the title area shrinks instead.

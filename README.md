@@ -1,4 +1,6 @@
-# MeshCore WarDriver
+# kingnode wardriver
+
+Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it records MeshCore companion-radio receptions.
 
 **Passive, GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 

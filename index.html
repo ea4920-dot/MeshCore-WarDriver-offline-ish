@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0D10">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%A2%EF%B8%8F%3C/text%3E%3C/svg%3E">
-<title>MeshCore WarDriver v0.7.9.0-dev.5</title>
+<meta name="theme-color" content="#0b0c12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%238b5cf6%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23e2489c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff7a3d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M6 25 16 6 26 22Z%22 fill=%22none%22 stroke=%22url%28%23g%29%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%226%22 cy=%2225%22 r=%224%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2216%22 cy=%226%22 r=%224%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2226%22 cy=%2222%22 r=%224%22 fill=%22url%28%23g%29%22/%3E%3C/svg%3E">
+<title>kingnode wardriver v0.7.9.0-dev.5</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -14,20 +14,20 @@
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
-:root{color-scheme:dark;--canvas:#0B0D10;--surface:#12151B;--control:#191E26;--hover:#212733;--border:#262D3A;--focus:#3E495E;--text:#F3F5F8;--muted:#8A94A6;--signal:#00E599;--ink:#051B11;--cyan:#38BDF8;--amber:#F59E0B;--red:#EF4444;--mono:'JetBrains Mono',ui-monospace,monospace;--ui:'Inter',system-ui,sans-serif;--header:48px;--inspector:400px;--shadow:0 8px 24px rgba(0,0,0,.65)}
+:root{color-scheme:dark;--accent:#c084fc;--grad:linear-gradient(83deg,#8b5cf6 0%,#e2489c 50%,#ff7a3d 100%);--grad-glow:0 6px 22px -8px #e2489c99;--canvas:#0b0c12;--surface:#12131c;--control:#1a1c28;--hover:#232535;--border:#262838;--focus:#3d4058;--text:#f5f5fa;--muted:#a8abbf;--signal:#4ade80;--ink:#ffffff;--cyan:#c084fc;--amber:#fbbf24;--red:#EF4444;--mono:'JetBrains Mono',ui-monospace,monospace;--ui:'Inter',system-ui,sans-serif;--header:48px;--inspector:400px;--shadow:0 8px 24px rgba(0,0,0,.65)}
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;height:100dvh;margin:0;overflow:hidden}
 body{display:flex;flex-direction:column;background:var(--canvas);color:var(--text);font:400 13px/1.4 var(--ui)}
 button,input,select{font:inherit;min-width:0;color:var(--text)}
-button,input:not([type='checkbox']):not([type='file']),select{height:32px;padding:0 10px;background:var(--control);border:1px solid var(--border);border-radius:4px;box-shadow:none}
+button,input:not([type='checkbox']):not([type='file']),select{height:32px;padding:0 10px;background:var(--control);border:1px solid var(--border);border-radius:8px;box-shadow:none}
 button{font-weight:500;cursor:pointer;white-space:nowrap}
 button:hover:not(:disabled){background:var(--hover);border-color:var(--focus)}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.active,button.active-on,button[aria-pressed='true']:not(.active-stop){background:var(--signal);border-color:var(--signal);color:var(--ink)}
+button.active,button.active-on,button[aria-pressed='true']:not(.active-stop){background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--grad-glow)}
 button.danger,button.active-stop{background:#742D33;border-color:#A34147;color:#FFE9E9}
 button.secondary{background:var(--control)}
-input[type='checkbox']{width:15px;height:15px;accent-color:var(--signal);margin:0 5px 0 0;vertical-align:middle}
+input[type='checkbox']{width:15px;height:15px;accent-color:var(--accent);margin:0 5px 0 0;vertical-align:middle}
 input[type='file']{max-width:100%;font-size:12px}
 input[type='url'],input[type='password'],input[type='search']{width:100%;font-size:16px}
 small,.muted,.foot{color:var(--muted)}
@@ -39,17 +39,17 @@ h3,.section-title{color:var(--muted);font-size:11px;font-weight:600;letter-spaci
 /* Global 48px instrument command bar */
 header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border)}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
-.brand-mark{width:9px;height:9px;flex:none;border:2px solid var(--signal);transform:rotate(45deg)}
-.brand h1{overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;letter-spacing:-.01em}
-.brand small{border:1px solid var(--focus);border-radius:4px;padding:2px 5px;font:500 10px var(--mono);white-space:nowrap}
-.tabs{display:flex;gap:3px;align-items:center;padding:3px;background:var(--canvas);border:1px solid var(--border);border-radius:4px}
+.brand-mark{width:22px;height:22px;flex:none}
+.brand h1{overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:800;letter-spacing:-.03em}.brand h1 span{margin-left:6px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.brand small{border:1px solid var(--focus);border-radius:8px;padding:2px 5px;font:500 10px var(--mono);white-space:nowrap}
+.tabs{display:flex;gap:3px;align-items:center;padding:3px;background:var(--canvas);border:1px solid var(--border);border-radius:8px}
 .tabs button{height:28px;padding:0 11px;background:transparent;border:0;color:var(--muted);font-size:11px}
-.tabs button.active{background:var(--hover);color:var(--signal)}
+.tabs button.active{background:var(--hover);color:var(--accent)}
 .command-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
 .command-right #connect{height:30px;max-width:132px;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-.pill{display:inline-flex;align-items:center;gap:6px;max-width:160px;min-width:0;padding:4px 8px;border:1px solid var(--border);border-radius:4px;color:var(--muted);font:500 10px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;max-width:160px;min-width:0;padding:4px 8px;border:1px solid var(--border);border-radius:8px;color:var(--muted);font:500 10px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--amber)}
-.pill.ok{color:var(--signal);border-color:#24674F}.pill.ok::before{background:var(--signal)}
+.pill.ok{color:var(--signal);border-color:#2f6b47}.pill.ok::before{background:var(--signal)}
 .wrap{flex:1 1 0;min-width:0;min-height:0;width:100%;overflow:hidden}
 .view{display:none;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
 .view.active{display:flex}
@@ -76,23 +76,23 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .stat:first-child b{color:var(--text)}.stat:last-child b{color:var(--signal)}
 .map-inspector{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--surface);border-left:1px solid var(--border)}
 .inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.inspector-heading span{font:500 10px var(--mono);color:var(--signal);letter-spacing:0}
+.inspector-heading span{font:500 10px var(--mono);color:var(--accent);letter-spacing:0}
 .inspector-sticky{flex:none;background:var(--surface);border-bottom:1px solid var(--border)}
 .record-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px 8px}
-#recordBtn{height:40px;background:var(--signal);border-color:var(--signal);color:var(--ink);font-weight:600}
+#recordBtn{height:40px;background:var(--grad);border-color:transparent;color:#fff;font-weight:600;border-radius:999px;box-shadow:var(--grad-glow)}
 #recordBtn.active-stop{background:#742D33;border-color:#A34147;color:#FFE9E9}
 #follow{height:40px;font-size:11px}
 .connection-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 8px}
 .connection-strip .readout{min-width:0;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}
 .connection-strip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font:500 10px var(--mono)}
 .connection-strip .readout::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--amber)}
-#syncBadge{display:block;min-width:0;margin:0 12px 10px;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--control);border:1px solid var(--border);border-radius:4px;color:var(--muted);font:500 10px var(--mono)}
+#syncBadge{display:block;min-width:0;margin:0 12px 10px;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--control);border:1px solid var(--border);border-radius:8px;color:var(--muted);font:500 10px var(--mono)}
 #syncBadge.sync-badge--synced{color:var(--signal)}#syncBadge.sync-badge--uploading{color:var(--cyan)}#syncBadge.sync-badge--pending{color:var(--amber)}#syncBadge.sync-badge--failed{color:var(--red)}
 .inspector-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--focus) transparent}
 .inspector-section{padding:12px;border-bottom:1px solid var(--border)}
 .inspector-section h3{margin-bottom:9px}
 .inspector-section .hint,.hint{color:var(--muted);font-size:11px;line-height:1.5}
-.live-last-hop{padding:10px;background:var(--control);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:4px}
+.live-last-hop{padding:10px;background:var(--control);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:8px}
 .live-last-hop[data-evidence='likely']{border-left-color:var(--amber)}
 .live-last-hop[data-evidence='ambiguous']{border-left-color:var(--red)}
 .live-last-hop[data-evidence='unknown']{border-left-color:var(--muted)}
@@ -100,11 +100,11 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .live-last-hop .eyebrow{color:var(--muted);font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.05em}
 #lastHopValue{margin:5px 0;color:var(--text);font-size:13px;font-weight:600;overflow-wrap:anywhere}
 #lastHopMeta{color:var(--cyan);font:500 11px var(--mono);overflow-wrap:anywhere}
-.evidence-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:8px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.evidence-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:8px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .evidence-counts div{min-width:0;padding:7px 6px;background:var(--control)}
 .evidence-counts small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}
 .evidence-counts b{color:var(--text);font:500 13px var(--mono)}
-.packet-feed{display:grid;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.packet-feed{display:grid;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .packet-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;background:var(--control);border-bottom:1px solid var(--border);font:400 10px var(--mono)}
 .packet-item:last-child{border-bottom:0}.packet-item time{color:var(--muted)}
 .packet-item .packet-evidence{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
@@ -125,11 +125,11 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 #coords,#sessionStatus{font-size:10px}
 .panel{min-width:0;background:var(--surface);border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1 1 112px}
-.actions .export-download{display:block;flex:1 1 112px;padding:8px 10px;border:1px solid var(--signal);border-radius:4px;background:var(--signal);color:var(--ink);text-align:center;text-decoration:none;font-weight:600}
+.actions .export-download{display:block;flex:1 1 112px;padding:8px 10px;border:0;border-radius:999px;background:var(--grad);color:#fff;text-align:center;text-decoration:none;font-weight:600}
 .foot{margin:8px 0;font-size:10px;line-height:1.5}
 .ok{color:var(--signal)}.warn{color:var(--amber)}.bad{color:var(--red)}
 /* Packet diagnostics retain the existing ID and 30-row table. */
-#packetDiagnostics{margin-top:10px;border:1px solid var(--border);border-radius:4px}
+#packetDiagnostics{margin-top:10px;border:1px solid var(--border);border-radius:8px}
 #packetDiagnostics>summary{padding:9px 10px;cursor:pointer;color:var(--muted);font-size:11px}
 #packetDiagnostics .scroll{max-height:220px;overflow:auto}
 #packetRows{min-width:540px}table{width:100%;border-collapse:collapse;font-size:11px}td,th{padding:8px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted);font-size:10px}
@@ -145,16 +145,16 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .repeaterResult.selected{background:var(--hover);border-left:3px solid var(--cyan)}
 .repeaterResultName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .repeaterResultMeta{flex:0 0 auto;color:var(--amber);font:500 10px var(--mono);text-align:right}
-#heardPanel{flex:none;margin-top:10px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--control)}
+#heardPanel{flex:none;margin-top:10px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--control)}
 #heardPanel>summary{padding:10px;cursor:pointer;font-size:11px}
 #heardList{display:grid;gap:5px;padding:8px 10px}.heardItem{display:flex;justify-content:space-between;gap:8px;font-size:11px}.heardItem span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #heardNote{padding:0 10px 10px;color:var(--muted);font-size:10px}
 /* Settings: internal scrolling, no document scrolling */
 #settingsView.active{display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--canvas);padding:12px max(12px,calc((100% - 960px)/2)) 24px}
-#settingsView>.panel{margin-bottom:8px;border:1px solid var(--border);border-radius:4px}
+#settingsView>.panel{margin-bottom:8px;border:1px solid var(--border);border-radius:8px}
 #settingsView .settings-section>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;cursor:pointer;list-style:none;color:var(--text);font-size:12px;font-weight:600}
 #settingsView .settings-section>summary::-webkit-details-marker{display:none}
-#settingsView .settings-section>summary::before{content:'+';margin-right:5px;color:var(--signal);font:700 14px var(--mono)}
+#settingsView .settings-section>summary::before{content:'+';margin-right:5px;color:var(--accent);font:700 14px var(--mono)}
 #settingsView .settings-section[open]>summary::before{content:'−'}
 #settingsView .settings-summary-note{margin-left:auto;color:var(--muted);font-size:10px;font-weight:400;text-align:right}
 #settingsView .settings-section-body{padding:10px 0 0}
@@ -164,7 +164,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 #settingsView .settings-separated-action{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 #settingsView .settings-separated-action>button{width:100%}
 #sessionList{display:grid;gap:8px;max-height:45dvh;overflow-y:auto;overscroll-behavior:contain}
-.session-card{padding:10px;background:var(--control);border:1px solid var(--border);border-radius:4px}
+.session-card{padding:10px;background:var(--control);border:1px solid var(--border);border-radius:8px}
 .session-card h4{margin-bottom:6px;font-size:12px;overflow-wrap:anywhere}
 .session-card .actions{margin-top:8px}
 #sessionManagerCount{font-size:10px}
@@ -190,7 +190,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 }
 @media(max-width:520px){
  header{grid-template-columns:minmax(0,1fr) auto auto}
- .brand h1{font-size:0}.brand h1::after{content:'WARDRIVER';font-size:10px}
+ .brand h1{font-size:13px}.brand h1 span{display:none}
  .tabs button[data-tab='repeatersView'],.tabs button[data-tab='settingsView']{font-size:0}
  .tabs button[data-tab='repeatersView']::after{content:'Hops';font-size:10px}
  .tabs button[data-tab='settingsView']::after{content:'Setup';font-size:10px}
@@ -202,7 +202,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  #settingsView.active{padding:8px}
  .packet-item{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px 6px;font-size:9px}
 }
-@media(max-width:350px){.brand h1::after{content:'WD'}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat b{font-size:10px}}
+@media(max-width:350px){.brand h1{display:none}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat b{font-size:10px}}
 /* Landscape phones: retain a usable full-height map and compact inspector */
 @media(min-width:600px) and (max-width:900px) and (orientation:landscape){
  #mapView.active{grid-template-columns:minmax(0,1fr) minmax(250px,42vw);grid-template-rows:minmax(0,1fr)}
@@ -218,7 +218,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>MeshCore WarDriver</h1><small id="appVersion">v0.7.9.0-dev.5</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="knGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".5" stop-color="#e2489c"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient></defs><path d="M6 25 16 6 26 22Z M16 6v10 M6 25l10-9 10 6" fill="none" stroke="url(#knGrad)" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="25" r="3.4" fill="url(#knGrad)"/><circle cx="16" cy="6" r="3.4" fill="url(#knGrad)"/><circle cx="26" cy="22" r="3.4" fill="url(#knGrad)"/><circle cx="16" cy="16" r="2.4" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.5</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -433,7 +433,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
 const APP_VERSION = "v0.7.9.0-dev.5";
-document.title = "MeshCore WarDriver " + APP_VERSION;
+document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
 const SERVICE =
@@ -2583,7 +2583,7 @@ function saveFile(name, contents, mime) {
       try {
         sharePromise = navigator.share({
           files: [file],
-          title: "MeshCore WarDriver export"
+          title: "kingnode wardriver export"
         });
       } catch (error) {
         log("Share failed: " +

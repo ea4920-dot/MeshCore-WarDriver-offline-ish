@@ -32,16 +32,14 @@ test('last-hop telemetry is passive and distinguishes saved evidence from notifi
   assert.match(html,/new MutationObserver\(redraw\)\.observe\(rows,\{childList:true\}\)/);
   assert.match(html,/latest\.dataset\.evidence = category/);
 });
-test('no old teal surfaces or pink pins in workbench stylesheet',()=>{
+test('kingnode palette replaces old teal surfaces and pink pins',()=>{
   for(const old of ['#101820','#172631','#1c2b36','#ec4899','#ff617f'])assert.ok(!css.includes(old),old);
-  assert.match(css,/#0B0D10/);
-  assert.match(css,/#00E599/);
-  assert.match(css,/#38BDF8/);
-  assert.match(css,/#F59E0B/);
+  // kingnode.uk palette: background, gradient stops, accent, status green/amber.
+  for(const c of ['#0b0c12','#8b5cf6','#e2489c','#ff7a3d','#c084fc','#4ade80','#fbbf24'])assert.ok(css.includes(c),c);
 });
 test('version is set in one place and shown in the header',()=>{
   const version=html.match(/const APP_VERSION = "(v[^"]+)"/)?.[1];
   assert.ok(version,'APP_VERSION missing');
   assert.match(html,new RegExp(`<small id="appVersion">${version.replace(/\./g,'\\.')}</small>`));
-  assert.match(html,new RegExp(`<title>MeshCore WarDriver ${version.replace(/\./g,'\\.')}</title>`));
+  assert.match(html,new RegExp(`<title>kingnode wardriver ${version.replace(/\./g,'\\.')}</title>`));
 });
