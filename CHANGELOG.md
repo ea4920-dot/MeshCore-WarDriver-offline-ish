@@ -15,6 +15,12 @@
 - Screen Wake Lock while recording or waiting for GPS, re-taken on return to foreground, with status in Diagnostics.
 - `tests/ble-connect.test.js`.
 
+### Repeater tags and grouping (same as kingnode map)
+- Directory repeaters within 50 km are shown as short-ID tags: the shortest public-key prefix (1–3 bytes) unique across the whole imported directory.
+- Solid amber tag: heard as likely last hop this session. Outlined tag: published location only, not reception evidence. Purple ring: the selected repeater.
+- Below zoom 12, nearby repeaters group into numbered circles (dots show whether any were heard); tapping zooms in at least two levels. The selected repeater is never grouped.
+- Popups and "View repeater evidence" unchanged; the popup title now includes the short ID.
+
 ### kingnode rebrand
 - Name shown as lower-case "kingnode" / "kingnode wardriver", with the kingnode.uk three-node mark in the header and as the favicon (until a dedicated logo exists). The ☢️ favicon is replaced.
 - kingnode.uk palette: `#0b0c12` background, purple–pink–orange gradient (`#8b5cf6 → #e2489c → #ff7a3d`) for primary buttons, `#c084fc` accent, `#4ade80` / `#fbbf24` status colours, rounder controls. Map RSSI colours unchanged.

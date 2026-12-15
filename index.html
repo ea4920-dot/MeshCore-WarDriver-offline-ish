@@ -213,6 +213,14 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .stat{padding:5px}.stat b{font-size:10px}
 }
 @media(max-height:460px){.inspector-heading{min-height:27px}.connection-strip{padding:0 8px 3px}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
+/* Repeater short-ID tags and zoomed-out groups (same look as kingnode map) */
+.rp-tag{position:absolute;transform:translate(-50%,-50%);display:inline-block;padding:3px 7px;border-radius:9px;border:2px solid var(--canvas);background:var(--amber);color:var(--canvas);font:700 12px/1.1 var(--mono);letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
+.rp-tag--directory{background:rgba(18,19,28,.78);border-color:rgba(251,191,36,.55);color:var(--muted);font-weight:500;box-shadow:none}
+.rp-tag--selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 1px 6px rgba(0,0,0,.5)}
+.rp-cluster{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:50%;background:var(--control);border:3px solid #e2489c;color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer}
+.rp-cluster b{font:700 13px/1 var(--mono)}
+.rp-pips{display:flex;gap:2px}.rp-pip{width:5px;height:5px;border-radius:50%}
+.rp-pip--heard{background:var(--amber)}.rp-pip--directory{background:var(--muted)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -1091,6 +1099,7 @@ function updateMapSelectionLabel() {
 function selectRepeater(key) {
   if (!repeaterDirectory.has(key)) return;
   selectedRepeaterKey = key;
+  renderRepeaterMarkers();
   updateMapSelectionLabel();
   renderRepeaterResults($("repeaterSearch").value);
   renderPacketLayer();
@@ -1100,6 +1109,7 @@ function selectRepeater(key) {
 
 function clearRepeaterSelection() {
   selectedRepeaterKey = "";
+  renderRepeaterMarkers();
   updateMapSelectionLabel();
   renderRepeaterResults($("repeaterSearch").value);
   renderPacketLayer();
@@ -1189,57 +1199,108 @@ function updateEvidenceDiagnostics() {
   $("unknownEvidenceCount").textContent = String(evidenceTotals.unknown);
 }
 
+// Shortest public-key prefix (1, 2 or 3 bytes) that is unique in the whole
+// imported directory, e.g. "D2" or "4A69"; the same short IDs as the map server.
+function repeaterShortId(key) {
+  for (const width of [1, 2, 3]) {
+    const prefix = key.slice(0, width * 2);
+    if ((repeaterPrefixIndexes.get(width).get(prefix) || []).length <= 1) return prefix.toUpperCase();
+  }
+  return key.slice(0, 8).toUpperCase();
+}
+
+const REPEATER_GROUP_BELOW_ZOOM = 12;
+const REPEATER_GROUP_RADIUS_PX = 44;
+
+function repeaterPopup(r) {
+  const popup = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = r.name + " (" + repeaterShortId(r.key) + ")";
+  const details = document.createElement("div");
+  const describeEvidence = counts =>
+    `Published location: ${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}. ` +
+    `Public-key prefix: ${r.key.slice(0,16)}... ` +
+    `Likely last-hop: ${counts.likely}. ` +
+    "Location is published directory data, not evidence of reception.";
+  const counts = repeaterObservationCounts.get(r.key) || {direct: 0, likely: 0};
+  details.textContent = describeEvidence(counts);
+  const filterButton = document.createElement("button");
+  filterButton.type = "button";
+  filterButton.textContent = "View repeater evidence";
+  filterButton.addEventListener("click", () => {
+    selectRepeater(r.key);
+    map.closePopup();
+  });
+  popup.append(title, details, filterButton);
+  return {popup, refresh: () => {
+    details.textContent = describeEvidence(
+      repeaterObservationCounts.get(r.key) || {direct: 0, likely: 0}
+    );
+  }};
+}
+
 function renderRepeaterMarkers() {
   if (!map || !repeaterLayer) return;
   repeaterLayer.clearLayers();
   if (!showRepeaters) return;
   const centre = fix ? [fix.lat, fix.lon] : [map.getCenter().lat, map.getCenter().lng];
-  let shown = 0;
+  const zoom = map.getZoom();
+  const items = [];
   for (const r of repeaterDirectory.values()) {
     if (r.lat == null || r.lon == null) continue;
     if (distanceKm(centre[0], centre[1], r.lat, r.lon) > REPEATER_RADIUS_KM) continue;
-    if (shown >= REPEATER_MARKER_LIMIT) break;
-    
-const zoom = map.getZoom();
-
-const marker = L.circleMarker([r.lat, r.lon], {
-  radius: zoom < 11 ? 2 : 4,
-  color: "#F59E0B",
-  weight: zoom < 11 ? 1 : 1.25,
-  fillColor: "#F59E0B",
-  fillOpacity: 0.16,
-  opacity: 0.6
-});
-
-    const popup = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = r.name;
-    const details = document.createElement("div");
-    const describeEvidence = counts =>
-      `Published location: ${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}. ` +
-      `Public-key prefix: ${r.key.slice(0,16)}... ` +
-      `Likely last-hop: ${counts.likely}. ` +
-      "Location is published directory data, not evidence of reception.";
-    const counts = repeaterObservationCounts.get(r.key) ||
-      {direct: 0, likely: 0};
-    details.textContent = describeEvidence(counts);
-    const filterButton = document.createElement("button");
-    filterButton.type = "button";
-    filterButton.textContent = "View repeater evidence";
-    filterButton.addEventListener("click", () => {
-      selectRepeater(r.key);
-      map.closePopup();
-    });
-    popup.append(title, details, filterButton);
-    marker.bindPopup(popup).on("popupopen", () => {
-      details.textContent = describeEvidence(
-        repeaterObservationCounts.get(r.key) || {direct: 0, likely: 0}
-      );
-    }).addTo(repeaterLayer);
-    shown++;
+    if (items.length >= REPEATER_MARKER_LIMIT) break;
+    const counts = repeaterObservationCounts.get(r.key);
+    const kind = r.key === selectedRepeaterKey ? "selected" :
+      (counts?.likely || counts?.direct) ? "heard" : "directory";
+    items.push({r, kind, pt: map.project([r.lat, r.lon], zoom)});
   }
+
+  // Zoomed out, repeaters closer than ~44 px share one numbered circle.
+  // The selected repeater is never grouped, so it stays visible.
+  const groups = [];
+  for (const item of items) {
+    const group = zoom < REPEATER_GROUP_BELOW_ZOOM && item.kind !== "selected" &&
+      groups.find(g => g.members[0].kind !== "selected" &&
+        g.pt.distanceTo(item.pt) < REPEATER_GROUP_RADIUS_PX);
+    if (group) group.members.push(item);
+    else groups.push({pt: item.pt, members: [item]});
+  }
+
+  for (const group of groups) {
+    if (group.members.length > 1) {
+      const bounds = L.latLngBounds(group.members.map(m => [m.r.lat, m.r.lon]));
+      const pips = ["heard", "directory"]
+        .filter(k => group.members.some(m => m.kind === k))
+        .map(k => `<i class="rp-pip rp-pip--${k}"></i>`).join("");
+      const n = group.members.length;
+      const size = n >= 100 ? 44 : n >= 10 ? 40 : 36;
+      L.marker(bounds.getCenter(), {
+        icon: L.divIcon({className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+          html: `<span class="rp-cluster" style="width:${size}px;height:${size}px"><b>${n}</b><span class="rp-pips">${pips}</span></span>`}),
+        title: `${n} repeaters — tap to zoom in`, keyboard: true
+      }).on("click", () => {
+        // Zoom in at least two levels so the group splits apart.
+        const target = Math.min(18, Math.max(map.getBoundsZoom(bounds.pad(0.4)), zoom + 2));
+        map.setView(bounds.getCenter(), target);
+      }).addTo(repeaterLayer);
+      continue;
+    }
+    const {r, kind} = group.members[0];
+    const id = repeaterShortId(r.key);
+    const marker = L.marker([r.lat, r.lon], {
+      icon: L.divIcon({className: "", iconSize: null, iconAnchor: [0, 0],
+        html: `<span class="rp-tag rp-tag--${kind}">${id}</span>`}),
+      title: `${r.name} (${id})`, keyboard: true,
+      zIndexOffset: kind === "selected" ? 1000 : kind === "heard" ? 500 : 0
+    });
+    const {popup, refresh} = repeaterPopup(r);
+    marker.bindPopup(popup).on("popupopen", refresh).addTo(repeaterLayer);
+  }
+  const shown = items.length;
   $("repeaterInfo").textContent =
-    `${shown}${shown === REPEATER_MARKER_LIMIT ? "+" : ""} subtle published locations shown; not reception evidence.`;
+    `${shown}${shown === REPEATER_MARKER_LIMIT ? "+" : ""} published locations shown; ` +
+    "solid tags were heard as likely last hop this session. Locations are not reception evidence.";
 }
 
 function renderNodes() {
