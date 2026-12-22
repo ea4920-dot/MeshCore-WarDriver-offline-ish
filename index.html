@@ -5,8 +5,9 @@
 <meta name="viewport"
  content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c12">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%238b5cf6%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23e2489c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff7a3d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M6 25 16 6 26 22Z%22 fill=%22none%22 stroke=%22url%28%23g%29%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%226%22 cy=%2225%22 r=%224%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2216%22 cy=%226%22 r=%224%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2226%22 cy=%2222%22 r=%224%22 fill=%22url%28%23g%29%22/%3E%3C/svg%3E">
-<title>kingnode wardriver v0.7.9.0-dev.5</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -9 64 64%22%3E%3Cstyle%3E.d%7Bfill:%23f5f5fa%7D@media (prefers-color-scheme:light)%7B.d%7Bfill:%230b0c12%7D%7D%3C/style%3E%3Cg fill=%22none%22 stroke-width=%224.6%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z%22 stroke=%22%238b5cf6%22/%3E%3Cpath d=%22M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z%22 stroke=%22%23ff7a3d%22/%3E%3C/g%3E%3Ccircle class=%22d%22 cx=%2232.04%22 cy=%2217.74%22 r=%226%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>kingnode wardriver v0.7.9.0-dev.6</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -39,7 +40,7 @@ h3,.section-title{color:var(--muted);font-size:11px;font-weight:600;letter-spaci
 /* Global 48px instrument command bar */
 header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border)}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
-.brand-mark{width:22px;height:22px;flex:none}
+.brand-mark{width:30px;height:22px;flex:none}
 .brand h1{overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:800;letter-spacing:-.03em}.brand h1 span{margin-left:6px;font-weight:500;letter-spacing:0;color:var(--muted)}
 .brand small{border:1px solid var(--focus);border-radius:8px;padding:2px 5px;font:500 10px var(--mono);white-space:nowrap}
 .tabs{display:flex;gap:3px;align-items:center;padding:3px;background:var(--canvas);border:1px solid var(--border);border-radius:8px}
@@ -226,7 +227,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="knGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".5" stop-color="#e2489c"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient></defs><path d="M6 25 16 6 26 22Z M16 6v10 M6 25l10-9 10 6" fill="none" stroke="url(#knGrad)" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="25" r="3.4" fill="url(#knGrad)"/><circle cx="16" cy="6" r="3.4" fill="url(#knGrad)"/><circle cx="26" cy="22" r="3.4" fill="url(#knGrad)"/><circle cx="16" cy="16" r="2.4" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.5</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.6</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -370,7 +371,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
         <button id="trackCsv">Export track CSV</button>
         <button id="geo">Export GeoJSON</button>
       </div>
-      <p class="foot">Choose Share or Download after preparing an export. Save backups before clearing browser data.</p>
+      <p class="foot">Exports cover the whole current survey, including segments already uploaded. For older surveys use <b>Export survey</b> in Session Manager. Choose Share or Download after preparing an export. Save backups before clearing browser data.</p>
       <div class="settings-separated-action">
         <button id="newSession" class="danger" type="button">New session</button>
       </div>
@@ -441,7 +442,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.5";
+const APP_VERSION = "v0.7.9.0-dev.6";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -1482,9 +1483,22 @@ function routeLabel(point) {
     return `Likely last hop: ${repeater?.name || point.likely_last_hop_key.slice(0, 8)}`;
   }
   if (point.evidence_class === "ambiguous") {
-    const candidates = (point.last_hop_candidates || [])
-      .map(repeater => `${repeater.name} (${repeater.key.slice(0, 8)})`);
-    return `Ambiguous last hop ${point.last_hop_hash || ""}: ${candidates.join(", ")}`;
+    // Nearest first, to help a person judge. Distance is not evidence, so the
+    // classification stays ambiguous.
+    const distance = key => {
+      const r = repeaterDirectory.get(key);
+      return point.lat == null || r?.lat == null || r?.lon == null
+        ? Infinity : distanceKm(point.lat, point.lon, r.lat, r.lon);
+    };
+    const ranked = (point.last_hop_candidates || [])
+      .map(repeater => ({...repeater, km: distance(repeater.key)}))
+      .sort((a, b) => a.km === b.km ? 0 : a.km - b.km);
+    const shown = ranked.slice(0, 3).map(repeater =>
+      `${repeater.name} (${repeater.key.slice(0, 8)}` +
+      (Number.isFinite(repeater.km) ? `, ${repeater.km.toFixed(repeater.km < 10 ? 1 : 0)} km)` : ")"));
+    const more = ranked.length - shown.length;
+    return `Ambiguous last hop ${point.last_hop_hash || ""}: ${shown.join(", ")}` +
+      (more > 0 ? ` +${more} more` : "");
   }
   if ([2, 3].includes(point.route_type)) {
     return "Unknown: direct route path is remaining hops, not prior transmitter";
@@ -1750,6 +1764,11 @@ function reconnectLimit() {
   return recording || recordingStartPending ? Infinity : RECONNECT_IDLE_LIMIT;
 }
 
+// Connected means packets can arrive, not just that a Bluetooth link exists.
+function nodeReady() {
+  return Boolean(device?.gatt?.connected && rxChar);
+}
+
 function scheduleReconnect() {
   if (!reconnectEnabled || reconnectTimer !== null) return;
   if (reconnectAttempts >= reconnectLimit()) {
@@ -1779,18 +1798,13 @@ function scheduleReconnect() {
 async function connect(reuse = true, automatic = false, pickerMode = "node",
     tries = automatic ? 1 : BLE_CONNECT_TRIES) {
   if (bleBusy) return;
-  if (device?.gatt?.connected && rxChar) {
-    if (reuse) {
-      updateButtons();
-      return;
-    }
-    // Switching node: release the current one without triggering auto-reconnect.
-    reconnectEnabled = false;
-    const previous = device;
-    try { previous.gatt.disconnect(); } catch {}
-    device = null;
-    rxChar = null;
+  if (reuse && device?.gatt?.connected && rxChar) {
+    updateButtons();
+    return;
   }
+  // The current node stays connected until another one has been picked.
+  const previous = device;
+  let pickerOpen = false;
   if (!automatic) {
     cancelReconnect();
     reconnectAttempts = 0;
@@ -1819,7 +1833,17 @@ async function connect(reuse = true, automatic = false, pickerMode = "node",
         $("bleStatus").textContent = "Disconnected";
         return;
       }
+      pickerOpen = true;
       chosen = await openNodePicker(pickerMode);
+      pickerOpen = false;
+    }
+    if (previous && chosen !== previous) {
+      // Switching node: release the old one without triggering auto-reconnect.
+      reconnectEnabled = false;
+      cancelReconnect();
+      previous.removeEventListener("gattserverdisconnected", onDisconnect);
+      try { previous.gatt.disconnect(); } catch {}
+      rxChar = null;
     }
 
     chosen.removeEventListener("gattserverdisconnected", onDisconnect);
@@ -1835,7 +1859,7 @@ async function connect(reuse = true, automatic = false, pickerMode = "node",
       if (attempt > 1) {
         $("bleStatus").textContent = `Connecting (try ${attempt}/${tries})...`;
         log(`BLE connect try ${attempt}/${tries}`);
-        try { if (chosen.gatt?.connected) chosen.gatt.disconnect(); } catch {}
+        try { chosen.gatt?.disconnect(); } catch {}
         await bleDelay(attempt === 2 ? 700 : 1500);
       }
       try {
@@ -1859,6 +1883,16 @@ async function connect(reuse = true, automatic = false, pickerMode = "node",
     recordRecordingQualityTransition("bluetooth",true);
   } catch (error) {
     const detail = bleErrorDetail(error);
+    if (pickerOpen && previous && reconnectEnabled) {
+      // Nothing was picked: carry on with the node already in use.
+      log("Node selection closed: " + detail);
+      if (previous.gatt?.connected && rxChar) {
+        $("bleStatus").textContent = previous.name || "Connected";
+      } else {
+        scheduleReconnect();
+      }
+      return;
+    }
     $("bleStatus").textContent = error?.name === "NotFoundError"
       ? "Selection cancelled"
       : "Failed: " + detail;
@@ -1866,7 +1900,9 @@ async function connect(reuse = true, automatic = false, pickerMode = "node",
     // Keep the remembered device. After a manual failure the next tap opens the
     // picker, in case the remembered node is the wrong one.
     if (!automatic) forcePickerNext = true;
-    if (chosen?.gatt?.connected) {
+    // Also when not connected yet: this cancels an attempt that timed out, so
+    // it cannot complete later and hold the node without delivering packets.
+    if (chosen?.gatt) {
       try {
         chosen.gatt.disconnect();
       } catch (disconnectError) {
@@ -1889,7 +1925,7 @@ async function connect(reuse = true, automatic = false, pickerMode = "node",
 // Reconnect without a tap when the page opens or comes back to the foreground,
 // if the browser already has permission for the node (getDevices support).
 async function autoConnectRememberedNode(reason) {
-  if (!bleAutoConnectEnabled() || bleUserDisconnected || bleBusy || device?.gatt?.connected ||
+  if (!bleAutoConnectEnabled() || bleUserDisconnected || bleBusy || nodeReady() ||
       reconnectTimer !== null || !navigator.bluetooth) return;
   if (!device && !(await findPermittedNode())) return;
   log("Auto-connecting node (" + reason + ")");
@@ -1979,6 +2015,10 @@ function onBLE(event) {
 
   if (recording && valid) {
     enqueueRecordingObservation("packet",point);
+  } else if (recording) {
+    // Heard while recording, but not saved because there was no fresh GPS fix.
+    noGps++;
+    updateCounts();
   }
 }
 
@@ -1990,13 +2030,21 @@ async function saveTrackPoint(point) {
   drawTrack(point);
 }
 
+// The candidate repeater lists are rebuilt from payload_hex when a session is
+// opened or exported, so they are not stored with every packet.
+function storedPacketRecord(point) {
+  const {route_candidates,last_hop_candidates,candidate_repeater_keys,
+    candidate_repeater_names,...rest}=point;
+  return rest;
+}
+
 async function savePacket(point) {
   if (!db) {
     throw new Error("Storage unavailable");
   }
 
   try {
-    point.id = await dbPut("packets", point);
+    point.id = await dbPut("packets", storedPacketRecord(point));
     currentSessionPackets.push(point);
     if (Object.prototype.hasOwnProperty.call(evidenceTotals, point.evidence_class)) {
       evidenceTotals[point.evidence_class]++;
@@ -2090,7 +2138,9 @@ function startGPS() {
           lon: c.longitude,
           accuracy: c.accuracy,
           speed: c.speed,
-          timestamp: position.timestamp
+          // A GPS clock slightly ahead of the phone's must not make a fix that
+          // has just arrived look invalid.
+          timestamp: Math.min(position.timestamp, Date.now())
         };
 
         const fresh = hasFreshGPSFix();
@@ -2138,14 +2188,14 @@ function startGPS() {
         if (
           recording &&
           fresh &&
-          position.timestamp - lastTrackAt >= 900
+          fix.timestamp - lastTrackAt >= 900
         ) {
-          lastTrackAt = position.timestamp;
+          lastTrackAt = fix.timestamp;
 
           const point = {
             session: sessionId,
             timestamp:
-              new Date(position.timestamp).toISOString(),
+              new Date(fix.timestamp).toISOString(),
             lat: fix.lat,
             lon: fix.lon,
             accuracy_m: fix.accuracy,
@@ -2405,13 +2455,15 @@ function trackWrite(promise,session=sessionId) {
 function utf8ByteLength(value) {
   return new TextEncoder().encode(value).length;
 }
+// Leaves out everything the server works out itself from payload_hex. The
+// per-hop repeater lists alone made uploads about 50 times larger.
 function uploadPacketRecord(point) {
   const {
     id:localId,session,raw_packet_hex,advertisement_public_key,
     advertisement_signature_verified,candidate_repeater_keys,
     candidate_repeater_names,identification_evidence,evidence_class,
     direct_repeater_key,likely_last_hop_key,last_hop_hash,
-    last_hop_candidates,...rest
+    last_hop_candidates,route_candidates,...rest
   }=point;
   return {...rest,node_id:rest.node_key||null};
 }
@@ -2458,9 +2510,17 @@ function enqueueRecordingObservation(kind,point,force=false) {
 function scheduleSessionRotation() {
   sessionRotationPending=true;
   if(sessionRotationPromise) return sessionRotationPromise;
-  sessionRotationPromise=rotateRecordingSessions().catch(error=>{
+  sessionRotationPromise=rotateRecordingSessions().catch(async error=>{
     log("Session rotation failed: "+error.message);
     recording=false;
+    // Leave rotation mode, otherwise every later recording would only be
+    // buffered in memory and never saved. Keep what was buffered so far.
+    sessionRotationPending=false;
+    for(const {kind,point} of rotationObservationBuffer.splice(0)) {
+      point.session=sessionId;
+      trackWrite(kind==="packet"?savePacket(point):saveTrackPoint(point),sessionId);
+    }
+    await stopGPSAfterWrites();
     $("statePill").textContent="Recording stopped — storage error";
     $("statePill").className="pill";
   }).finally(()=>{
@@ -2483,13 +2543,17 @@ async function waitForSessionWrites(id) {
 }
 async function markCompletedSessionPending(id) {
   await dbPut("meta",{key:"pending:"+id,value:id});
-  await refreshPending();
-  await refreshSessionManager();
+  // The segment is queued now; a failed screen refresh must not stop recording.
+  try {
+    await refreshPending();
+    await refreshSessionManager();
+  } catch(error) {
+    log("Session list refresh failed: "+error.message);
+  }
 }
 function resetRotatedSessionView() {
   packetCount=0;
   trackCount=0;
-  noGps=0;
   rxCount=0;
   sessionPacketEstimateCount=0;
   sessionUploadEstimatedBytes=emptyUploadPayloadBytes(sessionId);
@@ -2680,10 +2744,29 @@ function saveFile(name, contents, mime) {
   panel.appendChild(actions);
   $("csv").parentElement.insertAdjacentElement("afterend", panel);
   exportActionPanel = panel;
+  const section = $("sessionActionsPanel");
+  if (section) section.open = true;
+  panel.scrollIntoView?.({block: "center"});
   log("Export ready: " + name);
 }
 
-async function exportData(kind) {
+// Every saved segment of the survey that session `id` belongs to, in order.
+// Recordings made before surveys existed export as that one session.
+async function surveySegmentsForExport(id) {
+  const own=(await dbGet("meta","survey:"+id))?.value||null;
+  if(!own?.survey_id) return [{id,survey:own}];
+  const rows=await new Promise((resolve,reject)=>{
+    const request=db.transaction("meta").objectStore("meta").getAll();
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+  return rows.filter(row=>row.key.startsWith("survey:") &&
+      row.value?.survey_id===own.survey_id)
+    .map(row=>({id:row.key.slice(7),survey:row.value}))
+    .sort((a,b)=>a.survey.segment_index-b.survey.segment_index);
+}
+
+async function exportData(kind, id = sessionId) {
   const generation = ++exportGeneration;
   clearExportActionPanel();
 
@@ -2694,32 +2777,46 @@ async function exportData(kind) {
 
   log("Preparing " + kind + " export");
   try {
-    const packets = await dbAll("packets");
-    const track = await dbAll("track");
+    const segments = await surveySegmentsForExport(id);
+    const packets = [], track = [], recordingEvents = [];
+    const exportPackets = [], exportTrack = [];
+    for (const {id: segmentId, survey} of segments) {
+      const metadata = {
+        survey_id: survey?.survey_id ?? null,
+        segment_index: survey?.segment_index ?? null,
+        antenna_gain_dbi: survey?.antenna_gain_dbi ?? null,
+        antenna_type: survey?.antenna_type ?? null
+      };
+      if (kind !== "track") {
+        for (const point of await dbAllFor("packets", segmentId)) {
+          packets.push(point);
+          const enriched = enrichPacketEvidence({...point});
+          // Names and keys are kept for the last hop only; listing them for
+          // every hop made a whole-survey file too large for a phone.
+          delete enriched.candidate_repeater_keys;
+          delete enriched.candidate_repeater_names;
+          enriched.route_candidates = (enriched.route_candidates || []).map(
+            ({hop, hash, matches}) => ({hop, hash, match_count: (matches || []).length}));
+          exportPackets.push({...enriched, ...metadata});
+        }
+      }
+      if (kind !== "packets") {
+        for (const point of await dbAllFor("track", segmentId)) {
+          track.push(point);
+          exportTrack.push({...point, ...metadata});
+        }
+      }
+      // These events are stored separately from packet/track uploads and have
+      // no GPS point; expose them in the existing GeoJSON export only.
+      if (kind === "geo") {
+        recordingEvents.push(...await recordingQualityEventsForSession(segmentId));
+      }
+    }
     if (generation !== exportGeneration) return;
-    const survey = (await dbGet("meta", "survey:" + sessionId))?.value || null;
-    // These events are stored separately from packet/track uploads and have
-    // no GPS point; expose them in the existing GeoJSON export only.
-    const recordingEvents = kind === "geo"
-      ? await recordingQualityEventsForSession(sessionId) : [];
-    const exportPackets = packets.map(point => ({
-      ...enrichPacketEvidence({...point}),
-      survey_id: survey?.survey_id ?? null,
-      segment_index: survey?.segment_index ?? null,
-      antenna_gain_dbi: survey?.antenna_gain_dbi ?? null,
-      antenna_type: survey?.antenna_type ?? null
-    }));
-    const exportTrack = track.map(point => ({
-      ...point,
-      survey_id: survey?.survey_id ?? null,
-      segment_index: survey?.segment_index ?? null,
-      antenna_gain_dbi: survey?.antenna_gain_dbi ?? null,
-      antenna_type: survey?.antenna_type ?? null
-    }));
 
     const prefix =
       "MeshCore-WarDriver-" +
-      sessionId.replace(/[:.]/g, "-");
+      (segments[0]?.survey?.survey_id || id).replace(/[:.]/g, "-");
 
     if (kind === "packets") {
       if (!packets.length) {
@@ -2755,8 +2852,6 @@ async function exportData(kind) {
           "route_type",
           "route_hops",
           "route_candidates",
-          "candidate_repeater_keys",
-          "candidate_repeater_names",
           "payload_hex"
         ]),
         "text/csv"
@@ -2832,8 +2927,6 @@ async function exportData(kind) {
             route_type: p.route_type ?? null,
             route_hops: p.route_hops || [],
             route_candidates: p.route_candidates || [],
-            candidate_repeater_keys: p.candidate_repeater_keys || [],
-            candidate_repeater_names: p.candidate_repeater_names || [],
             payload_hex: p.payload_hex || null,
             accuracy_m: p.accuracy_m
           }
@@ -2866,9 +2959,8 @@ async function exportData(kind) {
 async function newSession() {
   const message =
     "Start a new session?\n\n" +
-    "Existing data will remain stored, but only " +
-    "the new session will be shown and exported.\n\n" +
-    "Export your current session first.";
+    "Existing data will remain stored, and can still be " +
+    "exported from Session Manager.";
 
   if (!confirm(message)) return;
 
@@ -3127,7 +3219,14 @@ function renderSessionManager(sessions) {
       activeSession(session.id);
     if(activeSession(session.id)) upload.title="Stop recording and complete this session before uploading.";
     upload.onclick=()=>void uploadManagedSession(session.id);
-    actions.append(verify,upload);
+    const exportButton=document.createElement("button");
+    exportButton.type="button";
+    exportButton.className="secondary";
+    exportButton.textContent=session.survey?.survey_id?"Export survey":"Export";
+    exportButton.title="GeoJSON, including every segment of this survey";
+    exportButton.disabled=!session.packets&&!session.track;
+    exportButton.onclick=()=>void exportData("geo",session.id);
+    actions.append(verify,upload,exportButton);
     card.append(actions);
     list.append(card);
   }
@@ -3355,7 +3454,9 @@ async function attemptSessionUpload(id,{manual=false,knownRows=null,base=serverB
       await recordVerification(id,localPackets,localTrack,{
         status:"Not confirmed — server list limit"
       },base);
-      if(!manual) return {status:"Not confirmed — server list limit"};
+      // The list holds only the newest 500 sessions. Uploading is still safe:
+      // the server answers "already_exists" for an ID it has, without a copy.
+      if(!manual) unverifiedReason="";
     } else {
       await recordVerification(id,localPackets,localTrack,{status:"Missing"},base);
     }
@@ -3429,6 +3530,7 @@ async function syncPending() {
   syncBusy=true;
   let ids=[];
   let serverListLoaded=false;
+  let failures=0;
   try {
     if (!db) {syncState("Storage unavailable");return;}
     ids=await refreshPending();
@@ -3453,18 +3555,12 @@ async function syncPending() {
           "Pending - server count mismatch":"Pending - verification unavailable");
         continue;
       }
-      if(rows.length>=500) {
-        await recordVerification(id,localPackets,localTrack,{
-          status:"Not confirmed — server list limit"
-        },base);
-        syncState("Pending - server list limit");
-        continue;
-      }
       if(ack) {
+        const listFull=rows.length>=500;
         await recordVerification(id,localPackets,localTrack,{
-          status:"Verification unavailable"
+          status:listFull?"Not confirmed — server list limit":"Verification unavailable"
         },base);
-        syncState("Pending - awaiting server verification");
+        syncState(listFull?"Pending - server list limit":"Pending - awaiting server verification");
         continue;
       }
       managerUploadingId=id;
@@ -3474,6 +3570,13 @@ async function syncPending() {
         const result=await attemptSessionUpload(id,{knownRows:rows,base});
         if(result.status==="Verified") log("Verified session "+id);
         else if(result.status==="Count mismatch") syncState("Pending - server count mismatch");
+      } catch(error) {
+        // No connection or a refused token affects every session: stop here.
+        // Anything else is about this session only: carry on with the others.
+        if(["TypeError","TimeoutError","AbortError"].includes(error?.name)||
+            /^HTTP (401|403|429)$/.test(error?.message||"")) throw error;
+        failures++;
+        log("Upload failed for "+id+": "+error.message);
       } finally {
         managerUploadingId=null;
         managerUploadAutomatic=false;
@@ -3481,7 +3584,8 @@ async function syncPending() {
     }
     await refreshPending();
     const remaining=await pendingIds();
-    syncState(remaining.length?"Pending - verification or upload required":"All synced");
+    syncState(failures?`Upload failed for ${failures} session${failures===1?"":"s"} - see Diagnostics`:
+      remaining.length?"Pending - verification or upload required":"All synced");
   } catch(e) {
     syncState("Pending - verification or upload failed");
     log("Sync error: "+e.message);
@@ -3507,7 +3611,7 @@ async function syncPending() {
 
 /* One-button connection and recording controls */
 function updateButtons() {
-  const connected = Boolean(device?.gatt?.connected);
+  const connected = nodeReady();
   const reconnectPending = reconnectTimer !== null;
   const ble = $("connect");
   ble.textContent = bleBusy ? "Connecting..." :
@@ -3533,7 +3637,7 @@ function updateButtons() {
 }
 
 $("connect").onclick = () => {
-  if (device?.gatt?.connected) return;
+  if (nodeReady()) return;
   if (reconnectTimer !== null) {
     reconnectEnabled = false;
     reconnectAttempts = 0;
@@ -3557,7 +3661,7 @@ $("disconnectNode").onclick = () => {
   updateButtons();
 };
 $("reconnect").onclick = () => {
-  if (device?.gatt?.connected) {
+  if (nodeReady()) {
     log("Node is already connected");
   } else {
     forcePickerNext = false;
@@ -3773,12 +3877,50 @@ $("verifyAllSessions").onclick=verifyAllSessions;
 if(syncUrl) syncState("Server configured");
 
 
+/* Interrupted recordings */
+
+// A segment is normally queued for upload by Stop or by rotation. If the page
+// was closed or crashed first, queue it here. Only recordings with survey
+// metadata qualify, so old recordings are never uploaded unasked. The quiet
+// time protects a recording still running in another tab.
+const INTERRUPTED_QUIET_MS = 5 * 60 * 1000;
+function lastObservationTime(store,id) {
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction(store).objectStore(store).index("session")
+      .openCursor(IDBKeyRange.only(id),"prev");
+    req.onsuccess=()=>resolve(Date.parse(req.result?.value?.timestamp)||0);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function recoverInterruptedSessions() {
+  try {
+    let recovered=0;
+    for(const session of await sessionCatalog()) {
+      if(!session.survey||session.pending||session.synced||session.ack||
+          (!session.packets&&!session.track)||activeSession(session.id)) continue;
+      const last=Math.max(await lastObservationTime("packets",session.id),
+        await lastObservationTime("track",session.id));
+      if(Date.now()-last<INTERRUPTED_QUIET_MS||activeSession(session.id)) continue;
+      await dbPut("meta",{key:"pending:"+session.id,value:session.id});
+      log("Interrupted recording queued for upload: "+session.id);
+      recovered++;
+    }
+    if(recovered) {
+      await refreshPending();
+      await refreshSessionManager();
+    }
+  } catch(error) {
+    log("Interrupted recording check failed: "+error.message);
+  }
+}
+
 /* Background sync retry */
 
 // Pending sessions are retried every few minutes, when the network returns,
 // and when the page comes back to the foreground.
 async function retryPendingSync(reason) {
   if (!db || syncBusy || managerUploadingId!==null || managerVerifying) return;
+  await recoverInterruptedSessions();
   if (!syncUrl.trim() || !uploadToken) return;
   try {
     const ids=await pendingIds();
@@ -3907,6 +4049,7 @@ document.querySelectorAll("[data-tab]").forEach(button => {
 initMap();
 
 initSession()
+  .then(() => { void retryPendingSync("page opened"); })
   .then(() => syncRepeaterDirectory())
   .catch(error => {
     log("Repeater startup sync skipped: " + error.message);

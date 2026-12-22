@@ -4,7 +4,7 @@ Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it re
 
 **Passive, GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.5` (connection reliability, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.6` (recording and upload reliability, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -39,7 +39,7 @@ There is no driving/walking/cycling mode selector. For consistent surveys, use t
 - The `survey_id` is the first segment's existing session ID. This preserves the original server session naming and duplicate-detection behaviour.
 - The mapping is stored locally in IndexedDB `meta` entries named `survey:<session_id>`, along with the nominal 3 dBi antenna profile and receiver name.
 - Session Manager shows the survey ID and segment number for new recordings.
-- Current-session CSV and GeoJSON exports include survey and antenna metadata. Historical recordings without these fields remain readable.
+- CSV and GeoJSON exports cover every segment of the current survey and include survey and antenna metadata. **Export survey** in Session Manager exports an older survey as GeoJSON. Historical recordings without these fields remain readable.
 - Uploads to the existing C3-R1 Map Server retain the **same JSON schema** (`session_id`, `source`, `packets`, `track`) and session IDs. **The server does not yet receive survey grouping**, so it must not count upload segments as independent field surveys for Stage D verification.
 
 The upload `source` field is deliberately left at the legacy `WarDriver-v0.7.8.1` value for compatibility pending a coordinated server-side schema/version update. This is not the displayed application version.
@@ -49,7 +49,7 @@ The upload `source` field is deliberately left at the legacy `WarDriver-v0.7.8.1
 - During an active recording, WarDriver logs **Bluetooth unavailable/restored** and **GPS unavailable/restored** state transitions automatically. No new buttons or activity-mode selector are required.
 - A stale GPS fix is detected by the existing freshness check; the recorded timestamp is when the interruption was **detected**, not necessarily when it began. Browser suspension can delay detection.
 - Events are stored in the existing IndexedDB `meta` store as separate `recording_quality:<segment_id>:...` entries, with `survey_id`, segment ID/index and detection timestamp. Session Manager displays the number of quality events per segment.
-- The existing GeoJSON export contains a top-level `recording_events` array for the **currently selected upload segment**. These events have no invented GPS coordinates. CSV packet/track exports retain their format. D1 adds optional metadata to server uploads while leaving packet/track arrays unchanged.
+- The existing GeoJSON export contains a top-level `recording_events` array covering **every segment of the exported survey**. These events have no invented GPS coordinates. CSV packet/track exports retain their format. D1 adds optional metadata to server uploads while leaving packet/track arrays unchanged.
 - A gap in packets is **not** automatically treated as an RF outage. The logger only records observable GPS/Bluetooth state transitions, not radio silence.
 - If a quality-event write fails, WarDriver logs the failure and continues reception recording; the interruption log may then be incomplete.
 
@@ -90,7 +90,7 @@ The browser stores data in IndexedDB (`meshcore-wardriver-v03`). This D1 update 
 
 Existing session IDs and packet/track arrays are unchanged. D1 recordings now include optional survey metadata in `POST /api/sessions`; historical sessions retain the original payload. Session Manager's **Verified** status means packet and track **upload counts** match the server; it does **not** verify a repeater, link or coverage area.
 
-The server session list is currently limited to 500 entries. WarDriver reports that limitation rather than treating an absent ID as definitely missing.
+The server session list is currently limited to 500 entries. WarDriver still uploads new sessions when that list is full: the server answers `already_exists` for an ID it already has.
 
 **Do not clear browser site data without exporting important recordings.** Upload tokens are sensitive and must not be committed to GitHub. Session exports can reveal journeys.
 
@@ -115,7 +115,7 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.5` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.6` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 

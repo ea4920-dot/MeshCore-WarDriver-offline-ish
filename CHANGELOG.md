@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.7.9.0-dev.6 — 2026-12-22 (recording and upload reliability)
+
+### Fixed
+- A storage error while starting a new segment no longer leaves later recordings unsaved; packets waiting at the time are kept.
+- One rejected session no longer blocks the uploads queued after it.
+- Automatic uploads continue when the server's session list is full (500 entries).
+- Recordings cut short by a closed or crashed page are queued for upload once they have been quiet for 5 minutes.
+- Closing the node picker keeps the current node connected.
+- A GPS clock ahead of the phone's clock no longer causes fixes to be rejected.
+- "Unlocated receptions" counts packets heard while recording without a fresh GPS fix.
+- "Node connected" is shown only when packets can be received; timed-out connection attempts are cancelled.
+
+### Changed
+- Uploads and stored packets leave out repeater lists that are rebuilt from `payload_hex` (about 50 times smaller), so segments reach the 500-packet limit instead of the size limit.
+- Exports cover every segment of the survey. Session Manager has **Export survey** for older recordings.
+- Exported `route_candidates` hold `match_count` instead of every matching repeater, and `candidate_repeater_keys` / `candidate_repeater_names` are gone. `last_hop_candidates` is unchanged.
+- Ambiguous last hops show the three nearest candidates with distances. They stay classified as ambiguous.
+- Header mark, favicon and home-screen icon use the kingnode.uk contour logo.
+
 ## v0.7.9.0-dev.5 — 2026-12-14 (connection reliability, not deployed)
 
 ### Changed

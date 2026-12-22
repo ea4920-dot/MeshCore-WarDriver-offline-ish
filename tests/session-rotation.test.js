@@ -536,3 +536,63 @@ test("D1 refuses to activate a segment when survey metadata cannot be saved", as
   assert.equal(api.get().sessionId, previous);
   assert.equal(api.get().surveyId, previousSurvey);
 });
+
+test("a failed rotation keeps buffered packets and does not break the next recording", async () => {
+  let fail=true;
+  let api;
+  const h=makeRotationHarness({saveCurrentSession:async()=>{
+    if(!fail) return;
+    api.enqueueRecordingObservation("packet",{timestamp:"buffered"});
+    throw new Error("storage hiccup");
+  }});
+  api=h.api;
+  api.set({sessionPacketEstimateCount:499});
+  await api.enqueueRecordingObservation("packet",{timestamp:"threshold"});
+  await waitForRotation(api);
+  assert.equal(api.get().recording,false);
+  assert.equal(api.get().sessionRotationPending,false);
+  assert.equal(api.get().rotationObservationBuffer.length,0);
+  assert.deepEqual(h.writes.map(row=>row.timestamp),["threshold","buffered"]);
+
+  fail=false;
+  await api.createRecordingSession("Receiver RX",true);
+  api.set({recording:true});
+  await api.enqueueRecordingObservation("packet",{timestamp:"next recording"});
+  assert.equal(h.writes.at(-1).timestamp,"next recording");
+});
+
+test("one rejected session does not block the sessions queued after it", async () => {
+  const {api,context}=makeRotationHarness({integratedSync:true});
+  const tried=[];
+  ["bad","good-1","good-2"].forEach(id=>context.pendingMarkers.add(id));
+  context.attemptSessionUpload=async id=>{
+    tried.push(id);
+    if(id==="bad") throw new Error("HTTP 400");
+    context.pendingMarkers.delete(id);
+    return {status:"Verified"};
+  };
+  await api.syncPending();
+  assert.deepEqual(tried,["bad","good-1","good-2"]);
+  assert.deepEqual([...context.pendingMarkers],["bad"]);
+});
+
+test("a refused token or lost connection stops the sync run at once", async () => {
+  for(const error of [new Error("HTTP 401"),Object.assign(new Error("offline"),{name:"TypeError"})]) {
+    const {api,context}=makeRotationHarness({integratedSync:true});
+    const tried=[];
+    ["one","two"].forEach(id=>context.pendingMarkers.add(id));
+    context.attemptSessionUpload=async id=>{tried.push(id);throw error;};
+    await api.syncPending();
+    assert.deepEqual(tried,["one"]);
+  }
+});
+
+test("a full 500-session server list does not stop automatic uploads", async () => {
+  const {api,context}=makeRotationHarness({integratedSync:true});
+  const tried=[];
+  context.pendingMarkers.add("new");
+  context.fetchServerSessions=async()=>Array.from({length:500},(_,i)=>({id:"s"+i}));
+  context.attemptSessionUpload=async id=>{tried.push(id);return {status:"Verified"};};
+  await api.syncPending();
+  assert.deepEqual(tried,["new"]);
+});

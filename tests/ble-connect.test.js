@@ -132,3 +132,29 @@ test("late disconnect events from a replaced node are ignored", async () => {
   assert.equal(h.api.state.rxChar, null);
   assert.notEqual(h.api.state.reconnectTimer, null);
 });
+
+test("closing the picker keeps the node already connected", async () => {
+  const node = fakeNode();
+  const h = harness({node});
+  await h.api.connect(true);
+  h.context.navigator.bluetooth.requestDevice = async () => {
+    throw Object.assign(new Error("cancelled"), {name: "NotFoundError"});
+  };
+  await h.api.connect(false, false, "node");
+  assert.equal(node.gatt.connected, true);
+  assert.ok(h.api.state.rxChar);
+  assert.equal(h.api.state.device, node);
+  assert.equal(h.elements.bleStatus.textContent, "MeshCore-Test");
+});
+
+test("choosing a different node releases the old one", async () => {
+  const first = fakeNode({name: "MeshCore-One"});
+  const second = fakeNode({name: "MeshCore-Two"});
+  const h = harness({node: first});
+  await h.api.connect(true);
+  h.context.navigator.bluetooth.requestDevice = async () => second;
+  await h.api.connect(false, false, "node");
+  assert.equal(first.gatt.connected, false);
+  assert.equal(second.gatt.connected, true);
+  assert.equal(h.api.state.device, second);
+});
