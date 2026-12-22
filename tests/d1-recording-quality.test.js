@@ -113,12 +113,13 @@ test("D1 passive route evidence remains in local packet and raw uploaded data",(
   assert.deepEqual(Array.from(body.packets[0].route_hops),[123]);
   assert.equal(body.packets[0].payload_hex,"ab cd");
   assert.equal(body.packets[0].evidence_class,undefined);
+  assert.equal(body.packets[0].route_candidates,undefined,"the server derives these from payload_hex");
   assert.equal(body.packets[0].likely_last_hop_key,undefined);
   assert.deepEqual(Object.keys(body),["session_id","source","packets","track"]);
 });
 
 test("D1 exposes local quality events via existing GeoJSON export, not upload",()=>{
-  assert.match(html,/const recordingEvents = kind === "geo"/);
+  assert.match(html,/if \(kind === "geo"\) \{\s*recordingEvents\.push\(/);
   assert.match(html,/recording_events: recordingEvents/);
   assert.match(html,/qualityTransitions:qualityCounts\.get\(id\)\|\|0/);
   assert.doesNotMatch(uploadPayload,/recording_events/);

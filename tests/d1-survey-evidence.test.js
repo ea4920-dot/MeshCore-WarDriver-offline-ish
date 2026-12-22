@@ -144,8 +144,8 @@ test("D1 preserves the existing upload payload contract", () => {
 });
 
 test("D1 exports include survey ID and nominal antenna metadata", () => {
-  assert.match(html, /const exportPackets = packets\.map/);
-  assert.match(html, /const exportTrack = track\.map/);
+  assert.match(html, /exportPackets\.push\(\{\.\.\.enriched, \.\.\.metadata\}\)/);
+  assert.match(html, /exportTrack\.push\(\{\.\.\.point, \.\.\.metadata\}\)/);
   assert.match(html, /"survey_id",\s*"segment_index",\s*"antenna_gain_dbi"/);
   assert.match(html, /antenna_profile_basis:"agreed_standard_not_device_verified"/);
 });
