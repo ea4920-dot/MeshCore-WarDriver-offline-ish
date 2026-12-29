@@ -4,7 +4,7 @@ Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it re
 
 **Passive, GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.6` (recording and upload reliability, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.7` (map moved to map.kingnode.uk, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -115,11 +115,11 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.6` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.7` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 
-The WarDriver can queue completed segments for upload to a compatible HTTPS Map Server. In **Settings → Map server synchronisation**, enter the server URL and upload token. The recorder does not stream every packet live; completed segments are uploaded, and failed uploads can be retried through Session Manager. Keep tokens out of GitHub.
+The WarDriver can queue completed segments for upload to a compatible HTTPS Map Server. In **Settings → Map server synchronisation**, enter the server URL (`https://map.kingnode.uk`) and upload token. The recorder does not stream every packet live; completed segments are uploaded, and failed uploads can be retried through Session Manager. Keep tokens out of GitHub.
 
 The server receives `POST /api/sessions` containing `session_id`, `source`, `packets` and `track`. For D1 recordings, the payload also includes top-level `survey_id`, `segment_index` (zero-based) and `antenna_gain_dbi: 3`, retrieved from the completed segment's persisted IndexedDB metadata. Historical sessions without this metadata retain the original four-field payload. The server must maintain its own repeater directory for centralised attribution. **The currently deployed C3-R1 server does not yet store survey metadata**; it may accept and silently ignore these fields. Only the separately tested D1 Map Server patch provides survey-aware grouping. Recording-interruption events remain local/export-only.
 

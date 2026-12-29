@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.9.0-dev.7 — 2026-12-29 (the map moved to map.kingnode.uk)
+
+### Changed
+- Uploads and the repeater list use `https://map.kingnode.uk`. Phones that saved `meshmap.deadpedal.uk` switch over by themselves when the app opens; the upload token is kept. Any other server address is left alone.
+- Session Manager shows earlier uploads as "Not checked" until **Verify all** is pressed, because it checks them against the new address.
+
 ## v0.7.9.0-dev.6 — 2026-12-22 (recording and upload reliability)
 
 ### Fixed
