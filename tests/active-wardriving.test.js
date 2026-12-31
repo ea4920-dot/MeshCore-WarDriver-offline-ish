@@ -26,9 +26,13 @@ function harness({storage = {}, on = true} = {}) {
     constructor(...args) { super(...(args.length ? args : [state.now])); }
     static now() { return state.now; }
   }
+  const element = () => ({textContent: "", className: "", dataset: {}, children: [],
+    setAttribute(k, v) { this[k] = v; }, append(...c) { this.children.push(...c); },
+    replaceChildren(...c) { this.children = c; }});
   const context = {
     console, Math, Promise, Uint8Array, Array, Error, Number, Date: Clock,
-    $: id => (elements[id] ||= {textContent: "", className: "", setAttribute(k, v) { this[k] = v; }}),
+    $: id => (elements[id] ||= element()),
+    document: {createElement: element},
     crypto: {getRandomValues: a => { a.set([1, 2, 3, 4 + sent.length]); return a; }},
     log: message => logs.push(message),
     readLocalStorage: key => storage[key] ?? null,
@@ -141,6 +145,33 @@ test("the result names the repeater that heard us best", async () => {
   two.api.handleActiveReply(reply(), -54, 12.25);
   two.runTimers();
   assert.equal(two.elements.activeStatus.textContent, "Hill + 1 more heard you");
+});
+
+test("the counter, last result and full list are kept up to date", async () => {
+  const h = harness();
+  h.context.repeaterPrefixIndexes.get(8).set(KEY, [{key: KEY, name: "Hill"}]);
+  const el = h.elements;
+  assert.equal(el.activeCount.textContent, "0/0");
+  await h.ask();
+  const weaker = reply(undefined, 0xf6);
+  weaker[8] = 0xff;
+  h.api.handleActiveReply(weaker, -110, -5);
+  h.api.handleActiveReply(reply(), -54, 12.25);
+  h.runTimers();
+  assert.equal(el.activeLine.dataset.heard, "true");
+  h.context.crypto.getRandomValues = a => { a.set([7, 7, 7, 7]); return a; };
+  await h.ask();
+  h.runTimers();
+  assert.equal(el.activeCount.textContent, "1/2");
+  assert.equal(el.activeTotals.textContent, "1 of 2 answered");
+  assert.equal(el.activeLine.dataset.heard, "false");
+  const rows = el.activeChecks.children;
+  assert.deepEqual(rows.map(r => r.children[2].textContent),
+    ["No answer", "Hill heard you at 5 dB, FFB2C3D4 heard you at -2.5 dB"]);
+  assert.deepEqual(rows.map(r => r.dataset.heard), ["false", "true"]);
+  h.api.setActiveMode(false);
+  assert.equal(el.activeStatus.textContent, "Active is off");
+  assert.equal(el.activeCount.textContent, "1/2", "the count stays");
 });
 
 test("a reply is labelled as one, even from a repeater not in the list", () => {
@@ -265,4 +296,21 @@ test("a probe finished while the segment rotates goes into the new segment, once
   for (const {kind, point} of context.buffer.splice(0)) await context.enqueue(kind, point, true);
   assert.deepEqual(puts, [{store: "meta", row: {key: "probe:new:01020304",
     value: {tag: "01020304", replies: [], session: "new"}}}]);
+});
+
+test("GPS runs whenever the app is on screen, and while recording even when it is not", () => {
+  const calls = [];
+  const context = {recording: false, recordingStartPending: false, recordingStartBusy: false,
+    document: {visibilityState: "visible"},
+    startGPS: () => calls.push("start"), stopGPS: () => calls.push("stop")};
+  runInNewContext(extract("function restGPS(", "\nfunction stopGPS(") + "\nthis.restGPS = restGPS;", context);
+  context.restGPS();
+  context.document.visibilityState = "hidden";
+  context.restGPS();
+  for (const name of ["recording", "recordingStartPending", "recordingStartBusy"]) {
+    context[name] = true;
+    context.restGPS();
+    context[name] = false;
+  }
+  assert.deepEqual(calls, ["start", "stop"]);
 });
