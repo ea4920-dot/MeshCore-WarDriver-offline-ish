@@ -113,7 +113,8 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .packet-item[data-evidence='likely'] .packet-evidence{color:var(--amber)}
 .packet-item[data-evidence='ambiguous'] .packet-evidence{color:var(--red)}
 .packet-item[data-evidence='advert'] .packet-evidence{color:var(--cyan)}
-.packet-empty{padding:12px;color:var(--muted);font-size:11px}
+#packetEvidenceScroll{max-height:230px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--focus) transparent}
+#packetEvidenceScroll .packet-feed{margin-top:8px}
 #mapFilterRow{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 8px}
 #mapSelectedRepeater{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cyan);font-size:11px}
 #clearSelectedRepeater{height:28px}
@@ -248,19 +249,22 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
       <div id="syncBadge" class="sync-badge--pending" role="status" aria-live="polite">Server not configured</div>
     </div>
     <div class="inspector-scroll">
-      <section class="inspector-section" aria-label="Latest last-hop evidence">
-        <h3>Packet evidence <span class="muted">/ latest reception</span></h3>
+      <section class="inspector-section" aria-label="Packet evidence">
+        <h3>Packet evidence <span class="muted">/ newest first</span></h3>
+        <div id="packetEvidenceScroll" tabindex="0" role="region" aria-label="Received packets, newest first">
         <div id="liveLastHop" class="live-last-hop" data-evidence="unknown">
           <div id="lastHopEvidence" class="eyebrow">NO PACKETS YET</div>
           <div id="lastHopValue">Awaiting receiver data</div>
           <div id="lastHopMeta">—</div>
+        </div>
+        <div id="livePacketList" class="packet-feed" aria-live="off" hidden></div>
         </div>
         <div class="evidence-counts" aria-label="Saved packet evidence counts">
           <div><small>Likely</small><b id="liveLikely">0</b></div>
           <div><small>Ambiguous</small><b id="liveAmbiguous">0</b></div>
           <div><small>Unknown</small><b id="liveUnknown">0</b></div>
         </div>
-        <p class="hint" style="margin:8px 0 0">A likely flood last-hop is a routing estimate. Advertised public keys are unverified and do not prove the immediate RF transmitter.</p>
+        <p class="hint" style="margin:8px 0 0">A likely flood last-hop is a routing estimate. Advertised public keys are unverified and do not prove the immediate RF transmitter. The list can include packets that were not saved, because GPS was unavailable or recording was stopped.</p>
       </section>
       <section class="inspector-section" aria-label="Active checks">
         <h3>Active checks <span class="muted">/ who can hear you</span></h3>
@@ -268,11 +272,6 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
         <div class="row"><span>Asked</span><b id="activeAsked">0</b></div>
         <div class="row"><span>Answered</span><b id="activeAnswered">0</b></div>
         <p class="hint" style="margin:8px 0 0">When Active is on and you are recording, your radio asks nearby repeaters which of them can hear you: at most once a minute, and only after you have moved 100 m. Nothing is posted in any channel. No answer does not prove a dead spot.</p>
-      </section>
-      <section class="inspector-section" aria-label="Recent packet notifications">
-        <h3>Recent receptions <span class="muted">/ live notifications</span></h3>
-        <div id="livePacketList" class="packet-feed" aria-live="off"><div class="packet-empty">Waiting for radio packets…</div></div>
-        <p class="hint" style="margin:8px 0 0">Live notifications can include packets not saved while GPS is unavailable or recording is stopped.</p>
       </section>
       <section class="inspector-section" aria-label="Current recording session">
         <h3>Survey recording</h3>
@@ -4337,20 +4336,21 @@ if (sessionManagerPanel) {
     ]) byId(target).textContent = byId(source).textContent;
   };
   const redraw = () => {
-    const packets = Array.from(rows.querySelectorAll('tr')).slice(0,6);
+    const packets = Array.from(rows.querySelectorAll('tr'));
+    // Keep an older packet in place while someone is reading it.
+    const box = byId('packetEvidenceScroll');
+    const reading = box.scrollTop > 0;
+    const fromBottom = box.scrollHeight - box.scrollTop;
     recent.replaceChildren();
+    recent.hidden = packets.length < 2;
     if (!packets.length) {
-      const empty = document.createElement('div');
-      empty.className = 'packet-empty';
-      empty.textContent = 'Waiting for radio packets…';
-      recent.append(empty);
       latest.dataset.evidence = 'unknown';
       byId('lastHopEvidence').textContent = 'NO PACKETS YET';
       byId('lastHopValue').textContent = 'Awaiting receiver data';
       byId('lastHopMeta').textContent = '—';
       return;
     }
-    for (const packet of packets) {
+    for (const packet of packets.slice(1)) {
       const values = Array.from(packet.cells, cell => cell.textContent.trim());
       const [time = '—', rssi = '—', snr = '—', gps = '—', evidence = 'Unknown'] = values;
       const category = evidence.startsWith('Advertisement (unverified):') ? 'advert' :
@@ -4385,6 +4385,7 @@ if (sessionManagerPanel) {
       category === 'advert'
         ? evidence.replace(/^Advertisement \(unverified\):\s*/, '') : evidence;
     byId('lastHopMeta').textContent = `${first[1] || '—'} · SNR ${first[2] || '—'} · GPS ${first[3] || '—'}`;
+    if (reading) box.scrollTop = box.scrollHeight - fromBottom;
   };
   new MutationObserver(redraw).observe(rows,{childList:true});
   for (const id of ['likelyEvidenceCount','ambiguousEvidenceCount','unknownEvidenceCount']) {

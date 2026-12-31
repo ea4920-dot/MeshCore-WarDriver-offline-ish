@@ -7,6 +7,9 @@
 - Results are saved with the recording and uploaded with it, for the map's two-way checks.
 - A repeater's reply names it exactly, from a longer ID than ordinary packets carry.
 
+### Changed
+- Packet evidence is a scrolling list of the last 30 packets, newest first. The separate live notifications section is gone.
+
 ## v0.7.9.0-dev.8 — 2026-12-31 (live repeater updates)
 
 ### Changed
