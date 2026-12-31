@@ -82,6 +82,7 @@ test("recording IDs are created after GPS fix and stay fixed across disconnects"
   let hasFix = false;
   const writes = [];
   const context = {
+    heardThisRecording: new Set(),
     Date: TestDate,
     recordingStartPending: true,
     recordingStartBusy: false,
@@ -160,6 +161,7 @@ test("manual upload and server duplicate checks retain the full prefixed ID", as
   let posts = 0;
   let verified = 0;
   const context = {
+    heardThisRecording: new Set(),
     serverBase: () => "https://map.example",
     activeSession: () => false,
     dbCountFor: async store => store === "packets" ? packets.length : track.length,
@@ -206,6 +208,7 @@ test("pending retry passes the complete prefixed ID to the upload path", async (
   const seen = [];
   let pendingReads = 0;
   const context = {
+    heardThisRecording: new Set(),
     syncBusy: false,
     managerUploadingId: null,
     db: {},
