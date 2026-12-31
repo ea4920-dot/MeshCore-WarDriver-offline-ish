@@ -4,7 +4,7 @@ Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it re
 
 **Passive, GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.7` (map moved to map.kingnode.uk, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.8` (live repeater updates, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -65,7 +65,7 @@ Raw packet bytes and supported routing fields remain stored and uploaded under t
 - RSSI/SNR and fresh GPS coordinates with accuracy and fix age.
 - Raw packet hex and parsed route information stored locally.
 - Likely, ambiguous and unknown flood last-hop attribution; no direct transmitter identity is asserted.
-- Automatic repeater directory sync and a searchable list of likely heard repeaters.
+- Automatic repeater directory sync, checked every minute while the app is open (only changes are downloaded), and a searchable list of likely heard repeaters.
 - Leaflet map with RSSI-coloured reception observations and published repeater markers.
 - IndexedDB offline packet, track and session storage.
 - Automatic 500-packet / approximately 5 MB upload rotation and pending-upload recovery.
@@ -115,7 +115,7 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.7` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.8` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 

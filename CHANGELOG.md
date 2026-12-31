@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.9.0-dev.8 — 2026-12-31 (live repeater updates)
+
+### Changed
+- The repeater list is checked every minute while the app is open, and when you come back to it, instead of once a day. Only what changed is downloaded. The saved list still works without signal, and the whole list is downloaded once a day.
+- With a map server too old to send only the changes, the list updates once a day as before.
+
 ## v0.7.9.0-dev.7 — 2026-12-29 (the map moved to map.kingnode.uk)
 
 ### Changed
