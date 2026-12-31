@@ -4,7 +4,7 @@ Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it re
 
 **GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.9` (active mode, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.10` (direction dials and active mode, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -31,6 +31,12 @@ Listening cannot tell a dead spot from a quiet moment, or show whether a repeate
 - Repeaters need firmware from after November 2025. If your own radio does not know the request, Active turns itself off and says so.
 - "No answer" is saved only if the radio confirmed sending and stayed connected for the whole 10-second wait. It still does not prove a dead spot: repeaters can be hidden, busy or on old firmware.
 - Results upload with the recording as an optional `probes` list. Map servers without active-mode support ignore it.
+
+## Direction dials
+
+While GPS is on, a strip on the map shows a compass and an arrow to the nearest listed repeater, with its name and distance. **Up is the way you are driving**, worked out from GPS movement because a phone's own compass is unreliable in a car. When you stop, the last direction stays; before you have moved, up is north.
+
+The arrow is solid once that repeater has been heard on this recording, and an outline until then. The list can include repeaters that have gone. Tap it to see you and the repeater together; **Follow GPS** goes back to normal.
 
 ## Connection and reliability
 
@@ -125,7 +131,7 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.9` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.10` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 

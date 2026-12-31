@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.9.0-dev.10 — 2026-12-31 (direction dials)
+
+### Added
+- A slim strip on the map while GPS is on: a compass, and an arrow to the nearest listed repeater with its name and distance. Up is the way you are driving. The arrow is solid once that repeater has been heard on this recording. Tapping it shows the repeater on the map.
+
+### Fixed
+- "Stop Recording" no longer runs past its button on very small phones or with the phone sideways.
+
 ## v0.7.9.0-dev.9 — 2026-12-31 (active mode)
 
 ### Added

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0c12">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -9 64 64%22%3E%3Cstyle%3E.d%7Bfill:%23f5f5fa%7D@media (prefers-color-scheme:light)%7B.d%7Bfill:%230b0c12%7D%7D%3C/style%3E%3Cg fill=%22none%22 stroke-width=%224.6%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z%22 stroke=%22%238b5cf6%22/%3E%3Cpath d=%22M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z%22 stroke=%22%23ff7a3d%22/%3E%3C/g%3E%3Ccircle class=%22d%22 cx=%2232.04%22 cy=%2217.74%22 r=%226%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>kingnode wardriver v0.7.9.0-dev.9</title>
+<title>kingnode wardriver v0.7.9.0-dev.10</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -69,6 +69,21 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .leaflet-control-attribution{background:rgba(18,21,27,.9)!important;color:var(--muted)!important;font-size:10px}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text)}
 .leaflet-popup-content-wrapper{border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow)}
+/* Direction strip: slim, so a phone's short map stays visible */
+.dials{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;gap:4px;max-width:calc(100% - 64px);margin:8px 8px 0 0;padding:4px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dials[data-stale='true']{opacity:.55}
+.dial{width:46px;height:46px;flex:none;display:block}
+.dial-face{fill:var(--canvas);stroke:var(--focus);stroke-width:1.5}.dial-ahead{fill:var(--accent)}
+.dial-turn{transform-origin:24px 24px;transition:transform .4s ease-out}
+.compass-north{fill:var(--red)}
+.dial text{fill:var(--text);font:700 19px var(--ui);text-anchor:middle}
+#nearestRepeater{display:flex;align-items:center;gap:8px;height:46px;min-width:0;padding:0 12px 0 0;background:none;border:0;border-radius:23px;text-align:left}
+.repeater-arrow{fill:transparent;stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round}
+#nearestRepeater[data-heard='true'] .repeater-arrow{fill:var(--amber);stroke:var(--amber)}
+.nearest-text{min-width:0;display:grid;line-height:1.25}
+#nearestName{max-width:128px;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:600}
+.nearest-line{display:flex;align-items:baseline;gap:6px}.nearest-line b{font:700 15px var(--mono)}.nearest-line small{color:var(--muted);font-size:10px}
+#nearestRepeater[data-heard='true'] small{color:var(--amber)}
 /* Four-channel map HUD, not a page-level KPI grid */
 .stats{grid-column:1;grid-row:1;align-self:end;justify-self:start;z-index:800;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(430px,calc(100% - 24px));margin:0 0 12px 12px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
 .stat{min-width:0;padding:9px 11px;border-right:1px solid var(--border)}.stat:last-child{border-right:0}
@@ -204,14 +219,15 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  #settingsView.active{padding:8px}
  .packet-item{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px 6px;font-size:9px}
 }
-@media(max-width:350px){.brand h1{display:none}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat b{font-size:10px}}
+@media(max-width:350px){.brand h1{display:none}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat b{font-size:10px}
+ .record-actions{gap:6px}#recordBtn{padding:0 6px;font-size:12px}#follow,#activeBtn{padding:0 7px;font-size:10px}}
 /* Landscape phones: retain a usable full-height map and compact inspector */
 @media(min-width:600px) and (max-width:900px) and (orientation:landscape){
  #mapView.active{grid-template-columns:minmax(0,1fr) minmax(250px,42vw);grid-template-rows:minmax(0,1fr)}
  #map{grid-column:1;grid-row:1}.stats{grid-column:1;grid-row:1;width:calc(100% - 16px)}
  .map-inspector{grid-column:2;grid-row:1;border-left:1px solid var(--border);border-top:0}
  .inspector-heading{min-height:27px}.record-actions{padding:4px 8px}.connection-strip{padding:0 8px 4px}#syncBadge{margin-bottom:4px}
- #recordBtn,#follow,#activeBtn{height:30px}
+ .record-actions{gap:6px}#recordBtn,#follow,#activeBtn{height:30px}#recordBtn{padding:0 6px;font-size:12px}#follow,#activeBtn{padding:0 7px;font-size:10px}
  .stat{padding:5px}.stat b{font-size:10px}
 }
 @media(max-height:460px){.inspector-heading{min-height:27px}.connection-strip{padding:0 8px 3px}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
@@ -228,13 +244,23 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.9</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.10</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
 <div class="wrap">
 <section id="mapView" class="view active" aria-label="Live reception map">
   <div id="map" aria-label="Map of recorded receptions"></div>
+  <div id="dials" class="dials" aria-label="Direction" hidden>
+    <svg id="compass" class="dial" viewBox="0 0 48 48" role="img" aria-label="Compass">
+      <circle class="dial-face" cx="24" cy="24" r="22"/><path class="dial-ahead" d="M24 0l3.5 5h-7z"/>
+      <path id="compassRose" class="dial-turn compass-north" d="M24 5l7 10.5q-7-3-14 0z"/><text x="24" y="33">N</text>
+    </svg>
+    <button id="nearestRepeater" type="button" data-heard="false" hidden>
+      <svg class="dial" viewBox="0 0 48 48" aria-hidden="true"><circle class="dial-face" cx="24" cy="24" r="22"/><path class="dial-ahead" d="M24 0l3.5 5h-7z"/><path id="repeaterArrow" class="dial-turn repeater-arrow" d="M24 9l10 27-10-6-10 6z"/></svg>
+      <span class="nearest-text"><span id="nearestName"></span><span class="nearest-line"><b id="nearestDistance"></b><small id="nearestHeard"></small></span></span>
+    </button>
+  </div>
   <div class="stats" aria-label="Live receiver telemetry">
     <div class="stat"><small>RX packets</small><b id="rxCount">0</b></div>
     <div class="stat"><small>RSSI</small><b id="rssi">--</b></div>
@@ -448,7 +474,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.9";
+const APP_VERSION = "v0.7.9.0-dev.10";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -2273,6 +2299,7 @@ async function savePacket(point) {
       ["likely", point.likely_last_hop_key]
     ]) {
       if (!key || !repeaterDirectory.has(key)) continue;
+      heardThisRecording.add(key);
       const counts = repeaterObservationCounts.get(key);
       if (!counts || (counts.direct === 0 && counts.likely === 0)) {
         newlyHeardRepeater = true;
@@ -2305,6 +2332,89 @@ async function savePacket(point) {
     stopRecord();
     throw error;
   }
+}
+
+/* Direction dials */
+
+// Up on both dials is the way you are driving. That comes from GPS movement, not
+// the phone's compass, which a car's metal and magnetic mounts throw off.
+const MOVING_MPS = 1.5;
+const HEADING_MIN_MOVE_M = 15;
+let travelHeading = null;
+let headingAnchor = null;
+let nearestKey = null;
+let compassAngle = 0;
+let arrowAngle = 0;
+const heardThisRecording = new Set();
+
+function bearingDegrees(lat1, lon1, lat2, lon2) {
+  const rad = Math.PI / 180;
+  const y = Math.sin((lon2 - lon1) * rad) * Math.cos(lat2 * rad);
+  const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) -
+    Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lon2 - lon1) * rad);
+  return (Math.atan2(y, x) / rad + 360) % 360;
+}
+
+function updateTravelHeading(position) {
+  headingAnchor ||= position;
+  if (position.speed >= MOVING_MPS && position.heading >= 0) {
+    travelHeading = position.heading;
+    headingAnchor = position;
+    return;
+  }
+  // No heading from this phone: use the last stretch, once it is clearly longer
+  // than the GPS error. When stopped, the last direction stays.
+  const moved = distanceKm(headingAnchor.lat, headingAnchor.lon, position.lat, position.lon) * 1000;
+  if (moved < Math.max(HEADING_MIN_MOVE_M, headingAnchor.accuracy, position.accuracy)) return;
+  travelHeading = bearingDegrees(headingAnchor.lat, headingAnchor.lon, position.lat, position.lon);
+  headingAnchor = position;
+}
+
+function nearestRepeater(lat, lon) {
+  let best = null, current = null;
+  for (const repeater of repeaterDirectory.values()) {
+    if (repeater.lat == null || repeater.lon == null) continue;
+    const km = distanceKm(lat, lon, repeater.lat, repeater.lon);
+    if (!best || km < best.km) best = {repeater, km};
+    if (repeater.key === nearestKey) current = {repeater, km};
+  }
+  // Change only when another is clearly nearer, so it does not flicker halfway.
+  if (current && best.km > current.km * 0.9) best = current;
+  nearestKey = best?.repeater.key ?? null;
+  return best;
+}
+
+function distanceLabel(km) {
+  if (km < 0.05) return "Here";
+  if (km < 0.995) return Math.round(km * 100) * 10 + " m";
+  return km.toFixed(km < 9.95 ? 1 : 0) + " km";
+}
+
+// The same direction as target, reached the short way round from the angle shown.
+function turnTo(shown, target) {
+  return shown + ((target - shown) % 360 + 540) % 360 - 180;
+}
+
+function renderDials() {
+  $("dials").hidden = !fix;
+  if (!fix) return;
+  $("dials").dataset.stale = String(!hasFreshGPSFix());
+  const ahead = travelHeading ?? 0;
+  compassAngle = turnTo(compassAngle, -ahead);
+  $("compassRose").style.transform = `rotate(${compassAngle}deg)`;
+  const nearest = nearestRepeater(fix.lat, fix.lon);
+  $("nearestRepeater").hidden = !nearest;
+  if (!nearest) return;
+  const {repeater, km} = nearest;
+  const heard = heardThisRecording.has(repeater.key);
+  arrowAngle = turnTo(arrowAngle, bearingDegrees(fix.lat, fix.lon, repeater.lat, repeater.lon) - ahead);
+  $("repeaterArrow").style.transform = `rotate(${arrowAngle}deg)`;
+  $("nearestName").textContent = repeater.name;
+  $("nearestDistance").textContent = distanceLabel(km);
+  $("nearestHeard").textContent = heard ? "heard" : "not heard yet";
+  $("nearestRepeater").dataset.heard = String(heard);
+  $("nearestRepeater").setAttribute("aria-label",
+    `Nearest repeater: ${repeater.name}, ${distanceLabel(km)}, ${heard ? "heard" : "not heard yet"}. Show on map`);
 }
 
 /* GPS */
@@ -2354,10 +2464,14 @@ function startGPS() {
           lon: c.longitude,
           accuracy: c.accuracy,
           speed: c.speed,
+          heading: c.heading,
           // A GPS clock slightly ahead of the phone's must not make a fix that
           // has just arrived look invalid.
           timestamp: Math.min(position.timestamp, Date.now())
         };
+
+        updateTravelHeading(fix);
+        renderDials();
 
         const fresh = hasFreshGPSFix();
         $("gpsStatus").textContent = fresh ? "Active" : "Unavailable";
@@ -2451,6 +2565,7 @@ function startGPS() {
     if (generation !== gpsWatchGeneration) return;
     if (!hasFreshGPSFix()) $("gpsStatus").textContent = "Unavailable";
     updateRecordingGPSStatus();
+    renderDials();
   }, 1000);
   updateButtons();
   return true;
@@ -2468,6 +2583,9 @@ function stopGPS() {
 
   gpsWatch = null;
   fix = null;
+  travelHeading = null;
+  headingAnchor = null;
+  renderDials();
 
   $("gpsStatus").textContent = "Stopped";
   $("gpsAcc").textContent = "--";
@@ -2513,6 +2631,7 @@ async function beginRecordingWithGPS() {
       const resetSession=completedSession;
       recordingReceiverName=connectedReceiverName();
       await createRecordingSession(recordingReceiverName, true);
+      heardThisRecording.clear();
       if (resetSession) {
         packetCount = 0; trackCount = 0; noGps = 0; rxCount = 0;
         sessionPacketEstimateCount=0;
@@ -3931,18 +4050,26 @@ $("recordBtn").onclick = () => {
 $("activeBtn").onclick = () => setActiveMode(!activeMode);
 showActiveStatus();
 
-$("follow").onclick = () => {
-  follow = !follow;
-
+function setFollow(on) {
+  follow = on;
   $("follow").textContent =
     "Follow GPS: " + (follow ? "On" : "Off");
-
   if (follow && fix && map) {
     map.setView(
       [fix.lat, fix.lon],
       Math.max(map.getZoom(), 15)
     );
   }
+}
+$("follow").onclick = () => setFollow(!follow);
+
+// Shows you and the repeater together. Follow GPS goes off, or it would jump back.
+$("nearestRepeater").onclick = () => {
+  const repeater = repeaterDirectory.get(nearestKey);
+  if (!repeater || !fix || !map) return;
+  setFollow(false);
+  map.fitBounds([[fix.lat, fix.lon], [repeater.lat, repeater.lon]],
+    {paddingTopLeft: [40, 80], paddingBottomRight: [40, 70], maxZoom: 16});
 };
 
 $("csv").onclick = () => exportData("packets");
