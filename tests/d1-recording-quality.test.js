@@ -9,7 +9,7 @@ function extract(startText,endText) {
   assert.ok(start>=0 && end>start,`Missing ${startText}`);
   return html.slice(start,end);
 }
-const functions=extract("function recordRecordingQualityTransition(","\n/* Bluetooth */");
+const functions=extract("function recordRecordingQualityTransition(","\n/* Active wardriving */");
 const gpsStatus=extract("function updateRecordingGPSStatus(","\nfunction startGPS()");
 const disconnect=extract("function onDisconnect(", "\nfunction onBLE(");
 const uploadRecords=extract("function uploadPacketRecord(","\nfunction emptyUploadPayloadBytes(");
@@ -26,7 +26,7 @@ function harness() {
     $:()=>({textContent:"",className:""}),
     hasFreshGPSFix:()=>context.fresh,
     fresh:true, recordingStartPending:false,recordingStartBusy:false,
-    rxChar:{},reconnectEnabled:false,updateButtons:()=>{},
+    rxChar:{},finishActiveProbe:()=>{},reconnectEnabled:false,updateButtons:()=>{},
     device:{gatt:{connected:true}}
   };
   const api=runInNewContext(`${functions}\n${gpsStatus}\n${disconnect};
@@ -123,7 +123,10 @@ test("D1 exposes local quality events via existing GeoJSON export, not upload",(
   assert.match(html,/recording_events: recordingEvents/);
   assert.match(html,/qualityTransitions:qualityCounts\.get\(id\)\|\|0/);
   assert.doesNotMatch(uploadPayload,/recording_events/);
-  assert.doesNotMatch(html,/\.writeValue(?:WithResponse|WithoutResponse)?\s*\(/);
+  // Active mode, off by default, is the only code that may send to the radio.
+  const active=extract("/* Active wardriving */","/* Bluetooth */");
+  assert.equal(html.match(/\.writeValue(?:WithResponse|WithoutResponse)?\s*\(/g).length,1);
+  assert.match(active,/txChar\.writeValueWithResponse\(activeRequestFrame\(tag\)\)/);
 });
 
 

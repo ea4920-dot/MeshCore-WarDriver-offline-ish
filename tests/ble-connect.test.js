@@ -58,6 +58,7 @@ function harness({node, permitted = [], storage = {}}) {
     readLocalStorage: key => storage[key] ?? null,
     writeLocalStorage: (key, value) => { storage[key] = value; return true; },
     updateButtons() {},
+    finishActiveProbe() {},
     recordRecordingQualityTransition() {},
     onBLE() {},
     SERVICE: "svc", RX: "rx",

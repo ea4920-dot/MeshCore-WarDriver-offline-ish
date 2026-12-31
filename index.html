@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0c12">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -9 64 64%22%3E%3Cstyle%3E.d%7Bfill:%23f5f5fa%7D@media (prefers-color-scheme:light)%7B.d%7Bfill:%230b0c12%7D%7D%3C/style%3E%3Cg fill=%22none%22 stroke-width=%224.6%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z%22 stroke=%22%238b5cf6%22/%3E%3Cpath d=%22M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z%22 stroke=%22%23ff7a3d%22/%3E%3C/g%3E%3Ccircle class=%22d%22 cx=%2232.04%22 cy=%2217.74%22 r=%226%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>kingnode wardriver v0.7.9.0-dev.8</title>
+<title>kingnode wardriver v0.7.9.0-dev.9</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -79,10 +79,10 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .inspector-heading span{font:500 10px var(--mono);color:var(--accent);letter-spacing:0}
 .inspector-sticky{flex:none;background:var(--surface);border-bottom:1px solid var(--border)}
-.record-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px 8px}
+.record-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:10px 12px 8px}
 #recordBtn{height:40px;background:var(--grad);border-color:transparent;color:#fff;font-weight:600;border-radius:999px;box-shadow:var(--grad-glow)}
 #recordBtn.active-stop{background:#742D33;border-color:#A34147;color:#FFE9E9}
-#follow{height:40px;font-size:11px}
+#follow,#activeBtn{height:40px;font-size:11px}
 .connection-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 8px}
 .connection-strip .readout{min-width:0;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}
 .connection-strip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font:500 10px var(--mono)}
@@ -183,7 +183,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .map-inspector{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--border)}
  .inspector-heading{min-height:30px}
  .record-actions{padding:7px 8px 6px}
- #recordBtn,#follow{height:36px}
+ #recordBtn,#follow,#activeBtn{height:36px}
  .connection-strip{padding:0 8px 6px}
  #syncBadge{margin:0 8px 7px}
  .inspector-section{padding:10px}
@@ -210,7 +210,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  #map{grid-column:1;grid-row:1}.stats{grid-column:1;grid-row:1;width:calc(100% - 16px)}
  .map-inspector{grid-column:2;grid-row:1;border-left:1px solid var(--border);border-top:0}
  .inspector-heading{min-height:27px}.record-actions{padding:4px 8px}.connection-strip{padding:0 8px 4px}#syncBadge{margin-bottom:4px}
- #recordBtn,#follow{height:30px}
+ #recordBtn,#follow,#activeBtn{height:30px}
  .stat{padding:5px}.stat b{font-size:10px}
 }
 @media(max-height:460px){.inspector-heading{min-height:27px}.connection-strip{padding:0 8px 3px}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
@@ -227,7 +227,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.8</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.9</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -241,9 +241,9 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
     <div class="stat"><small>GPS accuracy</small><b id="gpsAcc">--</b></div>
   </div>
   <aside class="map-inspector" aria-label="Recording and RF telemetry">
-    <div class="inspector-heading">Field telemetry <span>LIVE / PASSIVE RX</span></div>
+    <div class="inspector-heading">Field telemetry <span id="radioMode">LIVE / PASSIVE RX</span></div>
     <div class="inspector-sticky">
-      <div class="record-actions"><button id="recordBtn" type="button" aria-pressed="false">Start Recording</button><button id="follow" class="secondary" type="button">Follow GPS: On</button></div>
+      <div class="record-actions"><button id="recordBtn" type="button" aria-pressed="false">Start Recording</button><button id="activeBtn" class="secondary" type="button" aria-pressed="false" title="While recording, ask nearby repeaters which of them can hear you">Active: Off</button><button id="follow" class="secondary" type="button">Follow GPS: On</button></div>
       <div class="connection-strip"><div class="readout">BLE <b id="bleStatus">Disconnected</b></div><div class="readout">GPS <b id="gpsStatus">Stopped</b></div></div>
       <div id="syncBadge" class="sync-badge--pending" role="status" aria-live="polite">Server not configured</div>
     </div>
@@ -261,6 +261,13 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
           <div><small>Unknown</small><b id="liveUnknown">0</b></div>
         </div>
         <p class="hint" style="margin:8px 0 0">A likely flood last-hop is a routing estimate. Advertised public keys are unverified and do not prove the immediate RF transmitter.</p>
+      </section>
+      <section class="inspector-section" aria-label="Active checks">
+        <h3>Active checks <span class="muted">/ who can hear you</span></h3>
+        <div class="row"><span>Last check</span><b id="activeStatus" role="status" aria-live="polite">Off</b></div>
+        <div class="row"><span>Asked</span><b id="activeAsked">0</b></div>
+        <div class="row"><span>Answered</span><b id="activeAnswered">0</b></div>
+        <p class="hint" style="margin:8px 0 0">When Active is on and you are recording, your radio asks nearby repeaters which of them can hear you: at most once a minute, and only after you have moved 100 m. Nothing is posted in any channel. No answer does not prove a dead spot.</p>
       </section>
       <section class="inspector-section" aria-label="Recent packet notifications">
         <h3>Recent receptions <span class="muted">/ live notifications</span></h3>
@@ -442,7 +449,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.8";
+const APP_VERSION = "v0.7.9.0-dev.9";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -450,6 +457,8 @@ const SERVICE =
   "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 const RX =
   "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const TX =
+  "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 
 const $ = id => document.getElementById(id);
 
@@ -552,6 +561,7 @@ if (!rememberedUploadToken) removeLocalStorage(SAVED_UPLOAD_TOKEN_KEY);
 let db = null;
 let device = null;
 let rxChar = null;
+let txChar = null;
 let gpsWatch = null;
 let gpsWatchGeneration = 0;
 let gpsFreshnessTimer = null;
@@ -623,7 +633,8 @@ const repeaterDirectory = new Map();
 const repeaterPrefixIndexes = new Map([
   [1, new Map()],
   [2, new Map()],
-  [3, new Map()]
+  [3, new Map()],
+  [8, new Map()]
 ]);
 let currentSessionPackets = [];
 let selectedRepeaterKey = "";
@@ -1034,7 +1045,8 @@ function installRepeaterDirectory(entries) {
     });
   }
   for (const repeater of repeaterDirectory.values()) {
-    for (const width of [1, 2, 3]) {
+    // 8 bytes is the ID in a discovery reply; the others are packet route IDs.
+    for (const width of [1, 2, 3, 8]) {
       const prefix = repeater.key.slice(0, width * 2);
       const index = repeaterPrefixIndexes.get(width);
       if (!index.has(prefix)) index.set(prefix, []);
@@ -1418,6 +1430,16 @@ function identifyRouteCandidates(route) {
   return results;
 }
 
+// A discovery reply comes straight from the repeater and carries a long ID.
+function classifyDiscoveryReply(bytes) {
+  const reply = decodeDiscoveryReply(bytes);
+  if (!reply) return null;
+  const matches = (repeaterPrefixIndexes.get(8)?.get(reply.keyPrefix) || [])
+    .map(repeater => ({key: repeater.key, name: repeater.name}));
+  return {hash: reply.keyPrefix, matches,
+    evidence: matches.length === 1 ? "likely" : "unknown"};
+}
+
 function classifyLastHop(route) {
   if (!route || ![0, 1].includes(route.routeType) || !route.hops.length) {
     return {hash: null, matches: [], evidence: "unknown"};
@@ -1470,7 +1492,7 @@ function enrichPacketEvidence(point) {
   }
   const routeCandidates = route ? identifyRouteCandidates(route) :
     (point.route_candidates || []);
-  const lastHop = classifyLastHop(route);
+  const lastHop = classifyDiscoveryReply(bytes) || classifyLastHop(route);
   const advertisedKey = bytes && route ? decodeAdvertPublicKey(bytes, route) : null;
   const candidateKeys = [...new Set(routeCandidates.flatMap(candidate =>
     (candidate.matches || []).map(match => match.key)
@@ -1686,6 +1708,136 @@ async function recordingQualityEventsForSession(id) {
     .sort((a,b)=>a.timestamp.localeCompare(b.timestamp));
 }
 
+/* Active wardriving */
+
+// Asks "which repeaters can hear me?" with MeshCore's discovery request. It goes
+// one hop and is never passed on. Each repeater answers only 4 requests every
+// 2 minutes, shared between everyone asking, so the limits below matter.
+const ACTIVE_MODE_KEY = "wardriver_active_mode";
+const ACTIVE_GAP_MS = 60000;
+// A little extra at random, so two drivers do not keep asking together.
+const ACTIVE_GAP_SPREAD_MS = 5000;
+const ACTIVE_MIN_MOVE_KM = 0.1;
+// Repeaters wait a random few seconds before answering, so replies do not clash.
+const ACTIVE_REPLY_WAIT_MS = 10000;
+const CMD_SEND_CONTROL_DATA = 55;
+const ERR_UNSUPPORTED_COMMAND = 1;
+
+let activeMode = readLocalStorage(ACTIVE_MODE_KEY) === "true";
+let activeProbe = null;
+let activeLast = null;
+let activeAsked = 0;
+let activeAnswered = 0;
+
+function activeRequestFrame(tag) {
+  // 0x81: discovery request, answer with short IDs. 0x04: repeaters only.
+  return Uint8Array.from([CMD_SEND_CONTROL_DATA, 0x81, 0x04, ...tag]);
+}
+
+// A repeater's one-hop answer: how well it heard whoever asked, the request's
+// tag, then at least 8 bytes of its public key.
+function decodeDiscoveryReply(bytes) {
+  if (!bytes || bytes.length < 16 ||
+      bytes[0] !== 0x2e || bytes[1] !== 0 || bytes[2] !== 0x92) return null;
+  const text = part => Array.from(part, b => b.toString(16).padStart(2, "0")).join("");
+  return {uplinkSnr: signed8(bytes[3]) / 4, tag: text(bytes.slice(4, 8)),
+    keyPrefix: text(bytes.slice(8, 16))};
+}
+
+function showActiveStatus(message) {
+  $("activeBtn").textContent = "Active: " + (activeMode ? "On" : "Off");
+  $("activeBtn").className = activeMode ? "active-on" : "secondary";
+  $("activeBtn").setAttribute("aria-pressed", String(activeMode));
+  $("radioMode").textContent = activeMode ? "LIVE / ACTIVE" : "LIVE / PASSIVE RX";
+  $("activeStatus").textContent = message ||
+    (activeMode ? "On, asks while recording" : "Off");
+  $("activeAsked").textContent = activeAsked;
+  $("activeAnswered").textContent = activeAnswered;
+}
+
+function setActiveMode(on, message = "") {
+  if (!on) finishActiveProbe({interrupted: true});
+  activeMode = on;
+  writeLocalStorage(ACTIVE_MODE_KEY, String(on));
+  showActiveStatus(message);
+  log("Active mode " + (on ? "on" : "off") + (message ? ": " + message : ""));
+}
+
+function activeProbeDue(now = Date.now()) {
+  if (!activeMode || !recording || activeProbe || !txChar ||
+      !nodeReady() || !hasFreshGPSFix(now)) return false;
+  return !activeLast || (now - activeLast.at >= activeLast.gap &&
+    distanceKm(activeLast.lat, activeLast.lon, fix.lat, fix.lon) >= ACTIVE_MIN_MOVE_KM);
+}
+
+async function sendActiveProbe(now = Date.now()) {
+  const tag = crypto.getRandomValues(new Uint8Array(4));
+  const probe = {
+    confirmed: false,
+    point: {
+      tag: Array.from(tag, b => b.toString(16).padStart(2, "0")).join(""),
+      timestamp: new Date(now).toISOString(),
+      lat: fix.lat, lon: fix.lon, accuracy_m: fix.accuracy, replies: []
+    }
+  };
+  activeProbe = probe;
+  // Counted before sending, so a failure cannot lead to a burst of requests.
+  activeLast = {at: now, lat: fix.lat, lon: fix.lon,
+    gap: ACTIVE_GAP_MS + Math.random() * ACTIVE_GAP_SPREAD_MS};
+  probe.timer = setTimeout(() => {
+    if (activeProbe === probe) finishActiveProbe();
+  }, ACTIVE_REPLY_WAIT_MS);
+  showActiveStatus("Asking who can hear you...");
+  try {
+    await txChar.writeValueWithResponse(activeRequestFrame(tag));
+  } catch (error) {
+    log("Active request not sent: " + (error?.message || error));
+    if (activeProbe === probe) finishActiveProbe({interrupted: true});
+  }
+}
+
+// The radio's own answer to our command: 0 is sent, 1 is refused.
+function handleActiveCommandResponse(bytes) {
+  if (!activeProbe || activeProbe.confirmed) return;
+  if (bytes[0] === 0) {
+    activeProbe.confirmed = true;
+  } else if (bytes[1] === ERR_UNSUPPORTED_COMMAND) {
+    setActiveMode(false, "Off: this radio's firmware is too old for active mode");
+  } else {
+    log("Radio refused the active request, code " + bytes[1]);
+    finishActiveProbe({interrupted: true});
+  }
+}
+
+function handleActiveReply(radioBytes, rssi, snr) {
+  const reply = decodeDiscoveryReply(radioBytes);
+  if (!reply || !activeProbe || reply.tag !== activeProbe.point.tag) return;
+  const replies = activeProbe.point.replies;
+  if (replies.some(r => r.key_prefix === reply.keyPrefix)) return;
+  replies.push({key_prefix: reply.keyPrefix, uplink_snr: reply.uplinkSnr, snr, rssi});
+}
+
+// "Nobody answered" is saved only when the radio confirmed sending and the whole
+// wait went by with it connected. Otherwise silence says nothing about the place.
+function finishActiveProbe({interrupted = false} = {}) {
+  const probe = activeProbe;
+  if (!probe) return;
+  activeProbe = null;
+  clearTimeout(probe.timer);
+  const heardBy = probe.point.replies.length;
+  if (!heardBy && (interrupted || !probe.confirmed || !nodeReady())) {
+    showActiveStatus("Last check not counted");
+    return;
+  }
+  activeAsked++;
+  if (heardBy) activeAnswered++;
+  showActiveStatus(!heardBy ? "No answer here" :
+    heardBy === 1 ? "1 repeater heard you" : heardBy + " repeaters heard you");
+  void enqueueRecordingObservation("probe", probe.point);
+}
+
+setInterval(() => { if (activeProbeDue()) void sendActiveProbe(); }, 5000);
+
 /* Bluetooth */
 
 
@@ -1788,6 +1940,13 @@ async function openNodeNotifications(chosen) {
     await withBleTimeout(chosen.gatt.connect(), "Bluetooth connection");
   const svc = await withBleTimeout(server.getPrimaryService(SERVICE), "Service discovery");
   const characteristic = await withBleTimeout(svc.getCharacteristic(RX), "Characteristic discovery");
+  // Only active mode sends anything, so listening must work without this.
+  txChar = null;
+  try {
+    txChar = await withBleTimeout(svc.getCharacteristic(TX), "Send channel discovery");
+  } catch (error) {
+    log("Active mode unavailable on this connection: " + bleErrorDetail(error));
+  }
   characteristic.removeEventListener("characteristicvaluechanged", onBLE);
   characteristic.addEventListener("characteristicvaluechanged", onBLE);
   await withBleTimeout(characteristic.startNotifications(), "Starting notifications");
@@ -1979,6 +2138,7 @@ function onDisconnect(event) {
   const source = event?.target;
   if (source && device && source !== device) return;
   rxChar = null;
+  finishActiveProbe({interrupted: true});
   recordRecordingQualityTransition("bluetooth",false);
   log("BLE disconnected");
   if (reconnectEnabled) scheduleReconnect();
@@ -2004,6 +2164,10 @@ function onBLE(event) {
     observeAdvert(bytes);
     return;
   }
+  if (bytes[0] === 0 || bytes[0] === 1) {
+    handleActiveCommandResponse(bytes);
+    return;
+  }
   // Only process MeshCore 0x88 radio events.
   if (bytes.length < 4 || bytes[0] !== 0x88) {
     return;
@@ -2020,6 +2184,7 @@ function onBLE(event) {
   $("snr").textContent = snr.toFixed(2) + " dB";
 
   const radioBytes = bytes.slice(3);
+  handleActiveReply(radioBytes, rssi, snr);
   const route = parseMeshRoute(radioBytes);
   const routeCandidates = identifyRouteCandidates(route);
   const lastHop = classifyLastHop(route);
@@ -2471,6 +2636,7 @@ function stopGPSAfterWrites() {
 
 function stopRecord() {
   if (!recording) return;
+  finishActiveProbe({interrupted: true});
   recording = false;
   recordingQualityState={gps:null,bluetooth:null};
   $("statePill").textContent = "Not recording";
@@ -2478,6 +2644,17 @@ function stopRecord() {
   log("Recording stopped");
   void stopGPSAfterWrites();
   updateButtons();
+}
+
+async function probesForSession(id) {
+  const prefix=`probe:${id}:`;
+  const rows=await new Promise((resolve,reject)=>{
+    const request=db.transaction("meta").objectStore("meta")
+      .getAll(IDBKeyRange.bound(prefix,prefix+"\uffff"));
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+  return rows.map(row=>row.value);
 }
 
 function trackWrite(promise,session=sessionId) {
@@ -2493,6 +2670,13 @@ function trackWrite(promise,session=sessionId) {
   return tracked;
 }
 
+function saveProbe(point) {
+  return dbPut("meta",{key:`probe:${point.session}:${point.tag}`,value:point});
+}
+function saveObservation(kind,point) {
+  return kind==="packet"?savePacket(point):
+    kind==="probe"?saveProbe(point):saveTrackPoint(point);
+}
 function utf8ByteLength(value) {
   return new TextEncoder().encode(value).length;
 }
@@ -2540,7 +2724,7 @@ function enqueueRecordingObservation(kind,point,force=false) {
     kind==="packet"?uploadPacketRecord(point):uploadTrackRecord(point));
   if(kind==="packet") sessionPacketEstimateCount++;
   const write=trackWrite(
-    kind==="packet"?savePacket(point):saveTrackPoint(point),
+    saveObservation(kind,point),
     observationSession
   );
   if(sessionRotationThresholdReached()) {
@@ -2559,7 +2743,7 @@ function scheduleSessionRotation() {
     sessionRotationPending=false;
     for(const {kind,point} of rotationObservationBuffer.splice(0)) {
       point.session=sessionId;
-      trackWrite(kind==="packet"?savePacket(point):saveTrackPoint(point),sessionId);
+      trackWrite(saveObservation(kind,point),sessionId);
     }
     await stopGPSAfterWrites();
     $("statePill").textContent="Recording stopped — storage error";
@@ -3413,16 +3597,18 @@ async function surveyMetadataForUpload(id) {
     segment_index:meta.segment_index,
     antenna_gain_dbi:meta.antenna_gain_dbi};
 }
-function uploadPayload(id,packets,track,survey=null) {
+function uploadPayload(id,packets,track,survey=null,probes=[]) {
   const body={session_id:id,source:"WarDriver-v0.7.8.1",
     packets:packets.map(uploadPacketRecord),
     track:track.map(uploadTrackRecord)};
   if(survey) Object.assign(body,survey);
+  if(probes.length) body.probes=probes.map(uploadTrackRecord);
   return body;
 }
 async function postSession(id,packets,track,base=serverBase()) {
   const survey=await surveyMetadataForUpload(id);
-  const body=JSON.stringify(uploadPayload(id,packets,track,survey));
+  const probes=await probesForSession(id);
+  const body=JSON.stringify(uploadPayload(id,packets,track,survey,probes));
   if(utf8ByteLength(body)>MAX_SESSION_UPLOAD_BYTES) {
     throw new Error("Session upload payload exceeds the 5 MB server limit; local data and pending marker were retained.");
   }
@@ -3731,6 +3917,9 @@ $("recordBtn").onclick = () => {
   else if (recordingStartPending) cancelRecordingStart();
   else startRecord();
 };
+
+$("activeBtn").onclick = () => setActiveMode(!activeMode);
+showActiveStatus();
 
 $("follow").onclick = () => {
   follow = !follow;
