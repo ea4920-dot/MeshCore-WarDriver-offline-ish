@@ -27,7 +27,7 @@ test('recording, BLE, GPS and upload controls remain available',()=>{
 });
 test('last-hop telemetry is passive and distinguishes saved evidence from notifications',()=>{
   for(const id of ['liveLastHop','lastHopEvidence','lastHopValue','lastHopMeta','livePacketList','liveLikely','liveAmbiguous','liveUnknown','liveSurveyId','liveSegmentIndex','packetRows'])assert.ok(ids.includes(id));
-  assert.match(html,/Live notifications can include packets not saved/);
+  assert.match(html,/The list can include packets that were not saved/);
   assert.match(html,/A likely flood last-hop is a routing estimate/);
   assert.match(html,/new MutationObserver\(redraw\)\.observe\(rows,\{childList:true\}\)/);
   assert.match(html,/latest\.dataset\.evidence = category/);
@@ -42,4 +42,11 @@ test('version is set in one place and shown in the header',()=>{
   assert.ok(version,'APP_VERSION missing');
   assert.match(html,new RegExp(`<small id="appVersion">${version.replace(/\./g,'\\.')}</small>`));
   assert.match(html,new RegExp(`<title>kingnode wardriver ${version.replace(/\./g,'\\.')}</title>`));
+});
+test('packet evidence is one scrolling list, with no separate live notifications',()=>{
+  const section=html.match(/<section class="inspector-section" aria-label="Packet evidence">([\s\S]*?)<\/section>/)?.[1]||'';
+  const box=section.match(/<div id="packetEvidenceScroll"[^>]*tabindex="0"[^>]*>([\s\S]*?)<div class="evidence-counts"/)?.[1]||'';
+  assert.ok(box.includes('id="liveLastHop"')&&box.includes('id="livePacketList"'));
+  assert.match(css,/#packetEvidenceScroll\{[^}]*max-height:\d+px[^}]*overflow-y:auto/);
+  assert.doesNotMatch(html,/Recent receptions|live notifications/i);
 });

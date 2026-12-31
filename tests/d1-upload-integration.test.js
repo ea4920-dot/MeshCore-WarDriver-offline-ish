@@ -15,9 +15,10 @@ function extract(startText, endText) {
 const helpers = extract("function uploadPacketRecord(", "\nfunction emptyUploadPayloadBytes(");
 const send = extract("// D1: upload metadata belongs", "\nasync function finishPostWithVerification(");
 
-function harness(records = new Map()) {
+function harness(records = new Map(), probes = []) {
   const calls = [];
   const context = {
+    probesForSession: async () => probes,
     dbGet: async (_store, key) => records.has(key) ? {value:records.get(key)} : null,
     MAX_SESSION_UPLOAD_BYTES: 5 * 1024 * 1024,
     TextEncoder,
@@ -100,4 +101,13 @@ test("D1 preserves upload size protection including optional metadata",async()=>
 test("D1 upload code makes only HTTPS requests and does not send MeshCore commands",()=>{
   assert.match(send,/fetch\(base\+"\/api\/sessions"/);
   assert.doesNotMatch(send,/writeValue|sendCommand|sendPacket|meshcore.*transmit/i);
+});
+
+test("active checks upload with their recording",async()=>{
+  const probe={session:first,tag:"01020304",timestamp:"2026-12-31T12:00:00.000Z",
+    lat:51.5,lon:-1.7,accuracy_m:5,replies:[]};
+  const {api,calls}=harness(new Map(),[probe]);
+  assert.equal(await api.postSession(first,[packet],[]),"saved");
+  const {session,...sent}=probe;
+  assert.deepEqual(calls[0].body.probes,[sent]);
 });

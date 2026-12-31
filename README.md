@@ -2,13 +2,13 @@
 
 Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it records MeshCore companion-radio receptions.
 
-**Passive, GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
+**GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.8` (live repeater updates, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.9` (active mode, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
-WarDriver records MeshCore packets received by your own companion radio, with GPS, RSSI, SNR and raw packet data. It does not send MeshCore test messages or attempt to query repeaters over the radio. The phone may use Bluetooth for receiving notifications and HTTPS for optional server upload.
+WarDriver records MeshCore packets received by your own companion radio, with GPS, RSSI, SNR and raw packet data. It only listens unless you turn on [Active mode](#active-mode), and it never posts messages. The phone may use Bluetooth for receiving notifications and HTTPS for optional server upload.
 
 > A *likely last-hop* repeater match is an estimate from a flood-routing identifier, not proof of the immediate RF transmitter. Published repeater locations are directory data, not reception evidence.
 
@@ -21,6 +21,16 @@ WarDriver records MeshCore packets received by your own companion radio, with GP
 5. Tap **Stop Recording**. Completed upload segments are queued for optional server sync.
 
 There is no driving/walking/cycling mode selector. For consistent surveys, use the agreed **nominal 3 dBi, approximately 20 cm omnidirectional antenna**. The software records that standard as user-agreed equipment metadata; it cannot verify the physical antenna or mounting position.
+
+## Active mode
+
+Listening cannot tell a dead spot from a quiet moment, or show whether a repeater can hear *you*. **Active** (off by default, remembered on the phone) asks nearby repeaters "which of you can hear me?" while you record, and saves who answered and how well they heard you.
+
+- It uses MeshCore's own discovery request: one hop, never passed on, nothing posted in any channel.
+- At most one request a minute, and only after moving 100 m. Each repeater answers 4 requests every 2 minutes, shared between everyone asking.
+- Repeaters need firmware from after November 2025. If your own radio does not know the request, Active turns itself off and says so.
+- "No answer" is saved only if the radio confirmed sending and stayed connected for the whole 10-second wait. It still does not prove a dead spot: repeaters can be hidden, busy or on old firmware.
+- Results upload with the recording as an optional `probes` list. Map servers without active-mode support ignore it.
 
 ## Connection and reliability
 
@@ -115,7 +125,7 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.8` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.9` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 
@@ -156,7 +166,7 @@ Use the feature branch for development. Commit and push only after inspecting `g
 - Old recordings without D1 metadata remain ungrouped.
 - Safari may suspend Bluetooth and GPS when locked; keep the page in the foreground.
 - Use a passenger to operate the phone while driving.
-- This WarDriver is passive with respect to MeshCore RF; it does not transmit test packets.
+- With Active mode off (the default), this WarDriver does not transmit. With it on, it sends only the one-hop request described under [Active mode](#active-mode).
 
 ## Release history
 

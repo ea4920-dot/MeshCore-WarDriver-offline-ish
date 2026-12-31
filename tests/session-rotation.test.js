@@ -478,6 +478,7 @@ test("the final serialized upload is rejected above 5 MB", async () => {
     uploadToken:"token",
     uploadPayload:()=>({observation:"x".repeat(5*1024*1024)}),
     surveyMetadataForUpload:async()=>null,
+    probesForSession:async()=>[],
     utf8ByteLength:value=>new TextEncoder().encode(value).length,
     fetch:async()=>{requests++;return {ok:true,json:async()=>({status:"saved"})};}
   };
