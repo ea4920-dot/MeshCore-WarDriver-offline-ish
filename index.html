@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0c12">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -9 64 64%22%3E%3Cstyle%3E.d%7Bfill:%23f5f5fa%7D@media (prefers-color-scheme:light)%7B.d%7Bfill:%230b0c12%7D%7D%3C/style%3E%3Cg fill=%22none%22 stroke-width=%224.6%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z%22 stroke=%22%238b5cf6%22/%3E%3Cpath d=%22M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z%22 stroke=%22%23ff7a3d%22/%3E%3C/g%3E%3Ccircle class=%22d%22 cx=%2232.04%22 cy=%2217.74%22 r=%226%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>kingnode wardriver v0.7.9.0-dev.11</title>
+<title>kingnode wardriver v0.7.9.0-dev.12</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -56,24 +56,31 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .view.active{display:flex}
 /* Full-bleed map + independently scrolling telemetry inspector */
 #mapView.active{display:grid;grid-template-columns:minmax(0,1fr) var(--inspector);grid-template-rows:minmax(0,1fr)}
-#map{grid-column:1;grid-row:1;position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;isolation:isolate;background:var(--canvas);z-index:0}
+#mapFrame{grid-column:1;grid-row:1;position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;isolation:isolate;background:var(--canvas);z-index:0}
+#map{position:absolute;inset:0}
+/* Turning map: a square big enough to cover the frame at any angle. Tags are turned back upright. */
+#mapFrame[data-turned='true'] #map{inset:auto;left:50%;top:50%;width:var(--span);height:var(--span);margin:calc(var(--span)/-2) 0 0 calc(var(--span)/-2);transform:rotate(var(--turn));touch-action:none}
+#mapFrame[data-turned='true'] .rp-tag{transform:translate(-50%,-50%) rotate(calc(-1*var(--turn)))}
+#mapFrame[data-turned='true'] .rp-cluster{transform:rotate(calc(-1*var(--turn)))}
+#mapFrame[data-turned='true'] :is(#map,.rp-tag,.rp-cluster,.facing){transition:transform .5s linear}
+#turnMap{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}
+#turnMap svg{display:block;width:26px;height:26px;transition:transform .5s linear}#turnMap path{fill:var(--red)}#turnMap[aria-pressed='true'] path{fill:#fff}#turnMap text{fill:var(--text);font:700 11px var(--ui);text-anchor:middle}
 .leaflet-container{position:relative;overflow:hidden;background:var(--canvas);outline:0;font-family:var(--ui)}
 /* Safari / Bluetooth-bridge Leaflet positioning fallback */
 .leaflet-pane,.leaflet-map-pane,.leaflet-tile-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-marker-pane,.leaflet-tooltip-pane,.leaflet-popup-pane,.leaflet-tile-container,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{position:absolute;left:0;top:0}
 .leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{user-select:none;-webkit-user-select:none}
 .leaflet-tile{max-width:none!important;max-height:none!important;visibility:inherit}
 .leaflet-container img{max-width:none!important}
-.leaflet-container .leaflet-control-container{position:relative;z-index:1000}
+.leaflet-control-container{position:absolute;inset:0;z-index:1000;pointer-events:none;font:12px/1.5 var(--ui)}
 .leaflet-control-zoom{border:1px solid var(--border)!important;box-shadow:none!important}
 .leaflet-control-zoom a{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
-.leaflet-control-attribution{background:rgba(18,21,27,.9)!important;color:var(--muted)!important;font-size:10px}
+.leaflet-control-attribution{padding:0 5px;background:rgba(18,21,27,.9)!important;color:var(--muted)!important;font-size:10px}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text)}
 .leaflet-popup-content-wrapper{border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow)}
-/* Map label: which way is north, and the nearest repeater. The directions are drawn on the map. */
-.dials{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:8px 8px 0 0;padding:0 10px 0 8px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+/* Map label: the nearest repeater. The directions are drawn on the map. */
+.dials{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:8px 8px 0 0;padding:0 10px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
 .dials[data-stale='true']{opacity:.55}
-#compass{flex:none;width:11px;height:20px;display:block}#compass path{fill:var(--red)}#compass text{fill:var(--text);font:700 11px var(--ui);text-anchor:middle}
-#nearestRepeater{position:relative;display:flex;align-items:center;gap:6px;height:26px;min-height:0;min-width:0;margin-left:8px;padding:0;background:none;border:0;font-size:12px;font-weight:600;white-space:nowrap}
+#nearestRepeater{position:relative;display:flex;align-items:center;gap:6px;height:26px;min-height:0;min-width:0;padding:0;background:none;border:0;font-size:12px;font-weight:600;white-space:nowrap}
 #nearestRepeater:disabled{opacity:1;color:var(--muted);cursor:default}
 #nearestRepeater::after{content:"";position:absolute;inset:-9px -10px}
 #nearestHeard{flex:none;width:8px;height:8px;border:1.5px solid var(--muted);border-radius:50%}
@@ -196,7 +203,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .command-right #connect{max-width:none;flex:none;padding:0 8px}
  .pill{max-width:102px;padding:4px 6px;font-size:9px}
  #mapView.active{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,45fr) minmax(0,55fr)}
- #map{grid-column:1;grid-row:1}
+ #mapFrame{grid-column:1;grid-row:1}
  .stats{grid-column:1;grid-row:1;margin:0 0 8px 8px;width:min(410px,calc(100% - 16px))}
  .map-inspector{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--border)}
  .inspector-heading{min-height:30px}
@@ -219,7 +226,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .command-right{gap:4px;flex:none}.command-right #connect{max-width:none;flex:none;padding:0 8px;font-size:10px}
  .pill{max-width:30px;width:24px;height:24px;padding:0;justify-content:center;font-size:0}.pill::before{width:7px;height:7px}
  .stat{padding:6px 5px}.stat small{font-size:8px}.stat b{font-size:11px}
- #mapView .leaflet-control-zoom{margin-top:8px;margin-left:8px}
+ #mapView .leaflet-left .leaflet-control{margin-top:8px;margin-left:8px}
  #settingsView.active{padding:8px}
  .packet-item{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px 6px;font-size:9px}
 }
@@ -228,7 +235,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 /* Landscape phones: retain a usable full-height map and compact inspector */
 @media(min-width:600px) and (max-width:900px) and (orientation:landscape){
  #mapView.active{grid-template-columns:minmax(0,1fr) minmax(250px,42vw);grid-template-rows:minmax(0,1fr)}
- #map{grid-column:1;grid-row:1}.stats{grid-column:1;grid-row:1;width:calc(100% - 16px)}
+ #mapFrame{grid-column:1;grid-row:1}.stats{grid-column:1;grid-row:1;width:calc(100% - 16px)}
  .map-inspector{grid-column:2;grid-row:1;border-left:1px solid var(--border);border-top:0}
  .inspector-heading{min-height:27px}.record-actions{padding:4px 8px}.connection-strip{padding:0 8px 4px}#syncBadge{margin-bottom:4px}
  .record-actions{gap:6px}#recordBtn,#follow,#activeBtn{height:30px}#recordBtn{padding:0 6px;font-size:12px}#follow,#activeBtn{padding:0 7px;font-size:10px}
@@ -248,15 +255,17 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.11</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.12</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
 <div class="wrap">
 <section id="mapView" class="view active" aria-label="Live reception map">
-  <div id="map" aria-label="Map of recorded receptions"></div>
+  <div id="mapFrame" data-turned="false">
+    <div id="map" aria-label="Map of recorded receptions"></div>
+    <button id="turnMap" type="button" aria-pressed="false" aria-label="Turn the map the way you are going" title="Turn the map the way you are going"><svg id="compass" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l5 8H8z"/><text x="13" y="21">N</text></svg></button>
+  </div>
   <div id="dials" class="dials" aria-label="Directions">
-    <svg id="compass" viewBox="0 0 11 20" role="img" aria-label="North is at the top of the map"><path d="M5.5 0L10 8H1z"/><text x="5.5" y="19">N</text></svg>
     <button id="nearestRepeater" type="button" data-heard="false" disabled><i id="nearestHeard"></i><span id="nearestName">Waiting for GPS</span><b id="nearestDistance"></b></button>
   </div>
   <div class="stats" aria-label="Live receiver telemetry">
@@ -472,7 +481,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.11";
+const APP_VERSION = "v0.7.9.0-dev.12";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -889,6 +898,7 @@ function initMap() {
 
   map.on("moveend zoomend", renderRepeaterMarkers);
   map.on("dragstart", pauseFollow);
+  setUpTurningMap();
 
  // Keep GPS track data, but do not display the blue route.
   trackLine = L.polyline([], {
@@ -912,7 +922,7 @@ function initMap() {
 
   // Keep Leaflet aligned after viewport changes.
   window.addEventListener("resize", () => {
-    if (map) map.invalidateSize();
+    if (map) { sizeTurnedMap(); map.invalidateSize(); }
   });
 }
 
@@ -2470,8 +2480,97 @@ function turnTo(shown, target) {
   return shown + ((target - shown) % 360 + 540) % 360 - 180;
 }
 
+/* The turning map: the way you are going is up. Only while following you and with
+   no repeater open; at any other time it is the ordinary map with north up. */
+const TURN_MAP_KEY = "wardriver_turn_map";
+// Smaller changes are the compass trembling, not you turning.
+const TURN_MIN_DEGREES = 3;
+let turnMap = readLocalStorage(TURN_MAP_KEY) === "true";
+let turned = false;
+let turnAngle = 0;
+let repeaterOpen = false;
+
+function sizeTurnedMap() {
+  if (!turned) return;
+  const {clientWidth, clientHeight} = $("mapFrame");
+  $("map").style.setProperty("--span", Math.ceil(Math.hypot(clientWidth, clientHeight)) + "px");
+}
+
+function setTurned(on) {
+  turned = on;
+  turnAngle = 0;
+  $("map").style.setProperty("--turn", "0deg");
+  $("mapFrame").dataset.turned = String(on);
+  sizeTurnedMap();
+  // Swipes cannot drag a turned map, and zooming keeps you in the middle.
+  map.dragging[on ? "disable" : "enable"]();
+  for (const zoom of ["touchZoom", "doubleClickZoom", "scrollWheelZoom"]) {
+    map.options[zoom] = on ? "center" : true;
+  }
+  map.invalidateSize({animate: false});
+  if (follow && fix) map.setView([fix.lat, fix.lon], map.getZoom(), {animate: false});
+}
+
+function updateTurn() {
+  if (!map) return;
+  const heading = facingHeading();
+  const on = Boolean(turnMap && follow && fix && !repeaterOpen && heading != null);
+  if (on !== turned) setTurned(on);
+  const angle = on ? turnTo(turnAngle, -heading) : 0;
+  if (!on || Math.abs(angle - turnAngle) >= TURN_MIN_DEGREES) turnAngle = angle;
+  $("map").style.setProperty("--turn", turnAngle + "deg");
+  $("compass").style.transform = `rotate(${turnAngle}deg)`;
+}
+
+// Where a tap lands on the map underneath, once the turn is taken off again.
+function turnedPoint(clientX, clientY, frame, size, angle) {
+  const x = clientX - frame.left - frame.width / 2, y = clientY - frame.top - frame.height / 2;
+  const a = -angle * Math.PI / 180;
+  return [x * Math.cos(a) - y * Math.sin(a) + size.x / 2, x * Math.sin(a) + y * Math.cos(a) + size.y / 2];
+}
+
+function setUpTurningMap() {
+  const frame = $("mapFrame"), button = $("turnMap");
+  // The zoom buttons must not turn with the map.
+  const controls = map.getContainer().querySelector(".leaflet-control-container");
+  if (map.getContainer().classList.contains("leaflet-touch")) frame.classList.add("leaflet-touch");
+  frame.append(controls);
+  const compass = L.control({position: "topleft"});
+  compass.onAdd = () => button;
+  compass.addTo(map);
+  button.setAttribute("aria-pressed", String(turnMap));
+  button.onclick = () => {
+    turnMap = !turnMap;
+    writeLocalStorage(TURN_MAP_KEY, String(turnMap));
+    button.setAttribute("aria-pressed", String(turnMap));
+    if (turnMap && !follow) setFollow(true);
+    drawFacing();
+  };
+  const untouched = map.mouseEventToContainerPoint;
+  map.mouseEventToContainerPoint = event => turned
+    ? L.point(turnedPoint(event.clientX, event.clientY, frame.getBoundingClientRect(), map.getSize(), turnAngle))
+    : untouched.call(map, event);
+  map.on("popupopen popupclose", event => {
+    repeaterOpen = event.type === "popupopen";
+    updateTurn();
+    if (repeaterOpen) event.popup.update();
+  });
+  // One finger moving on a turned map: you want to look around, so go back to
+  // the ordinary map. While recording it keeps following you.
+  const fingers = new Map();
+  frame.addEventListener("pointerdown", e => fingers.set(e.pointerId, [e.clientX, e.clientY]), true);
+  for (const type of ["pointerup", "pointercancel"]) {
+    window.addEventListener(type, e => fingers.delete(e.pointerId), true);
+  }
+  frame.addEventListener("pointermove", e => {
+    const from = fingers.get(e.pointerId);
+    if (turned && from && fingers.size === 1 && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) pauseFollow();
+  }, true);
+}
+
 // The small pointer on your dot.
 function drawFacing() {
+  updateTurn();
   const heading = facingHeading();
   if (!map || !fix || heading == null) {
     facingMarker?.remove();
@@ -4171,6 +4270,7 @@ showActiveStatus();
 function setFollow(on) {
   follow = on;
   followPaused = false;
+  updateTurn();
   $("follow").textContent =
     "Follow GPS: " + (follow ? "On" : "Off");
   if (follow && fix && map) {
@@ -4675,7 +4775,7 @@ if (sessionManagerPanel) {
     new ResizeObserver(() => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (map && byId('mapView').classList.contains('active')) map.invalidateSize({pan:false});
+        if (map && byId('mapView').classList.contains('active')) { sizeTurnedMap(); map.invalidateSize({pan:turned}); }
       });
     }).observe(byId('mapView'));
   }

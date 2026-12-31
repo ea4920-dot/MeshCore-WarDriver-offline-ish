@@ -4,7 +4,7 @@ Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it re
 
 **GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.11` (directions on the map and active mode, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.12` (directions on the map and active mode, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -37,7 +37,9 @@ Listening cannot tell a dead spot from a quiet moment, or show whether a repeate
 
 GPS runs whenever the app is on screen, so your place shows before you record; nothing is saved until you do. A line on the map runs from you to the nearest listed repeater, and a small label gives its name and distance. The line is solid once that repeater has been heard on this recording, and dashed until then. The list can include repeaters that have gone. Tap the label to see you and the repeater together; **Follow GPS** goes back to normal.
 
-The small pointer on your dot is the way you are facing: from GPS while driving, and from the phone's own compass once you have been still for 30 seconds. Phones that do not share their compass keep the last direction driven. North is always at the top of the map.
+The small pointer on your dot is the way you are facing: from GPS while driving, and from the phone's own compass once you have been still for 30 seconds. Phones that do not share their compass keep the last direction driven.
+
+**N** under the zoom buttons turns the map so the way you are going is up, and shows where north is. It is off by default and remembered on the phone. The map goes back to north up while Follow GPS is off or a repeater is open. It needs to know which way you face, so before you have moved it only turns on phones that share their compass.
 
 ## Connection and reliability
 
@@ -132,7 +134,7 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.11` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.12` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 
