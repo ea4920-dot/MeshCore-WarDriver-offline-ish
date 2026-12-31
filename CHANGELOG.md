@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.7.9.0-dev.11 — 2026-12-31 (directions on the map)
+
+### Changed
+- The two dials are gone. They treated up as the way you were driving, so they disagreed with the map. A line on the map now runs from you to the nearest listed repeater: solid once heard on this recording, dashed until then. One small label has its name and distance.
+- A small pointer on your dot shows the way you are facing, using the phone's own compass when you are still, so it turns without driving.
+- Active checks can be seen without scrolling: a "Heard you" counter in the numbers row (answered/asked), the last result under the buttons, and every check with who answered in the Hops tab. Tapping the counter opens that list.
+- The directions, counter and last result are always on screen, not only while recording. GPS now runs whenever the app is on screen; nothing is saved unless you are recording. When not recording, moving the map turns Follow GPS off, and recording turns it back on.
+
+### Fixed
+- On phones the packet list filled the space under the buttons, so a swipe scrolled the list and could not reach anything below it. It is now shorter.
+
 ## v0.7.9.0-dev.10 — 2026-12-31 (direction dials)
 
 ### Added

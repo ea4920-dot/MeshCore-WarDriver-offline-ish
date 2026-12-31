@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0c12">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -9 64 64%22%3E%3Cstyle%3E.d%7Bfill:%23f5f5fa%7D@media (prefers-color-scheme:light)%7B.d%7Bfill:%230b0c12%7D%7D%3C/style%3E%3Cg fill=%22none%22 stroke-width=%224.6%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z%22 stroke=%22%238b5cf6%22/%3E%3Cpath d=%22M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z%22 stroke=%22%23ff7a3d%22/%3E%3C/g%3E%3Ccircle class=%22d%22 cx=%2232.04%22 cy=%2217.74%22 r=%226%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>kingnode wardriver v0.7.9.0-dev.10</title>
+<title>kingnode wardriver v0.7.9.0-dev.11</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -69,27 +69,29 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .leaflet-control-attribution{background:rgba(18,21,27,.9)!important;color:var(--muted)!important;font-size:10px}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text)}
 .leaflet-popup-content-wrapper{border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow)}
-/* Direction strip: slim, so a phone's short map stays visible */
-.dials{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;gap:4px;max-width:calc(100% - 64px);margin:8px 8px 0 0;padding:4px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* Map label: which way is north, and the nearest repeater. The directions are drawn on the map. */
+.dials{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:8px 8px 0 0;padding:0 10px 0 8px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
 .dials[data-stale='true']{opacity:.55}
-.dial{width:46px;height:46px;flex:none;display:block}
-.dial-face{fill:var(--canvas);stroke:var(--focus);stroke-width:1.5}.dial-ahead{fill:var(--accent)}
-.dial-turn{transform-origin:24px 24px;transition:transform .4s ease-out}
-.compass-north{fill:var(--red)}
-.dial text{fill:var(--text);font:700 19px var(--ui);text-anchor:middle}
-#nearestRepeater{display:flex;align-items:center;gap:8px;height:46px;min-width:0;padding:0 12px 0 0;background:none;border:0;border-radius:23px;text-align:left}
-.repeater-arrow{fill:transparent;stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round}
-#nearestRepeater[data-heard='true'] .repeater-arrow{fill:var(--amber);stroke:var(--amber)}
-.nearest-text{min-width:0;display:grid;line-height:1.25}
-#nearestName{max-width:128px;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:600}
-.nearest-line{display:flex;align-items:baseline;gap:6px}.nearest-line b{font:700 15px var(--mono)}.nearest-line small{color:var(--muted);font-size:10px}
-#nearestRepeater[data-heard='true'] small{color:var(--amber)}
+#compass{flex:none;width:11px;height:20px;display:block}#compass path{fill:var(--red)}#compass text{fill:var(--text);font:700 11px var(--ui);text-anchor:middle}
+#nearestRepeater{position:relative;display:flex;align-items:center;gap:6px;height:26px;min-height:0;min-width:0;margin-left:8px;padding:0;background:none;border:0;font-size:12px;font-weight:600;white-space:nowrap}
+#nearestRepeater:disabled{opacity:1;color:var(--muted);cursor:default}
+#nearestRepeater::after{content:"";position:absolute;inset:-9px -10px}
+#nearestHeard{flex:none;width:8px;height:8px;border:1.5px solid var(--muted);border-radius:50%}
+#nearestRepeater[data-heard='true'] #nearestHeard{background:var(--amber);border-color:var(--amber)}
+#nearestName{max-width:132px;overflow:hidden;text-overflow:ellipsis}#nearestDistance{flex:none;font:600 12px var(--mono)}
+.facing{display:block;width:36px;height:36px;transition:transform .12s linear}
 /* Four-channel map HUD, not a page-level KPI grid */
-.stats{grid-column:1;grid-row:1;align-self:end;justify-self:start;z-index:800;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(430px,calc(100% - 24px));margin:0 0 12px 12px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
+.stats{grid-column:1;grid-row:1;align-self:end;justify-self:start;z-index:800;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(430px,calc(100% - 24px));margin:0 0 12px 12px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
 .stat{min-width:0;padding:9px 11px;border-right:1px solid var(--border)}.stat:last-child{border-right:0}
 .stat small{display:block;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .stat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cyan);font:500 14px/1.25 var(--mono);font-variant-numeric:tabular-nums}
 .stat:first-child b{color:var(--text)}.stat:last-child b{color:var(--signal)}
+#activeStat{height:auto;min-height:0;background:none;border-width:0 1px 0 0;border-radius:0;text-align:left;font:inherit;color:inherit;pointer-events:auto}#activeStat small{color:var(--muted)}#activeStat b{color:var(--amber)}
+#activeLine{display:flex;align-items:center;gap:7px;padding:0 12px 8px;font-size:12px;font-weight:600}
+#activeLine i,.active-check i{flex:none;width:8px;height:8px;border:1.5px solid var(--muted);border-radius:50%}#activeLine[data-heard='true'] i,.active-check[data-heard='true'] i{background:var(--amber);border-color:var(--amber)}
+#activeStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#activePanel{flex:none;margin:0 0 10px}#activeChecks{max-height:26dvh;overflow-y:auto;font-size:12px}
+.active-check{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--border)}.active-check time{flex:none;color:var(--muted);font:500 11px var(--mono)}.active-check span{min-width:0;overflow-wrap:anywhere}
 .map-inspector{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--surface);border-left:1px solid var(--border)}
 .inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .inspector-heading span{font:500 10px var(--mono);color:var(--accent);letter-spacing:0}
@@ -200,7 +202,9 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .inspector-heading{min-height:30px}
  .record-actions{padding:7px 8px 6px}
  #recordBtn,#follow,#activeBtn{height:36px}
- .connection-strip{padding:0 8px 6px}
+ .connection-strip{padding:0 8px 6px}#activeLine{padding:0 8px 6px}
+ /* Shorter than the space below the buttons, so a swipe can get past it */
+ #packetEvidenceScroll{max-height:clamp(76px,15dvh,140px)}
  #syncBadge{margin:0 8px 7px}
  .inspector-section{padding:10px}
  #repeatersView>.panel{padding:10px}
@@ -219,7 +223,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  #settingsView.active{padding:8px}
  .packet-item{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px 6px;font-size:9px}
 }
-@media(max-width:350px){.brand h1{display:none}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat b{font-size:10px}
+@media(max-width:350px){.brand h1{display:none}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat{padding:6px 3px}.stat small{letter-spacing:0}.stat b{font-size:10px}
  .record-actions{gap:6px}#recordBtn{padding:0 6px;font-size:12px}#follow,#activeBtn{padding:0 7px;font-size:10px}}
 /* Landscape phones: retain a usable full-height map and compact inspector */
 @media(min-width:600px) and (max-width:900px) and (orientation:landscape){
@@ -230,7 +234,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .record-actions{gap:6px}#recordBtn,#follow,#activeBtn{height:30px}#recordBtn{padding:0 6px;font-size:12px}#follow,#activeBtn{padding:0 7px;font-size:10px}
  .stat{padding:5px}.stat b{font-size:10px}
 }
-@media(max-height:460px){.inspector-heading{min-height:27px}.connection-strip{padding:0 8px 3px}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
+@media(max-height:460px){#repeatersView>.panel{overflow-y:auto}#repeaterResults{flex:none;height:60dvh}.inspector-heading{min-height:27px}.connection-strip{padding:0 8px 3px}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
 /* Repeater short-ID tags and zoomed-out groups (same look as kingnode map) */
 .rp-tag{position:absolute;transform:translate(-50%,-50%);display:inline-block;padding:3px 7px;border-radius:9px;border:2px solid var(--canvas);background:var(--amber);color:var(--canvas);font:700 12px/1.1 var(--mono);letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
 .rp-tag--directory{background:rgba(18,19,28,.78);border-color:rgba(251,191,36,.55);color:var(--muted);font-weight:500;box-shadow:none}
@@ -244,33 +248,29 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.10</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.11</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
 <div class="wrap">
 <section id="mapView" class="view active" aria-label="Live reception map">
   <div id="map" aria-label="Map of recorded receptions"></div>
-  <div id="dials" class="dials" aria-label="Direction" hidden>
-    <svg id="compass" class="dial" viewBox="0 0 48 48" role="img" aria-label="Compass">
-      <circle class="dial-face" cx="24" cy="24" r="22"/><path class="dial-ahead" d="M24 0l3.5 5h-7z"/>
-      <path id="compassRose" class="dial-turn compass-north" d="M24 5l7 10.5q-7-3-14 0z"/><text x="24" y="33">N</text>
-    </svg>
-    <button id="nearestRepeater" type="button" data-heard="false" hidden>
-      <svg class="dial" viewBox="0 0 48 48" aria-hidden="true"><circle class="dial-face" cx="24" cy="24" r="22"/><path class="dial-ahead" d="M24 0l3.5 5h-7z"/><path id="repeaterArrow" class="dial-turn repeater-arrow" d="M24 9l10 27-10-6-10 6z"/></svg>
-      <span class="nearest-text"><span id="nearestName"></span><span class="nearest-line"><b id="nearestDistance"></b><small id="nearestHeard"></small></span></span>
-    </button>
+  <div id="dials" class="dials" aria-label="Directions">
+    <svg id="compass" viewBox="0 0 11 20" role="img" aria-label="North is at the top of the map"><path d="M5.5 0L10 8H1z"/><text x="5.5" y="19">N</text></svg>
+    <button id="nearestRepeater" type="button" data-heard="false" disabled><i id="nearestHeard"></i><span id="nearestName">Waiting for GPS</span><b id="nearestDistance"></b></button>
   </div>
   <div class="stats" aria-label="Live receiver telemetry">
     <div class="stat"><small>RX packets</small><b id="rxCount">0</b></div>
+    <button id="activeStat" class="stat" type="button" aria-label="Active checks answered"><small>Heard you</small><b id="activeCount">0/0</b></button>
     <div class="stat"><small>RSSI</small><b id="rssi">--</b></div>
     <div class="stat"><small>SNR</small><b id="snr">--</b></div>
-    <div class="stat"><small>GPS accuracy</small><b id="gpsAcc">--</b></div>
+    <div class="stat"><small>GPS</small><b id="gpsAcc">--</b></div>
   </div>
   <aside class="map-inspector" aria-label="Recording and RF telemetry">
     <div class="inspector-heading">Field telemetry <span id="radioMode">LIVE / PASSIVE RX</span></div>
     <div class="inspector-sticky">
       <div class="record-actions"><button id="recordBtn" type="button" aria-pressed="false">Start Recording</button><button id="activeBtn" class="secondary" type="button" aria-pressed="false" title="While recording, ask nearby repeaters which of them can hear you">Active: Off</button><button id="follow" class="secondary" type="button">Follow GPS: On</button></div>
+      <div id="activeLine" data-heard="false"><i></i><span id="activeStatus" role="status" aria-live="polite">Active is off</span></div>
       <div class="connection-strip"><div class="readout">BLE <b id="bleStatus">Disconnected</b></div><div class="readout">GPS <b id="gpsStatus">Stopped</b></div></div>
       <div id="syncBadge" class="sync-badge--pending" role="status" aria-live="polite">Server not configured</div>
     </div>
@@ -291,13 +291,6 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
           <div><small>Unknown</small><b id="liveUnknown">0</b></div>
         </div>
         <p class="hint" style="margin:8px 0 0">A likely flood last-hop is a routing estimate. Advertised public keys are unverified and do not prove the immediate RF transmitter. The list can include packets that were not saved, because GPS was unavailable or recording was stopped.</p>
-      </section>
-      <section class="inspector-section" aria-label="Active checks">
-        <h3>Active checks <span class="muted">/ who can hear you</span></h3>
-        <div class="row"><span>Last check</span><b id="activeStatus" role="status" aria-live="polite">Off</b></div>
-        <div class="row"><span>Asked</span><b id="activeAsked">0</b></div>
-        <div class="row"><span>Answered</span><b id="activeAnswered">0</b></div>
-        <p class="hint" style="margin:8px 0 0">When Active is on and you are recording, your radio asks nearby repeaters which of them can hear you: at most once a minute, and only after you have moved 100 m. Nothing is posted in any channel. No answer does not prove a dead spot.</p>
       </section>
       <section class="inspector-section" aria-label="Current recording session">
         <h3>Survey recording</h3>
@@ -337,6 +330,11 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </section>
 <section id="repeatersView" class="view">
   <div class="panel">
+    <details id="activePanel" class="panel" open>
+      <summary>Active checks <span id="activeTotals" class="muted">none yet</span></summary>
+      <div id="activeChecks"></div>
+      <p class="hint" style="margin:8px 0 0">With Active on, your radio asks nearby repeaters who can hear you while you record: at most once a minute, after moving 100 m. No answer does not prove a dead spot.</p>
+    </details>
     <h3>Repeaters</h3>
     <div class="repeaterSearchBar">
       <input id="repeaterSearch" type="search" autocomplete="off"
@@ -474,7 +472,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.10";
+const APP_VERSION = "v0.7.9.0-dev.11";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -628,6 +626,9 @@ let uploadToken = savedUploadToken ||
   readSessionStorage("wardriver_upload_token") || "";
 
 let follow = true;
+// Following stopped because you moved the map yourself; recording turns it back on.
+let followPaused = false;
+let mapCentred = false;
 
 let rxCount = 0;
 let bleCount = 0;
@@ -878,11 +879,16 @@ function initMap() {
   map.createPane("receptions");
   map.getPane("receptions").style.zIndex = 450;
 
+  map.createPane("facing");
+  map.getPane("facing").style.zIndex = 460;
+  map.getPane("facing").style.pointerEvents = "none";
+
   packetLayer = L.layerGroup().addTo(map);
   repeaterLayer = L.layerGroup().addTo(map);
   packetRenderer = L.canvas({pane:"receptions", padding:0.5});
 
   map.on("moveend zoomend", renderRepeaterMarkers);
+  map.on("dragstart", pauseFollow);
 
  // Keep GPS track data, but do not display the blue route.
   trackLine = L.polyline([], {
@@ -1362,6 +1368,7 @@ function renderRepeaterMarkers() {
       }).on("click", () => {
         // Zoom in at least two levels so the group splits apart.
         const target = Math.min(18, Math.max(map.getBoundsZoom(bounds.pad(0.4)), zoom + 2));
+        pauseFollow();
         map.setView(bounds.getCenter(), target);
       }).addTo(repeaterLayer);
       continue;
@@ -1757,6 +1764,9 @@ let activeProbe = null;
 let activeLast = null;
 let activeAsked = 0;
 let activeAnswered = 0;
+// Newest first, for the Hops tab. Every check is saved with its recording too.
+const activeChecks = [];
+const ACTIVE_CHECKS_SHOWN = 100;
 
 function activeRequestFrame(tag) {
   // 0x81: discovery request, answer with short IDs. 0x04: repeaters only.
@@ -1773,15 +1783,16 @@ function decodeDiscoveryReply(bytes) {
     keyPrefix: text(bytes.slice(8, 16))};
 }
 
-function showActiveStatus(message) {
+function showActiveStatus(message, heard = false) {
   $("activeBtn").textContent = "Active: " + (activeMode ? "On" : "Off");
   $("activeBtn").className = activeMode ? "active-on" : "secondary";
   $("activeBtn").setAttribute("aria-pressed", String(activeMode));
   $("radioMode").textContent = activeMode ? "LIVE / ACTIVE" : "LIVE / PASSIVE RX";
   $("activeStatus").textContent = message ||
-    (activeMode ? "On, asks while recording" : "Off");
-  $("activeAsked").textContent = activeAsked;
-  $("activeAnswered").textContent = activeAnswered;
+    (!activeMode ? "Active is off" : recording ? "Active: waiting to ask" : "Active: asks while recording");
+  $("activeLine").dataset.heard = String(Boolean(heard));
+  $("activeCount").textContent = `${activeAnswered}/${activeAsked}`;
+  $("activeTotals").textContent = activeAsked ? `${activeAnswered} of ${activeAsked} answered` : "none yet";
 }
 
 function setActiveMode(on, message = "") {
@@ -1846,10 +1857,26 @@ function handleActiveReply(radioBytes, rssi, snr) {
   replies.push({key_prefix: reply.keyPrefix, uplink_snr: reply.uplinkSnr, snr, rssi});
 }
 
-// The repeater that heard us best, by name, or the start of its ID if not listed.
-function activeReplyName(replies) {
-  const best = replies.reduce((a, b) => b.uplink_snr > a.uplink_snr ? b : a).key_prefix;
-  return repeaterPrefixIndexes.get(8)?.get(best)?.[0]?.name || best.slice(0, 8).toUpperCase();
+// A repeater's name, or the start of its ID if it is not listed.
+function activeRepeaterName(key) {
+  return repeaterPrefixIndexes.get(8)?.get(key)?.[0]?.name || key.slice(0, 8).toUpperCase();
+}
+
+function byHowWellHeard(replies) {
+  return [...replies].sort((a, b) => b.uplink_snr - a.uplink_snr);
+}
+
+function activeCheckRow(point) {
+  const row = document.createElement("div");
+  row.className = "active-check";
+  row.dataset.heard = String(point.replies.length > 0);
+  const time = document.createElement("time");
+  time.textContent = new Date(point.timestamp).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+  const who = document.createElement("span");
+  who.textContent = byHowWellHeard(point.replies)
+    .map(r => `${activeRepeaterName(r.key_prefix)} heard you at ${r.uplink_snr} dB`).join(", ") || "No answer";
+  row.append(document.createElement("i"), time, who);
+  return row;
 }
 
 // "Nobody answered" is saved only when the radio confirmed sending and the whole
@@ -1867,8 +1894,11 @@ function finishActiveProbe({interrupted = false} = {}) {
   activeAsked++;
   if (heardBy) activeAnswered++;
   showActiveStatus(!heardBy ? "No answer here" :
-    activeReplyName(probe.point.replies) +
-    (heardBy > 1 ? ` + ${heardBy - 1} more` : "") + " heard you");
+    activeRepeaterName(byHowWellHeard(probe.point.replies)[0].key_prefix) +
+    (heardBy > 1 ? ` + ${heardBy - 1} more` : "") + " heard you", heardBy > 0);
+  activeChecks.unshift(probe.point);
+  activeChecks.length = Math.min(activeChecks.length, ACTIVE_CHECKS_SHOWN);
+  $("activeChecks").replaceChildren(...activeChecks.map(activeCheckRow));
   void enqueueRecordingObservation("probe", probe.point);
 }
 
@@ -2334,17 +2364,23 @@ async function savePacket(point) {
   }
 }
 
-/* Direction dials */
+/* Directions on the map */
 
-// Up on both dials is the way you are driving. That comes from GPS movement, not
-// the phone's compass, which a car's metal and magnetic mounts throw off.
+// Everything here is drawn the way the map is: north at the top.
 const MOVING_MPS = 1.5;
 const HEADING_MIN_MOVE_M = 15;
+// How long the way you last drove still counts, before the phone's own compass
+// takes over. A car's metal and magnetic mounts throw that compass off.
+const DRIVEN_HEADING_MS = 30000;
 let travelHeading = null;
+let travelHeadingAt = 0;
+let phoneHeading = null;
+let phoneHeadingWatched = false;
 let headingAnchor = null;
 let nearestKey = null;
-let compassAngle = 0;
-let arrowAngle = 0;
+let facingAngle = 0;
+let facingMarker = null;
+let repeaterLine = null;
 const heardThisRecording = new Set();
 
 function bearingDegrees(lat1, lon1, lat2, lon2) {
@@ -2359,6 +2395,7 @@ function updateTravelHeading(position) {
   headingAnchor ||= position;
   if (position.speed >= MOVING_MPS && position.heading >= 0) {
     travelHeading = position.heading;
+    travelHeadingAt = Date.now();
     headingAnchor = position;
     return;
   }
@@ -2367,7 +2404,45 @@ function updateTravelHeading(position) {
   const moved = distanceKm(headingAnchor.lat, headingAnchor.lon, position.lat, position.lon) * 1000;
   if (moved < Math.max(HEADING_MIN_MOVE_M, headingAnchor.accuracy, position.accuracy)) return;
   travelHeading = bearingDegrees(headingAnchor.lat, headingAnchor.lon, position.lat, position.lon);
+  travelHeadingAt = Date.now();
   headingAnchor = position;
+}
+
+// The way the top of the screen faces, for a phone lying flat, standing in a
+// mount or anywhere between, either way round. Null if the phone cannot say.
+function headingFromPhone(event, screenAngle = 0) {
+  if (event.webkitCompassHeading >= 0) return (event.webkitCompassHeading + screenAngle) % 360;
+  if (!event.absolute || event.alpha == null || event.beta == null || event.gamma == null) return null;
+  const rad = Math.PI / 180;
+  const [a, b, c, s] = [event.alpha, event.beta, event.gamma, screenAngle].map(value => value * rad);
+  const {sin, cos} = Math;
+  // Top of the screen plus the way its back faces, as east and north.
+  const east = -cos(s) * sin(a) * cos(b) + sin(s) * (cos(a) * cos(c) - sin(a) * sin(b) * sin(c)) -
+    (cos(a) * sin(c) + sin(a) * sin(b) * cos(c));
+  const north = cos(s) * cos(a) * cos(b) + sin(s) * (sin(a) * cos(c) + cos(a) * sin(b) * sin(c)) -
+    (sin(a) * sin(c) - cos(a) * sin(b) * cos(c));
+  return (Math.atan2(east, north) / rad + 360) % 360;
+}
+
+function onPhoneHeading(event) {
+  const heading = headingFromPhone(event, globalThis.screen?.orientation?.angle || 0);
+  if (heading == null) return;
+  phoneHeading = heading;
+  drawFacing();
+}
+
+function watchPhoneHeading(on) {
+  if (on === phoneHeadingWatched) return;
+  phoneHeadingWatched = on;
+  if (!on) phoneHeading = null;
+  for (const type of ["deviceorientationabsolute", "deviceorientation"]) {
+    globalThis[on ? "addEventListener" : "removeEventListener"]?.(type, onPhoneHeading);
+  }
+}
+
+function facingHeading(now = Date.now()) {
+  if (travelHeading != null && now - travelHeadingAt < DRIVEN_HEADING_MS) return travelHeading;
+  return phoneHeading ?? travelHeading;
 }
 
 function nearestRepeater(lat, lon) {
@@ -2395,23 +2470,57 @@ function turnTo(shown, target) {
   return shown + ((target - shown) % 360 + 540) % 360 - 180;
 }
 
+// The small pointer on your dot.
+function drawFacing() {
+  const heading = facingHeading();
+  if (!map || !fix || heading == null) {
+    facingMarker?.remove();
+    facingMarker = null;
+    return;
+  }
+  if (!facingMarker) {
+    facingMarker = L.marker([fix.lat, fix.lon], {pane: "facing", interactive: false, keyboard: false,
+      icon: L.divIcon({className: "", iconSize: [36, 36], iconAnchor: [18, 18],
+        html: '<svg class="facing" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l9 24-9-6-9 6z" fill="#0284C7" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'})
+    }).addTo(map);
+  }
+  facingMarker.setLatLng([fix.lat, fix.lon]);
+  facingAngle = turnTo(facingAngle, heading);
+  facingMarker.getElement().firstElementChild.style.transform = `rotate(${facingAngle}deg)`;
+}
+
+// From you to the repeater: solid once heard on this recording, dashed until then.
+function drawRepeaterLine(repeater, heard) {
+  if (!map || !repeater) {
+    repeaterLine?.remove();
+    repeaterLine = null;
+    return;
+  }
+  const ends = [[fix.lat, fix.lon], [repeater.lat, repeater.lon]];
+  repeaterLine ||= L.featureGroup([
+    L.polyline(ends, {interactive: false, color: "#12151B", weight: 5, opacity: .75}),
+    L.polyline(ends, {interactive: false, color: "#FFB929", weight: 2.5})
+  ]).addTo(map);
+  repeaterLine.eachLayer(line => line.setLatLngs(ends).setStyle({dashArray: heard ? null : "7 8"}));
+}
+
 function renderDials() {
-  $("dials").hidden = !fix;
-  if (!fix) return;
-  $("dials").dataset.stale = String(!hasFreshGPSFix());
-  const ahead = travelHeading ?? 0;
-  compassAngle = turnTo(compassAngle, -ahead);
-  $("compassRose").style.transform = `rotate(${compassAngle}deg)`;
-  const nearest = nearestRepeater(fix.lat, fix.lon);
-  $("nearestRepeater").hidden = !nearest;
-  if (!nearest) return;
+  watchPhoneHeading(Boolean(fix));
+  drawFacing();
+  const nearest = fix && nearestRepeater(fix.lat, fix.lon);
+  const heard = Boolean(nearest) && heardThisRecording.has(nearest.repeater.key);
+  drawRepeaterLine(nearest?.repeater, heard);
+  $("nearestRepeater").disabled = !nearest;
+  $("dials").dataset.stale = String(Boolean(fix) && !hasFreshGPSFix());
+  if (!nearest) {
+    $("nearestName").textContent = fix ? "No repeater list yet" : "Waiting for GPS";
+    $("nearestDistance").textContent = "";
+    $("nearestRepeater").dataset.heard = "false";
+    return;
+  }
   const {repeater, km} = nearest;
-  const heard = heardThisRecording.has(repeater.key);
-  arrowAngle = turnTo(arrowAngle, bearingDegrees(fix.lat, fix.lon, repeater.lat, repeater.lon) - ahead);
-  $("repeaterArrow").style.transform = `rotate(${arrowAngle}deg)`;
   $("nearestName").textContent = repeater.name;
   $("nearestDistance").textContent = distanceLabel(km);
-  $("nearestHeard").textContent = heard ? "heard" : "not heard yet";
   $("nearestRepeater").dataset.heard = String(heard);
   $("nearestRepeater").setAttribute("aria-label",
     `Nearest repeater: ${repeater.name}, ${distanceLabel(km)}, ${heard ? "heard" : "not heard yet"}. Show on map`);
@@ -2506,10 +2615,10 @@ function startGPS() {
             renderRepeaterMarkers();
           }
           if (follow) {
-            map.setView(
-              coordinates,
-              Math.max(map.getZoom(), 15)
-            );
+            // While recording, stay close in. Otherwise leave your zoom alone.
+            map.setView(coordinates, recording || !mapCentred
+              ? Math.max(map.getZoom(), 15) : map.getZoom());
+            mapCentred = true;
           }
         }
 
@@ -2569,6 +2678,14 @@ function startGPS() {
   }, 1000);
   updateButtons();
   return true;
+}
+
+// Your place and the nearest repeater stay on the map whenever the app is on
+// screen, so GPS runs then too. Nothing is saved unless you are recording.
+function restGPS() {
+  if (recording || recordingStartPending || recordingStartBusy) return;
+  if (document.visibilityState === "visible") startGPS();
+  else stopGPS();
 }
 
 function stopGPS() {
@@ -2657,6 +2774,7 @@ async function beginRecordingWithGPS() {
     lastTrackAt = 0;
     $("statePill").textContent = "Recording";
     $("statePill").className = "pill ok";
+    if (followPaused) setFollow(true);
     log("Recording started");
   } catch (error) {
     recordingStartPending = false;
@@ -2745,7 +2863,7 @@ function cancelRecordingStart() {
   recordingStartPending = false;
   $("statePill").textContent = "Not recording";
   $("statePill").className = "pill";
-  stopGPS();
+  restGPS();
   updateButtons();
 }
 
@@ -2755,7 +2873,7 @@ function stopGPSAfterWrites() {
     while (writeJobs.size) {
       await Promise.allSettled([...writeJobs]);
     }
-    stopGPS();
+    restGPS();
   })().finally(() => {
     gpsStopPromise = null;
     updateButtons();
@@ -4052,6 +4170,7 @@ showActiveStatus();
 
 function setFollow(on) {
   follow = on;
+  followPaused = false;
   $("follow").textContent =
     "Follow GPS: " + (follow ? "On" : "Off");
   if (follow && fix && map) {
@@ -4060,6 +4179,12 @@ function setFollow(on) {
       Math.max(map.getZoom(), 15)
     );
   }
+}
+// Moving the map yourself stops it jumping back, except while recording.
+function pauseFollow() {
+  if (!follow || recording) return;
+  setFollow(false);
+  followPaused = true;
 }
 $("follow").onclick = () => setFollow(!follow);
 
@@ -4386,6 +4511,7 @@ async function updateWakeLock() {
 }
 
 document.addEventListener("visibilitychange",()=>{
+  restGPS();
   if (document.visibilityState!=="visible") return;
   void updateWakeLock();
   void autoConnectRememberedNode("page visible");
@@ -4419,6 +4545,11 @@ document.querySelectorAll("[data-tab]").forEach(button => {
 /* Initialise */
 
 initMap();
+restGPS();
+// iPhones share their compass only after being asked from a tap.
+document.addEventListener("click", () => {
+  void globalThis.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
+}, {once: true});
 
 initSession()
   .then(() => { void retryPendingSync("page opened"); })
@@ -4537,6 +4668,7 @@ if (sessionManagerPanel) {
   for (const id of ['sessionStatus','savedPackets']) {
     new MutationObserver(updateSurvey).observe(byId(id),{childList:true,characterData:true,subtree:true});
   }
+  byId('activeStat').addEventListener('click',()=>{byId('activePanel').open=true;switchTab('repeatersView');});
   byId('inspectRepeaters').addEventListener('click',()=>switchTab('repeatersView'));
   if ('ResizeObserver' in window) {
     let frame = 0;
