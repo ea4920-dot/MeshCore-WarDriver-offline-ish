@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0c12">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -9 64 64%22%3E%3Cstyle%3E.d%7Bfill:%23f5f5fa%7D@media (prefers-color-scheme:light)%7B.d%7Bfill:%230b0c12%7D%7D%3C/style%3E%3Cg fill=%22none%22 stroke-width=%224.6%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z%22 stroke=%22%238b5cf6%22/%3E%3Cpath d=%22M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z%22 stroke=%22%23ff7a3d%22/%3E%3C/g%3E%3Ccircle class=%22d%22 cx=%2232.04%22 cy=%2217.74%22 r=%226%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>kingnode wardriver v0.7.9.0-dev.12</title>
+<title>kingnode wardriver v0.7.9.0-dev.13</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -54,8 +54,8 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .wrap{flex:1 1 0;min-width:0;min-height:0;width:100%;overflow:hidden}
 .view{display:none;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
 .view.active{display:flex}
-/* Full-bleed map + independently scrolling telemetry inspector */
-#mapView.active{display:grid;grid-template-columns:minmax(0,1fr) var(--inspector);grid-template-rows:minmax(0,1fr)}
+/* The map page never scrolls: map on top, what you glance at while driving below */
+#mapView.active{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
 #mapFrame{grid-column:1;grid-row:1;position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;isolation:isolate;background:var(--canvas);z-index:0}
 #map{position:absolute;inset:0}
 /* Turning map: a square big enough to cover the frame at any angle. Tags are turned back upright. */
@@ -63,7 +63,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 #mapFrame[data-turned='true'] .rp-tag{transform:translate(-50%,-50%) rotate(calc(-1*var(--turn)))}
 #mapFrame[data-turned='true'] .rp-cluster{transform:rotate(calc(-1*var(--turn)))}
 #mapFrame[data-turned='true'] :is(#map,.rp-tag,.rp-cluster,.facing){transition:transform .5s linear}
-#turnMap{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}
+#turnMap,#fullMap{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}#fullMap svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #turnMap svg{display:block;width:26px;height:26px;transition:transform .5s linear}#turnMap path{fill:var(--red)}#turnMap[aria-pressed='true'] path{fill:#fff}#turnMap text{fill:var(--text);font:700 11px var(--ui);text-anchor:middle}
 .leaflet-container{position:relative;overflow:hidden;background:var(--canvas);outline:0;font-family:var(--ui)}
 /* Safari / Bluetooth-bridge Leaflet positioning fallback */
@@ -87,36 +87,38 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 #nearestRepeater[data-heard='true'] #nearestHeard{background:var(--amber);border-color:var(--amber)}
 #nearestName{max-width:132px;overflow:hidden;text-overflow:ellipsis}#nearestDistance{flex:none;font:600 12px var(--mono)}
 .facing{display:block;width:36px;height:36px;transition:transform .12s linear}
-/* Four-channel map HUD, not a page-level KPI grid */
-.stats{grid-column:1;grid-row:1;align-self:end;justify-self:start;z-index:800;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(430px,calc(100% - 24px));margin:0 0 12px 12px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
+.drive-panel{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-width:0;width:100%;max-width:720px;margin:0 auto;background:var(--surface);border-top:1px solid var(--border)}
+.stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--border)}
 .stat{min-width:0;padding:9px 11px;border-right:1px solid var(--border)}.stat:last-child{border-right:0}
 .stat small{display:block;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .stat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cyan);font:500 14px/1.25 var(--mono);font-variant-numeric:tabular-nums}
 .stat:first-child b{color:var(--text)}.stat:last-child b{color:var(--signal)}
 #activeStat{height:auto;min-height:0;background:none;border-width:0 1px 0 0;border-radius:0;text-align:left;font:inherit;color:inherit;pointer-events:auto}#activeStat small{color:var(--muted)}#activeStat b{color:var(--amber)}
-#activeLine{display:flex;align-items:center;gap:7px;padding:0 12px 8px;font-size:12px;font-weight:600}
-#activeLine i,.active-check i{flex:none;width:8px;height:8px;border:1.5px solid var(--muted);border-radius:50%}#activeLine[data-heard='true'] i,.active-check[data-heard='true'] i{background:var(--amber);border-color:var(--amber)}
-#activeStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#activePanel{flex:none;margin:0 0 10px}#activeChecks{max-height:26dvh;overflow-y:auto;font-size:12px}
+.glance{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 12px;background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;text-align:left;font-size:13px;font-weight:600}
+.glance::after{content:'›';flex:none;color:var(--muted);font-size:18px;font-weight:400}
+.glance small{flex:none;width:68px;color:var(--muted);font-size:11px;font-weight:500}
+.glance span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glance b{flex:none;color:var(--cyan);font:500 12px var(--mono)}
+.glance i,.active-check i{flex:none;width:8px;height:8px;border:1.5px solid var(--muted);border-radius:50%}.glance[data-heard='true'] i,.active-check[data-heard='true'] i{background:var(--amber);border-color:var(--amber)}
+/* Over the map, so appearing and going does not move anything */
+#attention{grid-column:1;grid-row:1;align-self:end;justify-self:center;z-index:850;height:auto;min-height:34px;max-width:calc(100% - 16px);margin:0 8px 24px;padding:7px 14px;overflow:hidden;text-overflow:ellipsis;background:#742D33;border-color:#A34147;border-radius:17px;color:#FFE9E9;font-size:12px;font-weight:600;box-shadow:var(--shadow)}
+#attention[data-kind='upload']{background:rgba(18,21,27,.94);border-color:var(--amber);color:var(--amber)}#attention:disabled{opacity:1;cursor:default}
+#mapFilterRow{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:44px 8px 0 0;padding:0 0 0 10px;background:rgba(18,21,27,.88);border:1px solid var(--accent);border-radius:14px;color:var(--muted);font-size:11px}
+#mapFilterRow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mapSelectedRepeater{color:var(--text)}
+#clearSelectedRepeater{position:relative;flex:none;width:32px;height:26px;padding:0;background:none;border:0}#clearSelectedRepeater::after{content:"";position:absolute;inset:-9px -8px}
+/* Hops: one list at a time, using the whole height */
+.hops-tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.hops-tabs button{height:38px;padding:0 6px;font-size:12px}
+.hops-page{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+.hops-list{flex:1 1 0;min-height:120px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--focus) transparent}
+.hops-total{flex:none;padding-bottom:8px;color:var(--cyan);font:500 12px var(--mono)}.hops-page>.hint{flex:none;margin:8px 0 0}
+#activeChecks{font-size:12px}
 .active-check{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--border)}.active-check time{flex:none;color:var(--muted);font:500 11px var(--mono)}.active-check span{min-width:0;overflow-wrap:anywhere}
-.map-inspector{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--surface);border-left:1px solid var(--border)}
-.inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.inspector-heading span{font:500 10px var(--mono);color:var(--accent);letter-spacing:0}
-.inspector-sticky{flex:none;background:var(--surface);border-bottom:1px solid var(--border)}
-.record-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:10px 12px 8px}
-#recordBtn{height:40px;background:var(--grad);border-color:transparent;color:#fff;font-weight:600;border-radius:999px;box-shadow:var(--grad-glow)}
+.record-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+#recordBtn{height:42px;background:var(--grad);border-color:transparent;color:#fff;font-weight:600;border-radius:999px;box-shadow:var(--grad-glow)}
 #recordBtn.active-stop{background:#742D33;border-color:#A34147;color:#FFE9E9}
-#follow,#activeBtn{height:40px;font-size:11px}
-.connection-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 8px}
-.connection-strip .readout{min-width:0;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}
-.connection-strip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font:500 10px var(--mono)}
-.connection-strip .readout::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--amber)}
-#syncBadge{display:block;min-width:0;margin:0 12px 10px;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--control);border:1px solid var(--border);border-radius:8px;color:var(--muted);font:500 10px var(--mono)}
+#follow,#activeBtn{height:42px;font-size:11px}
+#syncBadge{display:block;min-width:0;margin:0 0 8px;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--control);border:1px solid var(--border);border-radius:8px;color:var(--muted);font:500 10px var(--mono)}
 #syncBadge.sync-badge--synced{color:var(--signal)}#syncBadge.sync-badge--uploading{color:var(--cyan)}#syncBadge.sync-badge--pending{color:var(--amber)}#syncBadge.sync-badge--failed{color:var(--red)}
-.inspector-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--focus) transparent}
-.inspector-section{padding:12px;border-bottom:1px solid var(--border)}
-.inspector-section h3{margin-bottom:9px}
-.inspector-section .hint,.hint{color:var(--muted);font-size:11px;line-height:1.5}
+.hint{color:var(--muted);font-size:11px;line-height:1.5}
 .live-last-hop{padding:10px;background:var(--control);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:8px}
 .live-last-hop[data-evidence='likely']{border-left-color:var(--amber)}
 .live-last-hop[data-evidence='ambiguous']{border-left-color:var(--red)}
@@ -125,7 +127,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .live-last-hop .eyebrow{color:var(--muted);font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.05em}
 #lastHopValue{margin:5px 0;color:var(--text);font-size:13px;font-weight:600;overflow-wrap:anywhere}
 #lastHopMeta{color:var(--cyan);font:500 11px var(--mono);overflow-wrap:anywhere}
-.evidence-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:8px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.evidence-counts{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-bottom:8px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .evidence-counts div{min-width:0;padding:7px 6px;background:var(--control)}
 .evidence-counts small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}
 .evidence-counts b{color:var(--text);font:500 13px var(--mono)}
@@ -137,15 +139,8 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .packet-item[data-evidence='likely'] .packet-evidence{color:var(--amber)}
 .packet-item[data-evidence='ambiguous'] .packet-evidence{color:var(--red)}
 .packet-item[data-evidence='advert'] .packet-evidence{color:var(--cyan)}
-#packetEvidenceScroll{max-height:230px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--focus) transparent}
 #packetEvidenceScroll .packet-feed{margin-top:8px}
-#mapFilterRow{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 8px}
-#mapSelectedRepeater{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cyan);font-size:11px}
-#clearSelectedRepeater{height:28px}
-#evidenceMode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:8px}
-#evidenceMode button{width:100%}
-#mapSelectionSummary{color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-#mapEvidenceNote{margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.45}
+#mapSelectionSummary{color:var(--muted);font-size:11px;line-height:1.5;padding-bottom:8px;overflow-wrap:anywhere}
 .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px}
 .row:last-child{border-bottom:0}.row>span{color:var(--muted);flex:0 0 auto}.row b{min-width:0;text-align:right;overflow-wrap:anywhere;font:500 11px var(--mono);font-variant-numeric:tabular-nums}
 #coords,#sessionStatus{font-size:10px}
@@ -162,11 +157,10 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 /* Repeaters: one continuous list, heard-only evidence */
 #repeatersView.active{display:flex;flex-direction:column;background:var(--canvas);padding:0}
 #repeatersView>.panel{display:flex;flex-direction:column;flex:1 1 0;min-height:0;width:100%;max-width:960px;margin:0 auto;padding:12px 16px;background:var(--surface);border-left:1px solid var(--border);border-right:1px solid var(--border)}
-#repeatersView h3{padding-bottom:12px}
 .repeaterSearchBar{display:flex;gap:8px;margin-bottom:8px}.repeaterSearchBar #repeaterSearch{flex:1 1 0}
 #repeatersCount{font:500 11px var(--mono);color:var(--cyan)}
 #repeaterResultsNote{padding:5px 0 10px;color:var(--muted);font-size:11px}
-#repeaterResults{display:grid;align-content:start;gap:0;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--border)}
+#repeaterResults{display:grid;align-content:start;gap:0;border:1px solid var(--border)}
 .repeaterResult{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;height:auto;padding:10px 12px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:var(--surface);text-align:left;white-space:normal}
 .repeaterResult.selected{background:var(--hover);border-left:3px solid var(--cyan)}
 .repeaterResultName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -195,25 +189,14 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .session-card .actions{margin-top:8px}
 #sessionManagerCount{font-size:10px}
 #debug{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:var(--muted);font:10px var(--mono)}
-/* Mobile portrait: map 45% of available screen, inspector 55%; no page scroll */
+/* Phones and tablets */
 @media(max-width:900px){
  header{gap:6px;padding:0 8px}
  .brand h1{font-size:11px}.brand small{display:none}
  .tabs button{padding:0 8px;font-size:11px}
  .command-right #connect{max-width:none;flex:none;padding:0 8px}
  .pill{max-width:102px;padding:4px 6px;font-size:9px}
- #mapView.active{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,45fr) minmax(0,55fr)}
- #mapFrame{grid-column:1;grid-row:1}
- .stats{grid-column:1;grid-row:1;margin:0 0 8px 8px;width:min(410px,calc(100% - 16px))}
- .map-inspector{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--border)}
- .inspector-heading{min-height:30px}
- .record-actions{padding:7px 8px 6px}
- #recordBtn,#follow,#activeBtn{height:36px}
- .connection-strip{padding:0 8px 6px}#activeLine{padding:0 8px 6px}
- /* Shorter than the space below the buttons, so a swipe can get past it */
- #packetEvidenceScroll{max-height:clamp(76px,15dvh,140px)}
- #syncBadge{margin:0 8px 7px}
- .inspector-section{padding:10px}
+ .record-actions{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.glance{padding:0 10px}
  #repeatersView>.panel{padding:10px}
 }
 @media(max-width:520px){
@@ -225,23 +208,25 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .tabs{gap:1px;padding:2px}.tabs button{padding:0 6px;font-size:10px}
  .command-right{gap:4px;flex:none}.command-right #connect{max-width:none;flex:none;padding:0 8px;font-size:10px}
  .pill{max-width:30px;width:24px;height:24px;padding:0;justify-content:center;font-size:0}.pill::before{width:7px;height:7px}
- .stat{padding:6px 5px}.stat small{font-size:8px}.stat b{font-size:11px}
+ .stat{padding:6px 10px}.stat b{font-size:14px}
  #mapView .leaflet-left .leaflet-control{margin-top:8px;margin-left:8px}
  #settingsView.active{padding:8px}
  .packet-item{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px 6px;font-size:9px}
 }
-@media(max-width:350px){.brand h1{display:none}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat{padding:6px 3px}.stat small{letter-spacing:0}.stat b{font-size:10px}
+@media(max-width:350px){.brand h1{display:none}.tabs button{padding:0 5px}.command-right #connect{padding:0 6px}.stat{padding:5px 8px}
  .record-actions{gap:6px}#recordBtn{padding:0 6px;font-size:12px}#follow,#activeBtn{padding:0 7px;font-size:10px}}
-/* Landscape phones: retain a usable full-height map and compact inspector */
-@media(min-width:600px) and (max-width:900px) and (orientation:landscape){
- #mapView.active{grid-template-columns:minmax(0,1fr) minmax(250px,42vw);grid-template-rows:minmax(0,1fr)}
- #mapFrame{grid-column:1;grid-row:1}.stats{grid-column:1;grid-row:1;width:calc(100% - 16px)}
- .map-inspector{grid-column:2;grid-row:1;border-left:1px solid var(--border);border-top:0}
- .inspector-heading{min-height:27px}.record-actions{padding:4px 8px}.connection-strip{padding:0 8px 4px}#syncBadge{margin-bottom:4px}
- .record-actions{gap:6px}#recordBtn,#follow,#activeBtn{height:30px}#recordBtn{padding:0 6px;font-size:12px}#follow,#activeBtn{padding:0 7px;font-size:10px}
- .stat{padding:5px}.stat b{font-size:10px}
+/* Sideways phones: the panel goes beside the map */
+@media(min-width:560px) and (max-height:460px) and (orientation:landscape){
+ #mapView.active{grid-template-columns:minmax(0,1fr) minmax(250px,40vw);grid-template-rows:minmax(0,1fr)}
+ .drive-panel{grid-column:2;grid-row:1;border-top:0;border-left:1px solid var(--border)}
+ .stat{padding:5px 6px}.stat small{letter-spacing:0}.stat b{font-size:12px}
+ .record-actions{margin-top:auto;grid-template-columns:repeat(2,minmax(0,1fr))}#recordBtn{grid-column:1/-1}#follow,#activeBtn{height:36px}
+ #repeatersView>.panel{overflow-y:auto}
 }
-@media(max-height:460px){#repeatersView>.panel{overflow-y:auto}#repeaterResults{flex:none;height:60dvh}.inspector-heading{min-height:27px}.connection-strip{padding:0 8px 3px}.stats{margin-bottom:6px}.stat{padding-top:4px;padding-bottom:4px}}
+/* Full screen: the map and the numbers, nothing else */
+body[data-full='true'] :is(header,.glance,.record-actions){display:none}
+body[data-full='true'] #mapView.active{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+body[data-full='true'] .drive-panel{grid-column:1;grid-row:2;max-width:none;border-left:0;padding-bottom:env(safe-area-inset-bottom)}
 /* Repeater short-ID tags and zoomed-out groups (same look as kingnode map) */
 .rp-tag{position:absolute;transform:translate(-50%,-50%);display:inline-block;padding:3px 7px;border-radius:9px;border:2px solid var(--canvas);background:var(--amber);color:var(--canvas);font:700 12px/1.1 var(--mono);letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
 .rp-tag--directory{background:rgba(18,19,28,.78);border-color:rgba(251,191,36,.55);color:var(--muted);font-weight:500;box-shadow:none}
@@ -255,7 +240,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.12</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.13</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -264,87 +249,53 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
   <div id="mapFrame" data-turned="false">
     <div id="map" aria-label="Map of recorded receptions"></div>
     <button id="turnMap" type="button" aria-pressed="false" aria-label="Turn the map the way you are going" title="Turn the map the way you are going"><svg id="compass" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l5 8H8z"/><text x="13" y="21">N</text></svg></button>
+    <button id="fullMap" type="button" aria-pressed="false" aria-label="Full screen map" title="Full screen map"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="fullMapIcon" d="M7 2H2v5M13 2h5v5M7 18H2v-5M13 18h5v-5"/></svg></button>
   </div>
   <div id="dials" class="dials" aria-label="Directions">
     <button id="nearestRepeater" type="button" data-heard="false" disabled><i id="nearestHeard"></i><span id="nearestName">Waiting for GPS</span><b id="nearestDistance"></b></button>
   </div>
-  <div class="stats" aria-label="Live receiver telemetry">
-    <div class="stat"><small>RX packets</small><b id="rxCount">0</b></div>
-    <button id="activeStat" class="stat" type="button" aria-label="Active checks answered"><small>Heard you</small><b id="activeCount">0/0</b></button>
-    <div class="stat"><small>RSSI</small><b id="rssi">--</b></div>
-    <div class="stat"><small>SNR</small><b id="snr">--</b></div>
-    <div class="stat"><small>GPS</small><b id="gpsAcc">--</b></div>
-  </div>
-  <aside class="map-inspector" aria-label="Recording and RF telemetry">
-    <div class="inspector-heading">Field telemetry <span id="radioMode">LIVE / PASSIVE RX</span></div>
-    <div class="inspector-sticky">
-      <div class="record-actions"><button id="recordBtn" type="button" aria-pressed="false">Start Recording</button><button id="activeBtn" class="secondary" type="button" aria-pressed="false" title="While recording, ask nearby repeaters which of them can hear you">Active: Off</button><button id="follow" class="secondary" type="button">Follow GPS: On</button></div>
-      <div id="activeLine" data-heard="false"><i></i><span id="activeStatus" role="status" aria-live="polite">Active is off</span></div>
-      <div class="connection-strip"><div class="readout">BLE <b id="bleStatus">Disconnected</b></div><div class="readout">GPS <b id="gpsStatus">Stopped</b></div></div>
-      <div id="syncBadge" class="sync-badge--pending" role="status" aria-live="polite">Server not configured</div>
+  <div id="mapFilterRow" hidden><span>Showing <b id="mapSelectedRepeater" aria-live="polite">All receptions</b> only</span><button id="clearSelectedRepeater" type="button" aria-label="Show everything again">✕</button></div>
+  <button id="attention" type="button" role="status" aria-live="polite" hidden></button>
+  <aside class="drive-panel" aria-label="Recording">
+    <div class="stats" aria-label="Live receiver telemetry">
+      <div class="stat"><small>Packets</small><b id="rxCount">0</b></div>
+      <button id="activeStat" class="stat" type="button" aria-label="Active checks answered"><small>Heard you</small><b id="activeCount">0/0</b></button>
+      <div class="stat"><small>SNR</small><b id="snr">--</b></div>
+      <div class="stat"><small>GPS</small><b id="gpsAcc">--</b></div>
     </div>
-    <div class="inspector-scroll">
-      <section class="inspector-section" aria-label="Packet evidence">
-        <h3>Packet evidence <span class="muted">/ newest first</span></h3>
-        <div id="packetEvidenceScroll" tabindex="0" role="region" aria-label="Received packets, newest first">
+    <button id="lastHeard" class="glance" type="button" data-heard="false"><i></i><small>Last heard</small><span id="lastHeardName">Nothing yet</span><b id="rssi">--</b></button>
+    <button id="activeLine" class="glance" type="button" data-heard="false"><i></i><small>Last check</small><span id="activeStatus" role="status" aria-live="polite">Active is off</span></button>
+    <div class="record-actions"><button id="recordBtn" type="button" aria-pressed="false">Start Recording</button><button id="activeBtn" class="secondary" type="button" aria-pressed="false" title="While recording, ask nearby repeaters which of them can hear you">Active: Off</button><button id="follow" class="secondary" type="button">Follow GPS: On</button></div>
+  </aside>
+</section>
+<section id="repeatersView" class="view">
+  <div class="panel">
+    <div class="hops-tabs" role="group" aria-label="Lists">
+      <button type="button" data-hops="hopsPackets" aria-pressed="false">Packets</button>
+      <button type="button" data-hops="hopsChecks" aria-pressed="false">Checks</button>
+      <button type="button" data-hops="hopsRepeaters" aria-pressed="true">Repeaters</button>
+    </div>
+    <div id="hopsPackets" class="hops-page" hidden>
+      <div class="evidence-counts" aria-label="Saved packet evidence counts">
+        <div><small>Likely</small><b id="liveLikely">0</b></div>
+        <div><small>Ambiguous</small><b id="liveAmbiguous">0</b></div>
+        <div><small>Unknown</small><b id="liveUnknown">0</b></div>
+      </div>
+      <div id="packetEvidenceScroll" class="hops-list" tabindex="0" role="region" aria-label="Received packets, newest first">
         <div id="liveLastHop" class="live-last-hop" data-evidence="unknown">
           <div id="lastHopEvidence" class="eyebrow">NO PACKETS YET</div>
           <div id="lastHopValue">Awaiting receiver data</div>
           <div id="lastHopMeta">—</div>
         </div>
         <div id="livePacketList" class="packet-feed" aria-live="off" hidden></div>
-        </div>
-        <div class="evidence-counts" aria-label="Saved packet evidence counts">
-          <div><small>Likely</small><b id="liveLikely">0</b></div>
-          <div><small>Ambiguous</small><b id="liveAmbiguous">0</b></div>
-          <div><small>Unknown</small><b id="liveUnknown">0</b></div>
-        </div>
-        <p class="hint" style="margin:8px 0 0">A likely flood last-hop is a routing estimate. Advertised public keys are unverified and do not prove the immediate RF transmitter. The list can include packets that were not saved, because GPS was unavailable or recording was stopped.</p>
-      </section>
-      <section class="inspector-section" aria-label="Current recording session">
-        <h3>Survey recording</h3>
-        <div class="row"><span>Saved packets</span><b id="savedPackets">0</b></div>
-        <div class="row"><span>Saved track points</span><b id="savedTrack">0</b></div>
-        <div class="row"><span>Coordinates</span><b id="coords">Waiting for GPS</b></div>
-        <div class="row"><span>Session</span><b id="sessionStatus">No session</b></div>
-        <div class="row"><span>Survey ID</span><b id="liveSurveyId">—</b></div>
-        <div class="row"><span>Segment index</span><b id="liveSegmentIndex">—</b></div>
-        <div class="row"><span>Antenna profile</span><b>Nominal 3 dBi omni</b></div>
-        <p class="hint" style="margin:8px 0 0">Recording waits for a fresh GPS fix. Unsaved receptions are not evidence of a surveyed location.</p>
-      </section>
-      <section class="inspector-section" aria-label="Reception filters">
-        <h3>Reception filters</h3>
-        <div id="mapFilterRow"><span id="mapSelectedRepeater" aria-live="polite">All receptions</span><button id="clearSelectedRepeater" class="secondary" type="button" aria-label="Clear selected repeater" hidden>Clear</button></div>
-        <div id="evidenceMode" role="group" aria-label="Reception evidence filter"><button type="button" class="active" data-evidence-mode="both" aria-pressed="true">All</button><button type="button" data-evidence-mode="likely" aria-pressed="false">Likely only</button></div>
-        <div id="mapSelectionSummary">All receptions · Unknown observations included · no repeater-specific attribution</div>
-        <p id="mapEvidenceNote">Direct transmitter identity is not available from these packet fields. Flood last-hop matches are likely only; RSSI/SNR are receiver measurements.</p>
-        <button id="inspectRepeaters" type="button" class="secondary" style="margin-top:8px;width:100%">Inspect heard repeaters</button>
-      </section>
-      <section class="inspector-section" aria-label="Raw packet diagnostics">
-        <h3>Packet diagnostics</h3>
-        <details id="packetDiagnostics">
-      <summary>Latest radio receptions (last 30)</summary>
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr><th>Time</th><th>RSSI</th><th>SNR</th><th>GPS</th><th>Evidence</th></tr>
-          </thead>
-          <tbody id="packetRows"></tbody>
-        </table>
       </div>
-    </details>
-      </section>
     </div>
-  </aside>
-</section>
-<section id="repeatersView" class="view">
-  <div class="panel">
-    <details id="activePanel" class="panel" open>
-      <summary>Active checks <span id="activeTotals" class="muted">none yet</span></summary>
-      <div id="activeChecks"></div>
-      <p class="hint" style="margin:8px 0 0">With Active on, your radio asks nearby repeaters who can hear you while you record: at most once a minute, after moving 100 m. No answer does not prove a dead spot.</p>
-    </details>
-    <h3>Repeaters</h3>
+    <div id="hopsChecks" class="hops-page" hidden>
+      <div id="activeTotals" class="hops-total">none yet</div>
+      <div id="activeChecks" class="hops-list" tabindex="0" role="region" aria-label="Active checks, newest first"></div>
+      <p class="hint">With Active on, your radio asks nearby repeaters who can hear you while you record: at most once a minute, after moving 100 m. No answer does not prove a dead spot.</p>
+    </div>
+    <div id="hopsRepeaters" class="hops-page">
     <div class="repeaterSearchBar">
       <input id="repeaterSearch" type="search" autocomplete="off"
         placeholder="Search repeaters..." aria-label="Search repeater names and public-key prefixes">
@@ -352,12 +303,14 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
     </div>
     <div id="repeatersCount">0 repeaters</div>
     <div id="repeaterResultsNote">Import a type-2 repeater library in Settings to begin.</div>
-    <div id="repeaterResults" aria-live="polite"></div>
+    <div id="mapSelectionSummary">All receptions</div>
+    <div id="repeaterResults" class="hops-list" aria-live="polite"></div>
     <details id="heardPanel" class="panel">
       <summary>Recent advertisement notifications <span id="nodeCount" class="muted">0</span></summary>
       <div id="heardList"><div class="heardItem muted">No advertisement notifications yet</div></div>
       <div id="heardNote">Advertisement notifications identify advertised nodes, not the immediate RF transmitter.</div>
     </details>
+    </div>
   </div>
 </section>
 <section id="settingsView" class="view">
@@ -397,6 +350,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
         <button id="forgetSavedToken" class="secondary">Forget saved token</button>
         <button id="retrySync">Retry pending uploads</button>
       </div>
+      <div id="syncBadge" class="sync-badge--pending" role="status" aria-live="polite">Server not configured</div>
       <div class="row"><span>Sync status</span><b id="syncStatus">Not configured</b></div>
       <div class="row"><span>Pending sessions</span><b id="pendingCount">0</b></div>
     </div>
@@ -449,8 +403,18 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
     </div>
   </details>
 
-  <div class="panel">
-    <h3>Diagnostics</h3>
+  <details id="diagnosticsPanel" class="panel settings-section">
+    <summary>Diagnostics <span class="settings-summary-note">Recording details</span></summary>
+    <div class="settings-section-body">
+    <div class="row"><span>Bluetooth</span><b id="bleStatus">Disconnected</b></div>
+    <div class="row"><span>GPS</span><b id="gpsStatus">Stopped</b></div>
+    <div class="row"><span>Coordinates</span><b id="coords">Waiting for GPS</b></div>
+    <div class="row"><span>Saved packets</span><b id="savedPackets">0</b></div>
+    <div class="row"><span>Saved track points</span><b id="savedTrack">0</b></div>
+    <div class="row"><span>Session</span><b id="sessionStatus">No session</b></div>
+    <div class="row"><span>Survey ID</span><b id="liveSurveyId">—</b></div>
+    <div class="row"><span>Segment index</span><b id="liveSegmentIndex">—</b></div>
+    <div class="row"><span>Antenna profile</span><b>Nominal 3 dBi omni</b></div>
     <div class="row">
       <span>BLE notifications</span>
       <b id="bleCount">0</b>
@@ -469,8 +433,22 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
     <div class="row"><span>Likely last-hop receptions</span><b id="likelyEvidenceCount">0</b></div>
     <div class="row"><span>Ambiguous last-hop receptions</span><b id="ambiguousEvidenceCount">0</b></div>
     <div class="row"><span>Unknown receptions</span><b id="unknownEvidenceCount">0</b></div>
+    <details id="packetDiagnostics">
+      <summary>Latest radio receptions (last 30)</summary>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>RSSI</th><th>SNR</th><th>GPS</th><th>Evidence</th></tr>
+          </thead>
+          <tbody id="packetRows"></tbody>
+        </table>
+      </div>
+    </details>
+    <p class="hint">A likely flood last-hop is a routing estimate. Advertised public keys are unverified and do not prove the immediate RF transmitter. The list can include packets that were not saved, because GPS was unavailable or recording was stopped. Recording waits for a fresh GPS fix.</p>
+    <p id="mapEvidenceNote" class="hint">Direct transmitter identity is not available from these packet fields. RSSI/SNR are receiver measurements.</p>
     <div id="debug"></div>
-  </div>
+    </div>
+  </details>
 </section>
 </div>
 
@@ -481,7 +459,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.12";
+const APP_VERSION = "v0.7.9.0-dev.13";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -1189,7 +1167,7 @@ function updateRepeaterResultCount(key) {
 function updateMapSelectionLabel() {
   const repeater = repeaterDirectory.get(selectedRepeaterKey);
   $("mapSelectedRepeater").textContent = repeater?.name || "All receptions";
-  $("clearSelectedRepeater").hidden = !repeater;
+  $("mapFilterRow").hidden = !repeater;
 }
 
 function selectRepeater(key) {
@@ -1797,7 +1775,6 @@ function showActiveStatus(message, heard = false) {
   $("activeBtn").textContent = "Active: " + (activeMode ? "On" : "Off");
   $("activeBtn").className = activeMode ? "active-on" : "secondary";
   $("activeBtn").setAttribute("aria-pressed", String(activeMode));
-  $("radioMode").textContent = activeMode ? "LIVE / ACTIVE" : "LIVE / PASSIVE RX";
   $("activeStatus").textContent = message ||
     (!activeMode ? "Active is off" : recording ? "Active: waiting to ask" : "Active: asks while recording");
   $("activeLine").dataset.heard = String(Boolean(heard));
@@ -2535,9 +2512,11 @@ function setUpTurningMap() {
   const controls = map.getContainer().querySelector(".leaflet-control-container");
   if (map.getContainer().classList.contains("leaflet-touch")) frame.classList.add("leaflet-touch");
   frame.append(controls);
-  const compass = L.control({position: "topleft"});
-  compass.onAdd = () => button;
-  compass.addTo(map);
+  for (const element of [button, $("fullMap")]) {
+    const control = L.control({position: "topleft"});
+    control.onAdd = () => element;
+    control.addTo(map);
+  }
   button.setAttribute("aria-pressed", String(turnMap));
   button.onclick = () => {
     turnMap = !turnMap;
@@ -4311,18 +4290,6 @@ $("clearRepeaterSearch").onclick = () => {
   $("repeaterSearch").focus();
 };
 $("clearSelectedRepeater").onclick = clearRepeaterSelection;
-document.querySelectorAll("[data-evidence-mode]").forEach(button => {
-  button.onclick = () => {
-    evidenceMode = button.dataset.evidenceMode;
-    document.querySelectorAll("[data-evidence-mode]").forEach(option => {
-      const active = option === button;
-      option.classList.toggle("active", active);
-      option.setAttribute("aria-pressed", String(active));
-    });
-    renderPacketLayer();
-    updateSelectionSummary();
-  };
-});
 $("repeaterImport").onchange = async event => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -4623,6 +4590,7 @@ document.addEventListener("visibilitychange",()=>{
 
 function switchTab(tabId) {
   if (!document.getElementById(tabId)) return;
+  if (tabId !== "mapView" && document.body.dataset.full === "true") setFullMap(false);
   document.querySelectorAll("[data-tab]").forEach(button => {
     button.classList.toggle("active", button.dataset.tab === tabId);
   });
@@ -4641,6 +4609,60 @@ function switchTab(tabId) {
 document.querySelectorAll("[data-tab]").forEach(button => {
   button.onclick = () => switchTab(button.dataset.tab);
 });
+
+// Hides the app's own bars, and the browser's too where the phone allows it.
+// iPhones do not, so there the map only gains the app's bars.
+function setFullMap(on) {
+  document.body.dataset.full = String(on);
+  $("fullMap").setAttribute("aria-pressed", String(on));
+  $("fullMap").setAttribute("aria-label", on ? "Leave full screen" : "Full screen map");
+  $("fullMapIcon").setAttribute("d", on ? "M2 7h5V2M18 7h-5V2M2 13h5v5M18 13h-5v5" : "M7 2H2v5M13 2h5v5M7 18H2v-5M13 18h5v-5");
+  if (on) document.documentElement.requestFullscreen?.({navigationUI: "hide"})?.catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+$("fullMap").onclick = () => setFullMap(document.body.dataset.full !== "true");
+// Leaving with the phone's back gesture brings the buttons back too.
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && document.body.dataset.full === "true") setFullMap(false);
+});
+
+function showHopsPage(pageId) {
+  document.querySelectorAll("[data-hops]").forEach(button => {
+    const shown = button.dataset.hops === pageId;
+    button.setAttribute("aria-pressed", String(shown));
+    $(button.dataset.hops).hidden = !shown;
+  });
+}
+document.querySelectorAll("[data-hops]").forEach(button => {
+  button.onclick = () => showHopsPage(button.dataset.hops);
+});
+
+// The one line over the map, only when something needs you. Uploads wait until
+// you have stopped: having no signal for a while on a drive is normal.
+function attentionMessage({recording, radioConnected, gpsFresh, upload, pending}) {
+  if (upload === "Storage unavailable") return {kind: "stop", text: "This phone's storage is unavailable"};
+  if (recording && !radioConnected) return {kind: "stop", text: "Radio disconnected"};
+  if (recording && !gpsFresh) return {kind: "stop", text: "No GPS, recording paused"};
+  if (recording || !pending) return null;
+  const waiting = `${pending} recording${pending === 1 ? "" : "s"} waiting to upload`;
+  if (/^Uploading/.test(upload)) return null;
+  if (/^Upload failed/.test(upload)) return {kind: "upload", text: `Upload failed, ${waiting}`};
+  return {kind: "upload", text: waiting};
+}
+
+function showAttention() {
+  const message = attentionMessage({recording, radioConnected: nodeReady(), gpsFresh: hasFreshGPSFix(),
+    upload: $("syncBadge").textContent, pending: Number($("pendingCount").textContent) || 0});
+  const line = $("attention");
+  line.hidden = !message;
+  if (!message) return;
+  if (line.textContent !== message.text) line.textContent = message.text;
+  line.dataset.kind = message.kind;
+  line.disabled = message.kind !== "upload";
+}
+setInterval(showAttention, 1000);
+$("attention").onclick = () => { $("serverSettingsPanel").open = true; switchTab("settingsView"); $("serverSettingsPanel").scrollIntoView(); };
+
 
 /* Initialise */
 
@@ -4712,7 +4734,9 @@ if (sessionManagerPanel) {
     const fromBottom = box.scrollHeight - box.scrollTop;
     recent.replaceChildren();
     recent.hidden = packets.length < 2;
+    byId('lastHeard').dataset.heard = 'false';
     if (!packets.length) {
+      byId('lastHeardName').textContent = 'Nothing yet';
       latest.dataset.evidence = 'unknown';
       byId('lastHopEvidence').textContent = 'NO PACKETS YET';
       byId('lastHopValue').textContent = 'Awaiting receiver data';
@@ -4753,6 +4777,9 @@ if (sessionManagerPanel) {
       ? evidence.replace(/^Likely last hop:\s*/, '') :
       category === 'advert'
         ? evidence.replace(/^Advertisement \(unverified\):\s*/, '') : evidence;
+    byId('lastHeard').dataset.heard = String(category === 'likely');
+    byId('lastHeardName').textContent = category === 'ambiguous' ? 'Could be several repeaters' :
+      category === 'unknown' ? 'Unknown repeater' : byId('lastHopValue').textContent;
     byId('lastHopMeta').textContent = `${first[1] || '—'} · SNR ${first[2] || '—'} · GPS ${first[3] || '—'}`;
     if (reading) box.scrollTop = box.scrollHeight - fromBottom;
   };
@@ -4768,8 +4795,9 @@ if (sessionManagerPanel) {
   for (const id of ['sessionStatus','savedPackets']) {
     new MutationObserver(updateSurvey).observe(byId(id),{childList:true,characterData:true,subtree:true});
   }
-  byId('activeStat').addEventListener('click',()=>{byId('activePanel').open=true;switchTab('repeatersView');});
-  byId('inspectRepeaters').addEventListener('click',()=>switchTab('repeatersView'));
+  for (const [id, page] of [['lastHeard','hopsPackets'],['activeLine','hopsChecks'],['activeStat','hopsChecks']]) {
+    byId(id).addEventListener('click',()=>{showHopsPage(page);switchTab('repeatersView');});
+  }
   if ('ResizeObserver' in window) {
     let frame = 0;
     new ResizeObserver(() => {
@@ -4777,7 +4805,7 @@ if (sessionManagerPanel) {
       frame = requestAnimationFrame(() => {
         if (map && byId('mapView').classList.contains('active')) { sizeTurnedMap(); map.invalidateSize({pan:turned}); }
       });
-    }).observe(byId('mapView'));
+    }).observe(byId('mapFrame'));
   }
   syncCounts();redraw();updateSurvey();
 })();
