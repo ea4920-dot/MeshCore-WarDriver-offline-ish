@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.7.9.0-dev.13 — 2026-12-31 (one-screen map page)
+
+### Added
+- Full screen button for the map, under the N. Only the numbers stay, and recording carries on.
+
+### Changed
+- The map page no longer scrolls. It has the map, packets, heard you, SNR, GPS, the last repeater heard, the last active check, and the buttons at the bottom.
+- Hops has three full-height lists: Packets, Checks and Repeaters.
+- Connection, upload, survey and packet diagnostics moved to Settings. A line over the map appears only when something needs you.
+- A chosen repeater shows as "Showing ... only" on the map, with ✕ to clear it.
+
+### Removed
+- The "Likely only" reception filter.
+
 ## v0.7.9.0-dev.12 — 2026-12-31 (turning map)
 
 ### Added
