@@ -33,6 +33,7 @@ function harness({storage = {}, on = true} = {}) {
     log: message => logs.push(message),
     readLocalStorage: key => storage[key] ?? null,
     writeLocalStorage: (key, value) => { storage[key] = value; return true; },
+    repeaterPrefixIndexes: new Map([[8, new Map()]]),
     signed8: v => v >= 128 ? v - 256 : v,
     setTimeout: (fn, ms) => { timers.push({fn, ms}); return timers.length; },
     clearTimeout: id => { if (timers[id - 1]) timers[id - 1].cancelled = true; },
@@ -121,6 +122,35 @@ test("a reply says who heard us and how well, once per repeater", async () => {
     tag: "01020304", timestamp: "2026-12-31T12:00:00.000Z",
     lat: 51.56, lon: -1.78, accuracy_m: 5,
     replies: [{key_prefix: KEY, uplink_snr: -2.5, snr: -3.25, rssi: -101}]}}]);
+});
+
+test("the result names the repeater that heard us best", async () => {
+  const h = harness();
+  await h.ask();
+  h.api.handleActiveReply(reply(), -54, 12.25);
+  h.runTimers();
+  // Not in this phone's list: show the start of its ID, as the map does.
+  assert.equal(h.elements.activeStatus.textContent, "A1B2C3D4 heard you");
+
+  const two = harness();
+  two.context.repeaterPrefixIndexes.get(8).set(KEY, [{key: KEY, name: "Hill"}]);
+  await two.ask();
+  const weaker = reply(undefined, 0xf6);
+  weaker[8] = 0xff;
+  two.api.handleActiveReply(weaker, -110, -5);
+  two.api.handleActiveReply(reply(), -54, 12.25);
+  two.runTimers();
+  assert.equal(two.elements.activeStatus.textContent, "Hill + 1 more heard you");
+});
+
+test("a reply is labelled as one, even from a repeater not in the list", () => {
+  const context = {repeaterDirectory: new Map()};
+  runInNewContext(extract("function routeLabel(", "\nfunction drawPacket(") +
+    "\nthis.routeLabel = routeLabel;", context);
+  assert.equal(context.routeLabel({evidence_class: "unknown", route_type: 2, route_hops: [],
+    last_hop_hash: KEY}), "Unknown: reply from repeater A1B2C3D4, not in your list");
+  assert.match(context.routeLabel({evidence_class: "unknown", route_type: 2, route_hops: [],
+    last_hop_hash: null}), /direct route path/);
 });
 
 test("nobody answering in the full wait is saved as no answer", async () => {

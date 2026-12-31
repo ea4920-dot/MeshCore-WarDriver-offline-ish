@@ -3,7 +3,7 @@
 ## v0.7.9.0-dev.9 — 2026-12-31 (active mode)
 
 ### Added
-- **Active** button, off by default. While recording it asks nearby repeaters which of them can hear you, at most once a minute and only after moving 100 m, and shows how many answered.
+- **Active** button, off by default. While recording it asks nearby repeaters which of them can hear you, at most once a minute and only after moving 100 m, and shows which one heard you best and how many others did.
 - Results are saved with the recording and uploaded with it, for the map's two-way checks.
 - A repeater's reply names it exactly, from a longer ID than ordinary packets carry.
 

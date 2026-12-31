@@ -1562,6 +1562,10 @@ function routeLabel(point) {
     return `Ambiguous last hop ${point.last_hop_hash || ""}: ${shown.join(", ")}` +
       (more > 0 ? ` +${more} more` : "");
   }
+  // Only a discovery reply carries an ID this long.
+  if (point.last_hop_hash?.length === 16) {
+    return `Unknown: reply from repeater ${point.last_hop_hash.slice(0, 8).toUpperCase()}, not in your list`;
+  }
   if ([2, 3].includes(point.route_type)) {
     return "Unknown: direct route path is remaining hops, not prior transmitter";
   }
@@ -1816,6 +1820,12 @@ function handleActiveReply(radioBytes, rssi, snr) {
   replies.push({key_prefix: reply.keyPrefix, uplink_snr: reply.uplinkSnr, snr, rssi});
 }
 
+// The repeater that heard us best, by name, or the start of its ID if not listed.
+function activeReplyName(replies) {
+  const best = replies.reduce((a, b) => b.uplink_snr > a.uplink_snr ? b : a).key_prefix;
+  return repeaterPrefixIndexes.get(8)?.get(best)?.[0]?.name || best.slice(0, 8).toUpperCase();
+}
+
 // "Nobody answered" is saved only when the radio confirmed sending and the whole
 // wait went by with it connected. Otherwise silence says nothing about the place.
 function finishActiveProbe({interrupted = false} = {}) {
@@ -1831,7 +1841,8 @@ function finishActiveProbe({interrupted = false} = {}) {
   activeAsked++;
   if (heardBy) activeAnswered++;
   showActiveStatus(!heardBy ? "No answer here" :
-    heardBy === 1 ? "1 repeater heard you" : heardBy + " repeaters heard you");
+    activeReplyName(probe.point.replies) +
+    (heardBy > 1 ? ` + ${heardBy - 1} more` : "") + " heard you");
   void enqueueRecordingObservation("probe", probe.point);
 }
 
