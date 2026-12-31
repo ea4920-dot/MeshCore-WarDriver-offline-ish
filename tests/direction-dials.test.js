@@ -11,9 +11,10 @@ const end = html.indexOf("/* GPS */", start);
 assert.ok(start > 0 && end > start, "Directions block missing");
 const distance = html.slice(html.indexOf("function distanceKm("), html.indexOf("const REPEATER_SYNC_URL"));
 
-function harness(repeaters = []) {
+function harness(repeaters = [], turning = false) {
   const elements = {};
-  const element = () => ({textContent: "", hidden: true, dataset: {}, style: {}, attributes: {},
+  const element = () => ({textContent: "", hidden: true, dataset: {}, attributes: {}, clientWidth: 300, clientHeight: 400,
+    style: {setProperty(k, v) { this[k] = v; }},
     setAttribute(k, v) { this.attributes[k] = v; }});
   const drawn = {}, listeners = {};
   const layer = (kind, extra) => ({...extra, addTo() { drawn[kind] = this; return this; }, remove() { delete drawn[kind]; }});
@@ -23,14 +24,17 @@ function harness(repeaters = []) {
     polyline: ends => ({ends, setLatLngs(v) { this.ends = v; return this; }, setStyle(v) { this.style = v; return this; }}),
     featureGroup: lines => layer("line", {lines, eachLayer(f) { lines.forEach(f); }})};
   const clock = {now: 1e12};
-  const context = {Math, Number, Infinity, Set, Map, L, map: {}, Date: {now: () => clock.now},
+  const context = {Math, Number, Infinity, Set, Map, L, follow: true, stored: {}, readLocalStorage: key => key === "wardriver_turn_map" && turning ? "true" : null,
+    map: {options: {}, dragging: {on: true, enable() { this.on = true; }, disable() { this.on = false; }},
+      invalidateSize() {}, setView() {}, getZoom: () => 15}, Date: {now: () => clock.now},
     addEventListener: (type, f) => { listeners[type] = f; }, removeEventListener: type => { delete listeners[type]; },
     $: id => (elements[id] ||= element()),
     repeaterDirectory: new Map(repeaters.map(r => [r.key, r])),
     fix: null, fresh: true, hasFreshGPSFix: () => context.fresh};
   runInNewContext(distance.slice(0, distance.indexOf("\n}\n") + 3) + html.slice(start, end) + `
     this.api = {bearingDegrees, updateTravelHeading, nearestRepeater, distanceLabel, turnTo,
-      renderDials, heardThisRecording, headingFromPhone, facingHeading, heading: () => travelHeading};`, context);
+      renderDials, heardThisRecording, headingFromPhone, facingHeading, turnedPoint, updateTurn,
+      open(value) { repeaterOpen = value; updateTurn(); }, heading: () => travelHeading};`, context);
   return {context, api: context.api, elements, drawn, listeners, clock};
 }
 const at = (lat, lon, extra) => ({lat, lon, accuracy: 5, speed: null, heading: null, ...extra});
@@ -155,4 +159,49 @@ test("the label says what it is waiting for, and fades when the fix is old", () 
   assert.equal(h.elements.nearestName.textContent, "No repeater list yet");
   assert.equal(h.elements.dials.dataset.stale, "true");
   assert.equal(h.drawn.line, undefined);
+});
+
+test("the turning map puts the way you are going up, and stays north up otherwise", () => {
+  const plain = harness();
+  plain.context.fix = at(51.5, -1.8, {speed: 12, heading: 90});
+  plain.api.updateTravelHeading(plain.context.fix);
+  plain.api.renderDials();
+  assert.equal(plain.elements.map.style["--turn"], "0deg", "off by default");
+  assert.equal(plain.context.map.dragging.on, true);
+
+  const h = harness([], true), turn = () => h.elements.map.style["--turn"];
+  h.api.renderDials();
+  assert.equal(turn(), "0deg", "no place yet");
+  const drive = heading => {
+    h.context.fix = at(51.5, -1.8, {speed: 12, heading});
+    h.api.updateTravelHeading(h.context.fix);
+    h.api.renderDials();
+  };
+  drive(90);
+  assert.equal(turn(), "-90deg");
+  assert.equal(h.elements.compass.style.transform, "rotate(-90deg)", "N swings to the left");
+  assert.equal(h.elements.mapFrame.dataset.turned, "true");
+  assert.equal(h.elements.map.style["--span"], "500px", "covers the corners at any angle");
+  assert.equal(h.context.map.dragging.on, false);
+  drive(92);
+  assert.equal(turn(), "-90deg", "trembling is ignored");
+  drive(350);
+  assert.equal(turn(), "10deg", "the short way round");
+  h.api.open(true);
+  assert.deepEqual([turn(), h.elements.mapFrame.dataset.turned, h.context.map.dragging.on], ["0deg", "false", true]);
+  h.api.open(false);
+  assert.equal(turn(), "10deg");
+  h.context.follow = false;
+  h.api.updateTurn();
+  assert.equal(turn(), "0deg");
+});
+
+test("a tap on the turned map lands on what is under the finger", () => {
+  const {turnedPoint} = harness().api;
+  const frame = {left: 0, top: 50, width: 300, height: 400}, size = {x: 500, y: 500};
+  const land = (x, y, angle) => turnedPoint(x, y, frame, size, angle).map(v => Math.round(v)).join();
+  assert.equal(land(150, 250, -90), "250,250", "the middle stays put");
+  // Heading east: the top of the screen is east, which is right on the map.
+  assert.equal(land(150, 150, -90), "350,250");
+  assert.equal(land(150, 150, 0), "250,150");
 });

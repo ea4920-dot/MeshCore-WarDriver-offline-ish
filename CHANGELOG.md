@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.9.0-dev.12 — 2026-12-31 (turning map)
+
+### Added
+- **N** button under the zoom buttons: turns the map so the way you are going is up, with repeater tags kept upright. Off by default, remembered on the phone. The N shows where north is; the fixed N in the label is gone.
+
 ## v0.7.9.0-dev.11 — 2026-12-31 (directions on the map)
 
 ### Changed
