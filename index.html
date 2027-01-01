@@ -7,7 +7,11 @@
 <meta name="theme-color" content="#0b0c12">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -9 64 64%22%3E%3Cstyle%3E.d%7Bfill:%23f5f5fa%7D@media (prefers-color-scheme:light)%7B.d%7Bfill:%230b0c12%7D%7D%3C/style%3E%3Cg fill=%22none%22 stroke-width=%224.6%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z%22 stroke=%22%238b5cf6%22/%3E%3Cpath d=%22M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z%22 stroke=%22%23ff7a3d%22/%3E%3C/g%3E%3Ccircle class=%22d%22 cx=%2232.04%22 cy=%2217.74%22 r=%226%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>kingnode wardriver v0.7.9.0-dev.13</title>
+<script>
+// Before anything is drawn, so a light page never flashes dark. Dark unless light was chosen.
+try { if (localStorage.getItem("wardriver_theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}
+</script>
+<title>kingnode wardriver v0.7.9.0-dev.14</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -15,7 +19,10 @@
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
-:root{color-scheme:dark;--accent:#c084fc;--grad:linear-gradient(83deg,#8b5cf6 0%,#e2489c 50%,#ff7a3d 100%);--grad-glow:0 6px 22px -8px #e2489c99;--canvas:#0b0c12;--surface:#12131c;--control:#1a1c28;--hover:#232535;--border:#262838;--focus:#3d4058;--text:#f5f5fa;--muted:#a8abbf;--signal:#4ade80;--ink:#ffffff;--cyan:#c084fc;--amber:#fbbf24;--red:#EF4444;--mono:'JetBrains Mono',ui-monospace,monospace;--ui:'Inter',system-ui,sans-serif;--header:48px;--inspector:400px;--shadow:0 8px 24px rgba(0,0,0,.65)}
+:root{color-scheme:dark;--accent:#c084fc;--grad:linear-gradient(83deg,#8b5cf6 0%,#e2489c 50%,#ff7a3d 100%);--grad-glow:0 6px 22px -8px #e2489c99;--canvas:#0b0c12;--surface:#12131c;--control:#1a1c28;--hover:#232535;--border:#262838;--focus:#3d4058;--text:#f5f5fa;--muted:#a8abbf;--signal:#4ade80;--ink:#ffffff;--cyan:#c084fc;--amber:#fbbf24;--red:#EF4444;--mono:'JetBrains Mono',ui-monospace,monospace;--ui:'Inter',system-ui,sans-serif;--header:48px;--inspector:400px;--shadow:0 8px 24px rgba(0,0,0,.65);--glass:rgba(18,21,27,.88);--ok-line:#2f6b47}
+:root[data-theme='light']{color-scheme:light;--accent:#7c3aed;--canvas:#f3f3f8;--surface:#ffffff;--control:#ececf3;--hover:#dfe0ea;--border:#d0d2df;--focus:#9a9db4;--text:#14151f;--muted:#565a70;--signal:#15803d;--cyan:#7c3aed;--amber:#a84d06;--red:#c81e1e;--shadow:0 4px 14px rgba(20,21,31,.22);--glass:rgba(255,255,255,.92);--ok-line:#86c79d}
+/* The same map pictures, turned dark on the phone, so saved ones work offline in both */
+:root:not([data-theme='light']) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.88) saturate(.55)}
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;height:100dvh;margin:0;overflow:hidden}
 body{display:flex;flex-direction:column;background:var(--canvas);color:var(--text);font:400 13px/1.4 var(--ui)}
@@ -50,7 +57,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .command-right #connect{height:30px;max-width:132px;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 .pill{display:inline-flex;align-items:center;gap:6px;max-width:160px;min-width:0;padding:4px 8px;border:1px solid var(--border);border-radius:8px;color:var(--muted);font:500 10px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--amber)}
-.pill.ok{color:var(--signal);border-color:#2f6b47}.pill.ok::before{background:var(--signal)}
+.pill.ok{color:var(--signal);border-color:var(--ok-line)}.pill.ok::before{background:var(--signal)}
 .wrap{flex:1 1 0;min-width:0;min-height:0;width:100%;overflow:hidden}
 .view{display:none;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
 .view.active{display:flex}
@@ -63,7 +70,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 #mapFrame[data-turned='true'] .rp-tag{transform:translate(-50%,-50%) rotate(calc(-1*var(--turn)))}
 #mapFrame[data-turned='true'] .rp-cluster{transform:rotate(calc(-1*var(--turn)))}
 #mapFrame[data-turned='true'] :is(#map,.rp-tag,.rp-cluster,.facing){transition:transform .5s linear}
-#turnMap,#fullMap{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}#fullMap svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#turnMap,#fullMap,#themeBtn{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}:is(#fullMap,#themeBtn) svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #turnMap svg{display:block;width:26px;height:26px;transition:transform .5s linear}#turnMap path{fill:var(--red)}#turnMap[aria-pressed='true'] path{fill:#fff}#turnMap text{fill:var(--text);font:700 11px var(--ui);text-anchor:middle}
 .leaflet-container{position:relative;overflow:hidden;background:var(--canvas);outline:0;font-family:var(--ui)}
 /* Safari / Bluetooth-bridge Leaflet positioning fallback */
@@ -74,11 +81,11 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .leaflet-control-container{position:absolute;inset:0;z-index:1000;pointer-events:none;font:12px/1.5 var(--ui)}
 .leaflet-control-zoom{border:1px solid var(--border)!important;box-shadow:none!important}
 .leaflet-control-zoom a{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
-.leaflet-control-attribution{padding:0 5px;background:rgba(18,21,27,.9)!important;color:var(--muted)!important;font-size:10px}
+.leaflet-control-attribution{padding:0 5px;background:var(--glass)!important;color:var(--muted)!important;font-size:10px}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text)}
 .leaflet-popup-content-wrapper{border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow)}
 /* Map label: the nearest repeater. The directions are drawn on the map. */
-.dials{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:8px 8px 0 0;padding:0 10px;background:rgba(18,21,27,.88);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.dials{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:8px 8px 0 0;padding:0 10px;background:var(--glass);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
 .dials[data-stale='true']{opacity:.55}
 #nearestRepeater{position:relative;display:flex;align-items:center;gap:6px;height:26px;min-height:0;min-width:0;padding:0;background:none;border:0;font-size:12px;font-weight:600;white-space:nowrap}
 #nearestRepeater:disabled{opacity:1;color:var(--muted);cursor:default}
@@ -101,8 +108,8 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .glance i,.active-check i{flex:none;width:8px;height:8px;border:1.5px solid var(--muted);border-radius:50%}.glance[data-heard='true'] i,.active-check[data-heard='true'] i{background:var(--amber);border-color:var(--amber)}
 /* Over the map, so appearing and going does not move anything */
 #attention{grid-column:1;grid-row:1;align-self:end;justify-self:center;z-index:850;height:auto;min-height:34px;max-width:calc(100% - 16px);margin:0 8px 24px;padding:7px 14px;overflow:hidden;text-overflow:ellipsis;background:#742D33;border-color:#A34147;border-radius:17px;color:#FFE9E9;font-size:12px;font-weight:600;box-shadow:var(--shadow)}
-#attention[data-kind='upload']{background:rgba(18,21,27,.94);border-color:var(--amber);color:var(--amber)}#attention:disabled{opacity:1;cursor:default}
-#mapFilterRow{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:44px 8px 0 0;padding:0 0 0 10px;background:rgba(18,21,27,.88);border:1px solid var(--accent);border-radius:14px;color:var(--muted);font-size:11px}
+#attention[data-kind='upload']{background:var(--glass);border-color:var(--amber);color:var(--amber)}#attention:disabled{opacity:1;cursor:default}
+#mapFilterRow{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:44px 8px 0 0;padding:0 0 0 10px;background:var(--glass);border:1px solid var(--accent);border-radius:14px;color:var(--muted);font-size:11px}
 #mapFilterRow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mapSelectedRepeater{color:var(--text)}
 #clearSelectedRepeater{position:relative;flex:none;width:32px;height:26px;padding:0;background:none;border:0}#clearSelectedRepeater::after{content:"";position:absolute;inset:-9px -8px}
 /* Hops: one list at a time, using the whole height */
@@ -223,13 +230,23 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
  .record-actions{margin-top:auto;grid-template-columns:repeat(2,minmax(0,1fr))}#recordBtn{grid-column:1/-1}#follow,#activeBtn{height:36px}
  #repeatersView>.panel{overflow-y:auto}
 }
-/* Full screen: the map and the numbers, nothing else */
+/* Full screen: the map, the numbers and recent packets */
 body[data-full='true'] :is(header,.glance,.record-actions){display:none}
 body[data-full='true'] #mapView.active{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
 body[data-full='true'] .drive-panel{grid-column:1;grid-row:2;max-width:none;border-left:0;padding-bottom:env(safe-area-inset-bottom)}
+/* Recent packets: a fixed height, so the map does not jump as they arrive */
+#fullPackets{--rows:4;display:none;height:calc(var(--rows)*25px + 6px);padding:3px 12px;overflow:hidden}
+body[data-full='true'] #fullPackets{display:block}
+.full-packet{display:flex;align-items:center;gap:8px;height:25px;font-size:12px;white-space:nowrap}
+.full-packet time{flex:none;color:var(--muted);font:500 11px var(--mono)}
+.full-packet span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.full-packet b{flex:none;color:var(--cyan);font:500 11px var(--mono)}
+.full-packet[data-evidence='likely'] span{color:var(--amber)}
+.full-packet:is([data-evidence='ambiguous'],[data-evidence='unknown']) span{color:var(--muted);font-weight:400}
+@media(max-height:460px) and (orientation:landscape){#fullPackets{--rows:2}}
 /* Repeater short-ID tags and zoomed-out groups (same look as kingnode map) */
 .rp-tag{position:absolute;transform:translate(-50%,-50%);display:inline-block;padding:3px 7px;border-radius:9px;border:2px solid var(--canvas);background:var(--amber);color:var(--canvas);font:700 12px/1.1 var(--mono);letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
-.rp-tag--directory{background:rgba(18,19,28,.78);border-color:rgba(251,191,36,.55);color:var(--muted);font-weight:500;box-shadow:none}
+.rp-tag--directory{background:var(--glass);border-color:rgba(251,191,36,.55);color:var(--muted);font-weight:500;box-shadow:none}
 .rp-tag--selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 1px 6px rgba(0,0,0,.5)}
 .rp-cluster{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:50%;background:var(--control);border:3px solid #e2489c;color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer}
 .rp-cluster b{font:700 13px/1 var(--mono)}
@@ -240,7 +257,7 @@ body[data-full='true'] .drive-panel{grid-column:1;grid-row:2;max-width:none;bord
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.13</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.14</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -250,6 +267,7 @@ body[data-full='true'] .drive-panel{grid-column:1;grid-row:2;max-width:none;bord
     <div id="map" aria-label="Map of recorded receptions"></div>
     <button id="turnMap" type="button" aria-pressed="false" aria-label="Turn the map the way you are going" title="Turn the map the way you are going"><svg id="compass" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l5 8H8z"/><text x="13" y="21">N</text></svg></button>
     <button id="fullMap" type="button" aria-pressed="false" aria-label="Full screen map" title="Full screen map"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="fullMapIcon" d="M7 2H2v5M13 2h5v5M7 18H2v-5M13 18h5v-5"/></svg></button>
+    <button id="themeBtn" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="themeIcon" d=""/></svg></button>
   </div>
   <div id="dials" class="dials" aria-label="Directions">
     <button id="nearestRepeater" type="button" data-heard="false" disabled><i id="nearestHeard"></i><span id="nearestName">Waiting for GPS</span><b id="nearestDistance"></b></button>
@@ -265,6 +283,7 @@ body[data-full='true'] .drive-panel{grid-column:1;grid-row:2;max-width:none;bord
     </div>
     <button id="lastHeard" class="glance" type="button" data-heard="false"><i></i><small>Last heard</small><span id="lastHeardName">Nothing yet</span><b id="rssi">--</b></button>
     <button id="activeLine" class="glance" type="button" data-heard="false"><i></i><small>Last check</small><span id="activeStatus" role="status" aria-live="polite">Active is off</span></button>
+    <div id="fullPackets" role="region" aria-label="Recent packets, newest first"></div>
     <div class="record-actions"><button id="recordBtn" type="button" aria-pressed="false">Start Recording</button><button id="activeBtn" class="secondary" type="button" aria-pressed="false" title="While recording, ask nearby repeaters which of them can hear you">Active: Off</button><button id="follow" class="secondary" type="button">Follow GPS: On</button></div>
   </aside>
 </section>
@@ -459,7 +478,7 @@ body[data-full='true'] .drive-panel{grid-column:1;grid-row:2;max-width:none;bord
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.13";
+const APP_VERSION = "v0.7.9.0-dev.14";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -2512,7 +2531,7 @@ function setUpTurningMap() {
   const controls = map.getContainer().querySelector(".leaflet-control-container");
   if (map.getContainer().classList.contains("leaflet-touch")) frame.classList.add("leaflet-touch");
   frame.append(controls);
-  for (const element of [button, $("fullMap")]) {
+  for (const element of [button, $("fullMap"), $("themeBtn")]) {
     const control = L.control({position: "topleft"});
     control.onAdd = () => element;
     control.addTo(map);
@@ -4542,10 +4561,11 @@ void registerOfflineApp();
 
 /* Screen wake lock */
 
-// Keeps the screen on while recording or waiting for GPS to start recording.
+// Keeps the screen on in full screen, while recording, and while waiting for GPS to start recording.
 function wakeLockWanted() {
-  return recording || recordingStartPending;
+  return recording || recordingStartPending || document.body.dataset.full === "true";
 }
+let wakeLockFailing = false;
 function updateWakeLockStatus(text) {
   const status=$("wakeLockStatus");
   if (status) status.textContent=text;
@@ -4559,6 +4579,7 @@ async function updateWakeLock() {
     if (wakeLock || wakeLockRequest || document.visibilityState!=="visible") return;
     wakeLockRequest=navigator.wakeLock.request("screen").then(lock=>{
       wakeLock=lock;
+      wakeLockFailing = false;
       updateWakeLockStatus("Screen kept on");
       lock.addEventListener("release",()=>{
         if (wakeLock===lock) wakeLock=null;
@@ -4567,7 +4588,8 @@ async function updateWakeLock() {
       if (!wakeLockWanted()) void lock.release();
     }).catch(error=>{
       updateWakeLockStatus("Unavailable - keep the screen on manually");
-      log("Screen wake lock failed: "+error.message);
+      if (!wakeLockFailing) log("Screen wake lock failed: "+error.message);
+      wakeLockFailing = true;
     }).finally(()=>{wakeLockRequest=null;});
   } else if (wakeLock) {
     const lock=wakeLock;
@@ -4576,6 +4598,9 @@ async function updateWakeLock() {
     updateWakeLockStatus("Off");
   }
 }
+
+// Phones can drop it while the page is still open, for example on low battery. Ask again.
+setInterval(()=>{ if (wakeLockWanted()) void updateWakeLock(); }, 10000);
 
 document.addEventListener("visibilitychange",()=>{
   restGPS();
@@ -4619,12 +4644,34 @@ function setFullMap(on) {
   $("fullMapIcon").setAttribute("d", on ? "M2 7h5V2M18 7h-5V2M2 13h5v5M18 13h-5v5" : "M7 2H2v5M13 2h5v5M7 18H2v-5M13 18h5v-5");
   if (on) document.documentElement.requestFullscreen?.({navigationUI: "hide"})?.catch(() => {});
   else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  void updateWakeLock();
 }
 $("fullMap").onclick = () => setFullMap(document.body.dataset.full !== "true");
 // Leaving with the phone's back gesture brings the buttons back too.
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement && document.body.dataset.full === "true") setFullMap(false);
 });
+
+/* Dark and light */
+
+function setTheme(theme) {
+  const light = theme === "light";
+  if (light) document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+  const label = light ? "Switch to dark mode" : "Switch to light mode";
+  $("themeBtn").setAttribute("aria-label", label);
+  $("themeBtn").title = label;
+  // The button shows what you get: a sun in the dark, a moon in the light.
+  $("themeIcon").setAttribute("d", light ? "M17 12A7.5 7.5 0 018 3a7.5 7.5 0 109 9z"
+    : "M10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM10 1v1.5M10 17.5V19M1 10h1.5M17.5 10H19M3.6 3.6l1.1 1.1M15.3 15.3l1.1 1.1M3.6 16.4l1.1-1.1M15.3 4.7l1.1-1.1");
+  document.querySelector('meta[name="theme-color"]').content = light ? "#ffffff" : "#0b0c12";
+}
+setTheme(document.documentElement.dataset.theme);
+$("themeBtn").onclick = () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  writeLocalStorage("wardriver_theme", theme);
+  setTheme(theme);
+};
 
 function showHopsPage(pageId) {
   document.querySelectorAll("[data-hops]").forEach(button => {
@@ -4726,12 +4773,37 @@ if (sessionManagerPanel) {
       ['liveUnknown','unknownEvidenceCount']
     ]) byId(target).textContent = byId(source).textContent;
   };
+  const categoryOf = evidence => evidence.startsWith('Advertisement (unverified):') ? 'advert' :
+    evidence.startsWith('Likely last hop:') ? 'likely' :
+    evidence.startsWith('Ambiguous last hop') ? 'ambiguous' : 'unknown';
+  const shortName = evidence => ({
+    likely: evidence.replace(/^Likely last hop:\s*/, ''),
+    advert: evidence.replace(/^Advertisement \(unverified\):\s*/, ''),
+    ambiguous: 'Could be several repeaters',
+    unknown: 'Unknown repeater'
+  })[categoryOf(evidence)];
+  const redrawFullPackets = packets => {
+    byId('fullPackets').replaceChildren(...(packets.length ? packets.slice(0, 4) : [null]).map(packet => {
+      const [time = '', rssi = '', snr = '', , evidence = 'Unknown'] = packet
+        ? Array.from(packet.cells, cell => cell.textContent.trim()) : [];
+      const line = document.createElement('div');
+      line.className = 'full-packet';
+      line.dataset.evidence = packet ? categoryOf(evidence) : 'unknown';
+      const when = document.createElement('time'); when.textContent = time;
+      const who = document.createElement('span'); who.textContent = packet ? shortName(evidence) : 'No packets yet';
+      const signal = document.createElement('b');
+      signal.textContent = packet ? `${rssi} · ${Number.isFinite(parseFloat(snr)) ? parseFloat(snr).toFixed(1) + ' dB' : '--'}` : '';
+      line.append(when, who, signal);
+      return line;
+    }));
+  };
   const redraw = () => {
     const packets = Array.from(rows.querySelectorAll('tr'));
     // Keep an older packet in place while someone is reading it.
     const box = byId('packetEvidenceScroll');
     const reading = box.scrollTop > 0;
     const fromBottom = box.scrollHeight - box.scrollTop;
+    redrawFullPackets(packets);
     recent.replaceChildren();
     recent.hidden = packets.length < 2;
     byId('lastHeard').dataset.heard = 'false';
@@ -4746,9 +4818,7 @@ if (sessionManagerPanel) {
     for (const packet of packets.slice(1)) {
       const values = Array.from(packet.cells, cell => cell.textContent.trim());
       const [time = '—', rssi = '—', snr = '—', gps = '—', evidence = 'Unknown'] = values;
-      const category = evidence.startsWith('Advertisement (unverified):') ? 'advert' :
-        evidence.startsWith('Likely last hop:') ? 'likely' :
-        evidence.startsWith('Ambiguous last hop') ? 'ambiguous' : 'unknown';
+      const category = categoryOf(evidence);
       const item = document.createElement('div');
       item.className = 'packet-item';
       item.dataset.evidence = category;
@@ -4766,9 +4836,7 @@ if (sessionManagerPanel) {
     }
     const first = Array.from(packets[0].cells, cell => cell.textContent.trim());
     const evidence = first[4] || 'Unknown';
-    const category = evidence.startsWith('Advertisement (unverified):') ? 'advert' :
-      evidence.startsWith('Likely last hop:') ? 'likely' :
-      evidence.startsWith('Ambiguous last hop') ? 'ambiguous' : 'unknown';
+    const category = categoryOf(evidence);
     latest.dataset.evidence = category;
     byId('lastHopEvidence').textContent = category === 'likely' ? 'LIKELY FLOOD LAST-HOP' :
       category === 'ambiguous' ? 'AMBIGUOUS ROUTE HASH' :
@@ -4778,8 +4846,7 @@ if (sessionManagerPanel) {
       category === 'advert'
         ? evidence.replace(/^Advertisement \(unverified\):\s*/, '') : evidence;
     byId('lastHeard').dataset.heard = String(category === 'likely');
-    byId('lastHeardName').textContent = category === 'ambiguous' ? 'Could be several repeaters' :
-      category === 'unknown' ? 'Unknown repeater' : byId('lastHopValue').textContent;
+    byId('lastHeardName').textContent = shortName(evidence);
     byId('lastHopMeta').textContent = `${first[1] || '—'} · SNR ${first[2] || '—'} · GPS ${first[3] || '—'}`;
     if (reading) box.scrollTop = box.scrollHeight - fromBottom;
   };

@@ -70,12 +70,12 @@ test('packet evidence is one scrolling list, with no separate live notifications
   assert.doesNotMatch(html,/Recent receptions|live notifications/i);
 });
 test('full screen keeps the numbers, works without browser support, and any way out restores the buttons',()=>{
-  const start=html.indexOf('function setFullMap('),end=html.indexOf('\nfunction showHopsPage(',start);
-  const elements={},listeners={},calls=[];
+  const start=html.indexOf('function setFullMap('),end=html.indexOf('\n/* Dark and light */',start);
+  const elements={},listeners={},calls=[],awake=[];
   const document={body:{dataset:{}},documentElement:{},fullscreenElement:null,addEventListener:(k,f)=>{listeners[k]=f;},
     exitFullscreen:async()=>{calls.push('exit');document.fullscreenElement=null;}};
   const $=id=>elements[id]||={attributes:{},setAttribute(k,v){this.attributes[k]=v;}};
-  require('node:vm').runInNewContext(html.slice(start,end),{document,$,String});
+  require('node:vm').runInNewContext(html.slice(start,end),{document,$,String,updateWakeLock:()=>awake.push(document.body.dataset.full)});
   const tap=()=>elements.fullMap.onclick(),full=()=>document.body.dataset.full;
   tap();assert.equal(full(),'true','no browser support, as on an iPhone');
   tap();assert.equal(full(),'false');assert.deepEqual(calls,[]);
@@ -83,6 +83,19 @@ test('full screen keeps the numbers, works without browser support, and any way 
   tap();assert.equal(full(),'true');
   document.fullscreenElement=null;listeners.fullscreenchange();
   assert.equal(full(),'false','back gesture');
+  assert.deepEqual(awake,['true','false','true','false'],'keep-awake is checked on every way in and out');
   tap();tap();assert.equal(full(),'false');assert.deepEqual(calls,['exit']);
   assert.match(css,/body\[data-full='true'\] :is\(header,\.glance,\.record-actions\)\{display:none\}/);
+});
+test('the screen is kept on in full screen or while recording, and asked for again if the phone drops it',async()=>{
+  const start=html.indexOf('function wakeLockWanted('),end=html.indexOf('\n// Phones can drop it',start);
+  const document={body:{dataset:{}},visibilityState:'visible'},locks=[];
+  const navigator={wakeLock:{request:async()=>{const lock={on:true,addEventListener:(k,f)=>{lock.drop=()=>{lock.on=false;f();};},release:async()=>lock.drop()};locks.push(lock);return lock;}}};
+  const app=require('node:vm').runInNewContext(`let recording=false,recordingStartPending=false,wakeLock=null,wakeLockRequest=null;${html.slice(start,end)};({check:updateWakeLock,record:on=>{recording=on;}})`,{document,navigator,$:()=>null,log(){}});
+  const check=async()=>{await app.check();await new Promise(setImmediate);return locks.filter(l=>l.on).length;};
+  assert.equal(await check(),0);
+  document.body.dataset.full='true';assert.equal(await check(),1,'full screen, not recording');
+  locks[0].drop();assert.equal(await check(),1,'asked for again');
+  app.record(true);document.body.dataset.full='false';assert.equal(await check(),1,'still recording');
+  app.record(false);assert.equal(await check(),0);
 });
