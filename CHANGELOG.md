@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.9.0-dev.14 — 2027-01-01 (dark map, light mode, packets in full screen)
+
+### Added
+- The map is dark too. A button under the full screen button switches the whole app between dark and light. Dark is the default and the choice is remembered on the phone.
+- Full screen shows the latest four packets (two with the phone sideways).
+
+### Fixed
+- Full screen keeps the screen on even when not recording. If the phone drops the keep-awake, the app asks for it again within 10 seconds.
+
 ## v0.7.9.0-dev.13 — 2026-12-31 (one-screen map page)
 
 ### Added
