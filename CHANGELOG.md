@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.7.9.0-dev.15 — 2027-01-01 (floating Picture-in-Picture window)
+
+### Added
+- Floating Picture-in-Picture window button under the dark/light button on supported browsers (Android Brave, Android Chrome and desktop Chromium). Tap to pop WarDriver into a floating overlay so you can switch to other apps while it stays visible and running.
+- **Settings → Floating window** lets you choose between **Mini radar** (live radar with repeaters, RSSI dots and status strip) and **Telemetry** (large-print status, packets, Heard you, RSSI, SNR, last heard and nearest repeater). Choice is remembered on the phone and updates live.
+- Floating window status row in **Settings → Diagnostics**.
+
+### Changed
+- GPS stays active while the floating window is open even when the browser tab is hidden.
+
 ## v0.7.9.0-dev.14 — 2027-01-01 (dark map, light mode, packets in full screen)
 
 ### Added

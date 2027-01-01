@@ -4,7 +4,7 @@ Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it re
 
 **GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.14` (directions on the map and active mode, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.15` (directions on the map, active mode and floating window, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -27,6 +27,14 @@ There is no driving/walking/cycling mode selector. For consistent surveys, use t
 One screen that does not scroll: the map, four numbers, the last repeater heard, the last active check, and the buttons. Tap either "Last" line for its full list in **Hops**. A line appears over the map only when something needs you: the radio disconnected or GPS was lost while recording, or recordings are waiting to upload after you stop. Choosing a repeater in Hops shows only its receptions on the map until you tap ✕. Everything else is in **Settings → Diagnostics**.
 
 The button with four corners makes the map fill the screen, leaving only the numbers. Recording carries on. Tap it again, or use the phone's back gesture, to get the buttons back. iPhones keep the browser's own bars.
+
+## Floating window (Android)
+
+On Android in **Brave** or **Chrome** (and desktop Chromium browsers), the Picture-in-Picture button under the dark/light button pops WarDriver out into a small floating window over other apps. Tap the float button, then press Home or switch to another app.
+
+- Choose between **Mini radar** (heading-up or north-up radar with nearby repeaters, RSSI dots and status bar) and **Telemetry** (large recording status, packets, Heard you, RSSI, SNR, last heard and nearest repeater) in **Settings → Floating window**. Your choice is remembered on the phone and switches live.
+- The floating stream is muted so it does not pause music or navigation audio, and GPS stays active while floating even when not recording.
+- For best reliability on Android, allow **Picture-in-picture** and set **Battery → Unrestricted** for Brave or Chrome in Android Settings. The button is hidden automatically on browsers without Picture-in-Picture support (such as iOS Safari).
 
 ## Active mode
 
@@ -140,7 +148,7 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.14` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.15` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 
