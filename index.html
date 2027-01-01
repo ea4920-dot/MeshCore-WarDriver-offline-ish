@@ -11,7 +11,7 @@
 // Before anything is drawn, so a light page never flashes dark. Dark unless light was chosen.
 try { if (localStorage.getItem("wardriver_theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}
 </script>
-<title>kingnode wardriver v0.7.9.0-dev.14</title>
+<title>kingnode wardriver v0.7.9.0-dev.15</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -70,7 +70,9 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 #mapFrame[data-turned='true'] .rp-tag{transform:translate(-50%,-50%) rotate(calc(-1*var(--turn)))}
 #mapFrame[data-turned='true'] .rp-cluster{transform:rotate(calc(-1*var(--turn)))}
 #mapFrame[data-turned='true'] :is(#map,.rp-tag,.rp-cluster,.facing){transition:transform .5s linear}
-#turnMap,#fullMap,#themeBtn{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}:is(#fullMap,#themeBtn) svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#turnMap,#fullMap,#themeBtn,#floatMap{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}:is(#fullMap,#themeBtn,#floatMap) svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#floatMap[aria-pressed='true'] svg{stroke:#fff}
+#pipVideo{position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:.001;pointer-events:none}
 #turnMap svg{display:block;width:26px;height:26px;transition:transform .5s linear}#turnMap path{fill:var(--red)}#turnMap[aria-pressed='true'] path{fill:#fff}#turnMap text{fill:var(--text);font:700 11px var(--ui);text-anchor:middle}
 .leaflet-container{position:relative;overflow:hidden;background:var(--canvas);outline:0;font-family:var(--ui)}
 /* Safari / Bluetooth-bridge Leaflet positioning fallback */
@@ -108,7 +110,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 .glance i,.active-check i{flex:none;width:8px;height:8px;border:1.5px solid var(--muted);border-radius:50%}.glance[data-heard='true'] i,.active-check[data-heard='true'] i{background:var(--amber);border-color:var(--amber)}
 /* Over the map, so appearing and going does not move anything */
 #attention{grid-column:1;grid-row:1;align-self:end;justify-self:center;z-index:850;height:auto;min-height:34px;max-width:calc(100% - 16px);margin:0 8px 24px;padding:7px 14px;overflow:hidden;text-overflow:ellipsis;background:#742D33;border-color:#A34147;border-radius:17px;color:#FFE9E9;font-size:12px;font-weight:600;box-shadow:var(--shadow)}
-#attention[data-kind='upload']{background:var(--glass);border-color:var(--amber);color:var(--amber)}#attention:disabled{opacity:1;cursor:default}
+#attention:is([data-kind='upload'],[data-kind='float']){background:var(--glass);border-color:var(--amber);color:var(--amber)}#attention:disabled{opacity:1;cursor:default}
 #mapFilterRow{grid-column:1;grid-row:1;align-self:start;justify-self:end;z-index:800;display:flex;align-items:center;height:28px;max-width:calc(100% - 64px);margin:44px 8px 0 0;padding:0 0 0 10px;background:var(--glass);border:1px solid var(--accent);border-radius:14px;color:var(--muted);font-size:11px}
 #mapFilterRow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mapSelectedRepeater{color:var(--text)}
 #clearSelectedRepeater{position:relative;flex:none;width:32px;height:26px;padding:0;background:none;border:0}#clearSelectedRepeater::after{content:"";position:absolute;inset:-9px -8px}
@@ -257,7 +259,7 @@ body[data-full='true'] #fullPackets{display:block}
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.14</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.15</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -268,6 +270,7 @@ body[data-full='true'] #fullPackets{display:block}
     <button id="turnMap" type="button" aria-pressed="false" aria-label="Turn the map the way you are going" title="Turn the map the way you are going"><svg id="compass" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l5 8H8z"/><text x="13" y="21">N</text></svg></button>
     <button id="fullMap" type="button" aria-pressed="false" aria-label="Full screen map" title="Full screen map"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="fullMapIcon" d="M7 2H2v5M13 2h5v5M7 18H2v-5M13 18h5v-5"/></svg></button>
     <button id="themeBtn" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="themeIcon" d=""/></svg></button>
+    <button id="floatMap" type="button" aria-pressed="false" aria-label="Float in a small window" title="Float in a small window" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><rect x="10" y="9.5" width="6" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
   </div>
   <div id="dials" class="dials" aria-label="Directions">
     <button id="nearestRepeater" type="button" data-heard="false" disabled><i id="nearestHeard"></i><span id="nearestName">Waiting for GPS</span><b id="nearestDistance"></b></button>
@@ -403,6 +406,22 @@ body[data-full='true'] #fullPackets{display:block}
     </div>
   </details>
 
+  <details id="floatSettingsPanel" class="panel settings-section">
+    <summary>Floating window <span id="floatModeSummary" class="settings-summary-note">Mini radar</span></summary>
+    <div class="settings-section-body">
+      <p class="foot">Keeps WarDriver visible in a small floating window over other apps on Android (Brave and Chrome). Tap the float button on the map, then press Home or switch apps.</p>
+      <label>Floating view</label>
+      <div class="actions settings-action-row" role="group" aria-label="Floating window view">
+        <button id="floatModeRadar" class="secondary" type="button" aria-pressed="true">Mini radar</button>
+        <button id="floatModeTelemetry" class="secondary" type="button" aria-pressed="false">Telemetry</button>
+      </div>
+      <div class="actions settings-action-row">
+        <button id="floatToggleBtn" type="button">Open floating window</button>
+      </div>
+      <p id="floatSettingsNote" class="foot">For reliable background recording on Android, allow Picture-in-picture and set Battery to Unrestricted for Brave or Chrome in Android Settings. The floating window is muted so it will not pause music or navigation audio.</p>
+    </div>
+  </details>
+
   <details id="bluetoothSettingsPanel" class="panel settings-section settings-danger-section">
     <summary>Bluetooth connection <span class="settings-summary-note">Advanced</span></summary>
     <div class="settings-section-body">
@@ -449,6 +468,7 @@ body[data-full='true'] #fullPackets{display:block}
     <div class="row"><span>Persistent storage</span><b id="storagePersist">Checking...</b></div>
     <div class="row"><span>Screen wake lock</span><b id="wakeLockStatus">Off</b></div>
     <div class="row"><span>Offline app</span><b id="offlineAppStatus">Checking...</b></div>
+    <div class="row"><span>Floating window</span><b id="floatStatus">Checking...</b></div>
     <div class="row"><span>Likely last-hop receptions</span><b id="likelyEvidenceCount">0</b></div>
     <div class="row"><span>Ambiguous last-hop receptions</span><b id="ambiguousEvidenceCount">0</b></div>
     <div class="row"><span>Unknown receptions</span><b id="unknownEvidenceCount">0</b></div>
@@ -470,6 +490,7 @@ body[data-full='true'] #fullPackets{display:block}
   </details>
 </section>
 </div>
+<video id="pipVideo" muted playsinline autoplay disableRemotePlayback aria-hidden="true"></video>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -478,7 +499,7 @@ body[data-full='true'] #fullPackets{display:block}
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.14";
+const APP_VERSION = "v0.7.9.0-dev.15";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -2781,7 +2802,7 @@ function startGPS() {
 // screen, so GPS runs then too. Nothing is saved unless you are recording.
 function restGPS() {
   if (recording || recordingStartPending || recordingStartBusy) return;
-  if (document.visibilityState === "visible") startGPS();
+  if (document.visibilityState === "visible" || document.pictureInPictureElement) startGPS();
   else stopGPS();
 }
 
@@ -4673,6 +4694,828 @@ $("themeBtn").onclick = () => {
   setTheme(theme);
 };
 
+/* Floating window (Picture-in-Picture) */
+
+// Renders a live mini radar or big-numbers telemetry card into a muted canvas
+// video stream, then pops it into Android / desktop Picture-in-Picture so
+// WarDriver can stay visible and active while you use other apps.
+const FLOAT_MODE_KEY = "wardriver_float_mode";
+const FLOAT_WIDTH = 400;
+const FLOAT_HEIGHT = 440;
+const FLOAT_REFRESH_MS = 1000;
+const FLOAT_RADAR_SCALES_KM = [0.5, 1, 2, 5, 10, 20, 50];
+const FLOAT_DEFAULT_NOTE = "For reliable background recording on Android, allow Picture-in-picture and set Battery to Unrestricted for Brave or Chrome in Android Settings. The floating window is muted so it will not pause music or navigation audio.";
+
+let floatMode = readLocalStorage(FLOAT_MODE_KEY) === "telemetry" ? "telemetry" : "radar";
+let floatCanvas = null;
+let floatCtx = null;
+let floatStream = null;
+let floatTimer = null;
+let floatBusy = false;
+let floatPulse = 0;
+let floatLastError = "";
+let floatNotice = "";
+let floatNoticeTimer = null;
+let floatObserversAttached = false;
+
+function pipSupported() {
+  return Boolean(
+    document.pictureInPictureEnabled &&
+    typeof HTMLVideoElement !== "undefined" &&
+    typeof HTMLVideoElement.prototype?.requestPictureInPicture === "function" &&
+    typeof HTMLCanvasElement !== "undefined" &&
+    typeof HTMLCanvasElement.prototype?.captureStream === "function"
+  );
+}
+
+function isFloating() {
+  const video = $("pipVideo");
+  return Boolean(video && document.pictureInPictureElement === video);
+}
+
+function floatRadarRangeKm(nearestKm) {
+  if (!Number.isFinite(nearestKm) || nearestKm <= 0) return 5;
+  for (const scale of FLOAT_RADAR_SCALES_KM) {
+    if (nearestKm <= scale * 0.8) return scale;
+  }
+  return FLOAT_RADAR_SCALES_KM[FLOAT_RADAR_SCALES_KM.length - 1];
+}
+
+// Local-plane offset in km from (fromLat, fromLon) to (toLat, toLon), returned
+// in screen coordinates (+x right, -y up). When headingUpDeg is a number, the
+// plot is rotated so that heading points straight up.
+function floatRadarOffset(fromLat, fromLon, toLat, toLon, headingUpDeg = null) {
+  const cosLat = Math.cos(fromLat * Math.PI / 180);
+  const eastKm = (toLon - fromLon) * 111.32 * cosLat;
+  const northKm = (toLat - fromLat) * 111.32;
+  const km = Math.hypot(eastKm, northKm);
+  if (headingUpDeg == null || !Number.isFinite(headingUpDeg)) {
+    return {x: eastKm, y: -northKm, km};
+  }
+  const rad = headingUpDeg * Math.PI / 180;
+  const rx = eastKm * Math.cos(rad) - northKm * Math.sin(rad);
+  const ry = eastKm * Math.sin(rad) + northKm * Math.cos(rad);
+  return {x: rx, y: -ry, km};
+}
+
+function floatPalette(light) {
+  return light ? {
+    canvas: "#f3f3f8", surface: "#ffffff", control: "#ececf3", border: "#d0d2df",
+    text: "#14151f", muted: "#565a70", accent: "#7c3aed", signal: "#15803d",
+    amber: "#a84d06", red: "#c81e1e", user: "#0284C7", strokeLight: "#ffffff",
+    bannerBg: {ok: "#dcfce7", bad: "#fee2e2", warn: "#fef3c7", idle: "#ececf3"},
+    bannerFg: {ok: "#15803d", bad: "#991b1b", warn: "#92400e", idle: "#565a70"}
+  } : {
+    canvas: "#0b0c12", surface: "#12131c", control: "#1a1c28", border: "#262838",
+    text: "#f5f5fa", muted: "#a8abbf", accent: "#c084fc", signal: "#4ade80",
+    amber: "#fbbf24", red: "#EF4444", user: "#38BDF8", strokeLight: "#ffffff",
+    bannerBg: {ok: "#143322", bad: "#742D33", warn: "#3b2a10", idle: "#1a1c28"},
+    bannerFg: {ok: "#4ade80", bad: "#FFE9E9", warn: "#fbbf24", idle: "#a8abbf"}
+  };
+}
+
+function floatStatusBanner(state) {
+  const gpsDetail = state.gpsFresh && state.fix && Number.isFinite(state.fix.accuracy)
+    ? `GPS ${Math.round(state.fix.accuracy)} m` : "";
+  const activeTag = state.activeMode ? " · ACT" : "";
+  if (state.recording && !state.radioConnected) {
+    return {tone: "bad", label: "RADIO LOST", detail: "Reconnect node"};
+  }
+  if (state.recording && !state.gpsFresh) {
+    return {tone: "bad", label: "NO GPS · PAUSED", detail: "Waiting for fix"};
+  }
+  if (state.recording) {
+    return {tone: "ok", label: "RECORDING", detail: (gpsDetail || "GPS OK") + activeTag};
+  }
+  if (state.recordingStartPending) {
+    return {tone: "warn", label: "WAITING FOR GPS", detail: state.radioConnected ? "Radio OK" : "No radio"};
+  }
+  return {
+    tone: "idle",
+    label: state.radioConnected ? "READY" : "NOT RECORDING",
+    detail: gpsDetail || "No GPS"
+  };
+}
+
+function fillRoundRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function clipCanvasText(ctx, text, maxWidth) {
+  const value = String(text || "");
+  if (!value || ctx.measureText(value).width <= maxWidth) return value;
+  const ellipsis = "…";
+  let low = 0, high = value.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (ctx.measureText(value.slice(0, mid) + ellipsis).width <= maxWidth) low = mid;
+    else high = mid - 1;
+  }
+  return value.slice(0, low).trimEnd() + ellipsis;
+}
+
+function collectFloatSnapshot(now = Date.now()) {
+  const gpsFresh = Boolean(hasFreshGPSFix(now));
+  const nearest = fix ? nearestRepeater(fix.lat, fix.lon) : null;
+  const nearestHeard = Boolean(nearest && heardThisRecording.has(nearest.repeater.key));
+  const rssiText = ($("rssi")?.textContent || "").trim();
+  const parsedRssi = Number.parseFloat(rssiText);
+  const lastRssiNum = Number.isFinite(parsedRssi) ? Math.round(parsedRssi) : null;
+  const snrText = ($("snr")?.textContent || "").trim();
+  const parsedSnr = Number.parseFloat(snrText);
+  const lastSnrShort = Number.isFinite(parsedSnr) ? parsedSnr.toFixed(1) + " dB" : "--";
+  const packets = [];
+  for (let i = currentSessionPackets.length - 1; i >= 0 && packets.length < 120; i--) {
+    const point = currentSessionPackets[i];
+    if (point && Number.isFinite(point.lat) && Number.isFinite(point.lon)) packets.push(point);
+  }
+  packets.reverse();
+  return {
+    light: document.documentElement.dataset.theme === "light",
+    mode: floatMode,
+    recording: Boolean(recording),
+    recordingStartPending: Boolean(recordingStartPending),
+    radioConnected: Boolean(nodeReady()),
+    radioName: connectedReceiverName() || "",
+    gpsFresh,
+    fix,
+    heading: facingHeading(now),
+    turnMap: Boolean(turnMap),
+    rxCount,
+    activeMode: Boolean(activeMode),
+    activeAsked,
+    activeAnswered,
+    activeStatus: ($("activeStatus")?.textContent || "").trim(),
+    lastHeardName: ($("lastHeardName")?.textContent || "Nothing yet").trim(),
+    lastHeardEvidence: $("liveLastHop")?.dataset?.evidence || "unknown",
+    lastRssiNum,
+    lastSnrShort,
+    nearest,
+    nearestHeard,
+    heardKeys: heardThisRecording,
+    repeaters: repeaterDirectory,
+    packets,
+    pulse: floatPulse % 2 === 0
+  };
+}
+
+function drawFloatRadar(ctx, state, pal) {
+  const w = FLOAT_WIDTH, h = FLOAT_HEIGHT;
+  ctx.fillStyle = pal.canvas;
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w / 2, cy = 148, R = 118;
+  const rangeKm = floatRadarRangeKm(state.nearest?.km);
+  const headUp = Boolean(state.turnMap && state.heading != null);
+  const rotDeg = headUp ? state.heading : 0;
+
+  // Radar face and range rings
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = pal.surface;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = pal.border;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.5, 0, Math.PI * 2);
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 0.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+  ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+  ctx.stroke();
+  ctx.restore();
+
+  // North marker on the outer ring
+  const nRad = (-rotDeg) * Math.PI / 180;
+  const nx = cx + Math.sin(nRad) * R;
+  const ny = cy - Math.cos(nRad) * R;
+  ctx.beginPath();
+  ctx.arc(nx, ny, 12, 0, Math.PI * 2);
+  ctx.fillStyle = pal.canvas;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = pal.border;
+  ctx.stroke();
+  ctx.fillStyle = pal.red;
+  ctx.font = "700 13px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("N", nx, ny + 0.5);
+
+  // Corner badges: orientation and outer ring range
+  ctx.font = "600 11px ui-monospace, monospace";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = pal.muted;
+  ctx.textAlign = "left";
+  ctx.fillText(headUp ? "HEAD UP" : "NORTH UP", 14, 12);
+  ctx.textAlign = "right";
+  ctx.fillText(rangeKm < 1 ? `${Math.round(rangeKm * 1000)} m` : `${rangeKm} km`, w - 14, 12);
+
+  if (state.fix) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Recent RSSI-coloured reception dots
+    for (const p of state.packets) {
+      const off = floatRadarOffset(state.fix.lat, state.fix.lon, p.lat, p.lon, headUp ? rotDeg : null);
+      if (off.km > rangeKm * 1.1) continue;
+      const px = cx + (off.x / rangeKm) * R;
+      const py = cy + (off.y / rangeKm) * R;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = color(p.rssi);
+      ctx.globalAlpha = 0.85;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Nearby repeaters from local directory
+    const degCap = (rangeKm * 1.2) / 111.32;
+    const repeaters = state.repeaters?.values ? state.repeaters.values() : (state.repeaters || []);
+    for (const r of repeaters) {
+      if (r.lat == null || r.lon == null) continue;
+      if (Math.abs(r.lat - state.fix.lat) > degCap) continue;
+      const off = floatRadarOffset(state.fix.lat, state.fix.lon, r.lat, r.lon, headUp ? rotDeg : null);
+      if (off.km > rangeKm * 1.02) continue;
+      const rx = cx + (off.x / rangeKm) * R;
+      const ry = cy + (off.y / rangeKm) * R;
+      const heard = Boolean(state.heardKeys?.has(r.key));
+      ctx.beginPath();
+      ctx.arc(rx, ry, heard ? 5.5 : 4.5, 0, Math.PI * 2);
+      if (heard) {
+        ctx.fillStyle = pal.amber;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pal.canvas;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = pal.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.amber;
+        ctx.stroke();
+      }
+    }
+
+    // Line to nearest repeater (dashed until heard, solid once heard)
+    if (state.nearest) {
+      const target = state.nearest.repeater;
+      const off = floatRadarOffset(state.fix.lat, state.fix.lon, target.lat, target.lon, headUp ? rotDeg : null);
+      if (off.km > 0.001) {
+        const clamped = Math.min(off.km, rangeKm);
+        const distPx = Math.min((clamped / rangeKm) * R, R - 9);
+        const tx = cx + (off.x / off.km) * distPx;
+        const ty = cy + (off.y / off.km) * distPx;
+        ctx.save();
+        if (!state.nearestHeard) ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(tx, ty);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = pal.amber;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(tx, ty, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = state.nearestHeard ? pal.amber : pal.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = state.nearestHeard ? pal.canvas : pal.amber;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Your position dot + facing arrow
+    ctx.save();
+    if (!state.gpsFresh) ctx.globalAlpha = 0.5;
+    if (state.heading != null) {
+      const arrowDeg = headUp ? 0 : state.heading;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(arrowDeg * Math.PI / 180);
+      ctx.beginPath();
+      ctx.moveTo(0, -21);
+      ctx.lineTo(9, 7);
+      ctx.lineTo(0, 1);
+      ctx.lineTo(-9, 7);
+      ctx.closePath();
+      ctx.fillStyle = pal.user;
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = pal.strokeLight;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = pal.user;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = pal.strokeLight;
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    ctx.fillStyle = pal.muted;
+    ctx.font = "600 17px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(state.recording ? "GPS lost" : "Waiting for GPS", cx, cy);
+  }
+
+  // Bottom status bar (y: 294..332)
+  const banner = floatStatusBanner(state);
+  ctx.fillStyle = pal.bannerBg[banner.tone];
+  ctx.fillRect(0, 294, w, 38);
+  ctx.beginPath();
+  ctx.arc(20, 313, 5.5, 0, Math.PI * 2);
+  ctx.fillStyle = pal.bannerFg[banner.tone];
+  ctx.globalAlpha = banner.tone === "ok" && !state.pulse ? 0.35 : 1;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = pal.bannerFg[banner.tone];
+  ctx.font = "700 14px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(banner.label, 34, 313);
+  ctx.font = "600 13px ui-monospace, monospace";
+  ctx.textAlign = "right";
+  ctx.fillText(clipCanvasText(ctx, banner.detail, 175), w - 14, 313);
+
+  // Metrics strip (y: 332..392)
+  ctx.fillStyle = pal.surface;
+  ctx.fillRect(0, 332, w, 60);
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 332.5); ctx.lineTo(w, 332.5);
+  ctx.moveTo(0, 392.5); ctx.lineTo(w, 392.5);
+  ctx.moveTo(133.5, 332); ctx.lineTo(133.5, 392);
+  ctx.moveTo(266.5, 332); ctx.lineTo(266.5, 392);
+  ctx.stroke();
+
+  const activeVal = state.activeMode || state.activeAsked
+    ? `${state.activeAnswered}/${state.activeAsked}` : "Off";
+  const nearestVal = state.nearest ? distanceLabel(state.nearest.km) : "--";
+  const cols = [
+    {label: "PACKETS", value: String(state.rxCount), fg: pal.text},
+    {label: "HEARD YOU", value: activeVal, fg: state.activeMode || state.activeAsked ? pal.amber : pal.muted},
+    {label: "NEAREST", value: nearestVal, fg: state.nearestHeard ? pal.amber : pal.text}
+  ];
+  cols.forEach((col, i) => {
+    const x = i * 133 + 12;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.font = "600 10px system-ui, sans-serif";
+    ctx.fillStyle = pal.muted;
+    ctx.fillText(col.label, x, 341);
+    ctx.font = "700 22px ui-monospace, monospace";
+    ctx.fillStyle = col.fg;
+    ctx.fillText(clipCanvasText(ctx, col.value, 112), x, 357);
+  });
+
+  // Footer: last heard repeater + RSSI (y: 392..440)
+  ctx.fillStyle = pal.canvas;
+  ctx.fillRect(0, 393, w, 47);
+  const hasPacket = state.lastHeardName && state.lastHeardName !== "Nothing yet";
+  const footerText = hasPacket
+    ? state.lastHeardName
+    : state.nearest ? state.nearest.repeater.name : "No packets yet";
+  const dotColor = hasPacket
+    ? (state.lastHeardEvidence === "likely" ? pal.amber
+      : state.lastHeardEvidence === "advert" ? pal.accent
+      : state.lastHeardEvidence === "ambiguous" ? pal.red : pal.muted)
+    : (state.nearestHeard ? pal.amber : pal.muted);
+
+  ctx.beginPath();
+  ctx.arc(20, 416, 5, 0, Math.PI * 2);
+  if ((hasPacket && (state.lastHeardEvidence === "likely" || state.lastHeardEvidence === "advert")) ||
+      (!hasPacket && state.nearestHeard)) {
+    ctx.fillStyle = dotColor;
+    ctx.fill();
+  } else {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = dotColor;
+    ctx.stroke();
+  }
+
+  const rssiLabel = state.lastRssiNum != null ? `${state.lastRssiNum} dBm` : "--";
+  ctx.font = "700 16px ui-monospace, monospace";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = state.lastRssiNum != null ? color(state.lastRssiNum) : pal.muted;
+  ctx.fillText(rssiLabel, w - 14, 416);
+
+  ctx.font = "600 16px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillStyle = hasPacket || state.nearest ? pal.text : pal.muted;
+  ctx.fillText(clipCanvasText(ctx, footerText, w - 128), 34, 416);
+}
+
+function drawFloatTelemetry(ctx, state, pal) {
+  const w = FLOAT_WIDTH, h = FLOAT_HEIGHT;
+  ctx.fillStyle = pal.canvas;
+  ctx.fillRect(0, 0, w, h);
+
+  // Top status banner (y: 0..56)
+  const banner = floatStatusBanner(state);
+  ctx.fillStyle = pal.bannerBg[banner.tone];
+  ctx.fillRect(0, 0, w, 56);
+  ctx.beginPath();
+  ctx.arc(22, 28, 6.5, 0, Math.PI * 2);
+  ctx.fillStyle = pal.bannerFg[banner.tone];
+  ctx.globalAlpha = banner.tone === "ok" && !state.pulse ? 0.35 : 1;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = pal.bannerFg[banner.tone];
+  ctx.font = "700 18px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(banner.label, 38, 28);
+  ctx.font = "600 14px ui-monospace, monospace";
+  ctx.textAlign = "right";
+  ctx.fillText(clipCanvasText(ctx, banner.detail, 165), w - 16, 28);
+
+  // 2x2 large metric cards (y: 68..288)
+  const activeVal = state.activeMode || state.activeAsked
+    ? `${state.activeAnswered}/${state.activeAsked}` : "Off";
+  const tiles = [
+    {
+      x: 12, y: 68, label: "PACKETS", value: String(state.rxCount), fg: pal.text,
+      sub: state.radioConnected ? (state.radioName || "Radio connected") : "Radio disconnected",
+      subFg: state.radioConnected ? pal.signal : pal.red
+    },
+    {
+      x: 205, y: 68, label: "HEARD YOU", value: activeVal,
+      fg: state.activeMode || state.activeAsked ? pal.amber : pal.muted,
+      sub: state.activeStatus || (state.activeMode ? "Active on" : "Active off"),
+      subFg: pal.muted
+    },
+    {
+      x: 12, y: 183, label: "RSSI",
+      value: state.lastRssiNum != null ? String(state.lastRssiNum) : "--",
+      fg: state.lastRssiNum != null ? color(state.lastRssiNum) : pal.muted,
+      sub: state.lastRssiNum != null ? "dBm" : "No signal yet",
+      subFg: pal.muted
+    },
+    {
+      x: 205, y: 183, label: "SNR", value: state.lastSnrShort || "--", fg: pal.accent,
+      sub: state.gpsFresh && state.fix ? `GPS ±${Math.round(state.fix.accuracy)} m` : "Waiting for GPS",
+      subFg: state.gpsFresh ? pal.signal : pal.muted
+    }
+  ];
+
+  for (const tile of tiles) {
+    fillRoundRect(ctx, tile.x, tile.y, 183, 105, 12);
+    ctx.fillStyle = pal.surface;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.border;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.font = "600 11px system-ui, sans-serif";
+    ctx.fillStyle = pal.muted;
+    ctx.fillText(tile.label, tile.x + 12, tile.y + 10);
+
+    ctx.font = tile.value.length > 5 ? "700 32px ui-monospace, monospace" : "700 40px ui-monospace, monospace";
+    ctx.fillStyle = tile.fg;
+    ctx.fillText(clipCanvasText(ctx, tile.value, 160), tile.x + 12, tile.y + 29);
+
+    ctx.font = "500 12px system-ui, sans-serif";
+    ctx.fillStyle = tile.subFg;
+    ctx.fillText(clipCanvasText(ctx, tile.sub, 160), tile.x + 12, tile.y + 81);
+  }
+
+  // Last heard card (y: 298..362)
+  fillRoundRect(ctx, 12, 298, 376, 64, 12);
+  ctx.fillStyle = pal.surface;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = pal.border;
+  ctx.stroke();
+
+  const heardColor = state.lastHeardEvidence === "likely" ? pal.amber
+    : state.lastHeardEvidence === "advert" ? pal.accent
+    : state.lastHeardEvidence === "ambiguous" ? pal.red : pal.muted;
+  ctx.beginPath();
+  ctx.arc(27, 314, 4.5, 0, Math.PI * 2);
+  if (state.lastHeardEvidence === "likely" || state.lastHeardEvidence === "advert") {
+    ctx.fillStyle = heardColor;
+    ctx.fill();
+  } else {
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = heardColor;
+    ctx.stroke();
+  }
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.font = "600 10px system-ui, sans-serif";
+  ctx.fillStyle = pal.muted;
+  ctx.fillText("LAST HEARD", 38, 309);
+  ctx.font = "700 20px system-ui, sans-serif";
+  ctx.fillStyle = state.lastHeardName && state.lastHeardName !== "Nothing yet" ? pal.text : pal.muted;
+  ctx.fillText(clipCanvasText(ctx, state.lastHeardName || "Nothing yet", 352), 24, 329);
+
+  // Nearest repeater card (y: 370..428)
+  fillRoundRect(ctx, 12, 370, 376, 58, 12);
+  ctx.fillStyle = pal.surface;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = pal.border;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(27, 385, 4.5, 0, Math.PI * 2);
+  if (state.nearestHeard) {
+    ctx.fillStyle = pal.amber;
+    ctx.fill();
+  } else {
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = pal.muted;
+    ctx.stroke();
+  }
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.font = "600 10px system-ui, sans-serif";
+  ctx.fillStyle = pal.muted;
+  ctx.fillText("NEAREST REPEATER", 38, 380);
+
+  const distText = state.nearest ? distanceLabel(state.nearest.km) : "";
+  if (distText) {
+    ctx.textAlign = "right";
+    ctx.font = "700 18px ui-monospace, monospace";
+    ctx.fillStyle = state.nearestHeard ? pal.amber : pal.accent;
+    ctx.fillText(distText, 376, 398);
+  }
+  ctx.textAlign = "left";
+  ctx.font = "600 18px system-ui, sans-serif";
+  ctx.fillStyle = state.nearest ? pal.text : pal.muted;
+  const nearLabel = state.nearest ? state.nearest.repeater.name : (state.fix ? "No repeater list" : "Waiting for GPS");
+  ctx.fillText(clipCanvasText(ctx, nearLabel, distText ? 262 : 352), 24, 398);
+}
+
+function ensureFloatCanvas() {
+  if (!floatCanvas) {
+    floatCanvas = document.createElement("canvas");
+    floatCanvas.width = FLOAT_WIDTH;
+    floatCanvas.height = FLOAT_HEIGHT;
+    floatCtx = floatCanvas.getContext("2d");
+  }
+  return floatCanvas;
+}
+
+function drawFloatFrame(snapshot) {
+  ensureFloatCanvas();
+  if (!floatCtx) return;
+  const state = snapshot || collectFloatSnapshot();
+  const pal = floatPalette(state.light);
+  if (state.mode === "telemetry") drawFloatTelemetry(floatCtx, state, pal);
+  else drawFloatRadar(floatCtx, state, pal);
+  floatStream?.getVideoTracks?.()[0]?.requestFrame?.();
+}
+
+function startFloatLoop() {
+  if (floatTimer !== null) return;
+  floatTimer = setInterval(() => {
+    if (!isFloating()) {
+      stopFloatStream();
+      updateFloatControls();
+      return;
+    }
+    floatPulse++;
+    drawFloatFrame();
+  }, FLOAT_REFRESH_MS);
+}
+
+function stopFloatStream() {
+  if (floatTimer !== null) {
+    clearInterval(floatTimer);
+    floatTimer = null;
+  }
+  const video = $("pipVideo");
+  const stream = floatStream;
+  floatStream = null;
+  if (video) {
+    try { video.pause(); } catch {}
+    // Detach srcObject before stopping tracks to avoid Android GPU hangs.
+    video.srcObject = null;
+  }
+  if (stream) {
+    for (const track of stream.getTracks()) {
+      try { track.stop(); } catch {}
+    }
+  }
+}
+
+function waitForVideoMetadata(video) {
+  if (video.readyState >= 1 && video.videoWidth > 0) return Promise.resolve();
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      video.removeEventListener("loadedmetadata", finish);
+      video.removeEventListener("loadeddata", finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, 800);
+    video.addEventListener("loadedmetadata", finish, {once: true});
+    video.addEventListener("loadeddata", finish, {once: true});
+  });
+}
+
+function showFloatNotice(message) {
+  floatNotice = message || "";
+  if (floatNoticeTimer !== null) {
+    clearTimeout(floatNoticeTimer);
+    floatNoticeTimer = null;
+  }
+  if (floatNotice) {
+    floatNoticeTimer = setTimeout(() => {
+      floatNotice = "";
+      floatNoticeTimer = null;
+      if (typeof showAttention === "function") showAttention();
+    }, 8000);
+  }
+  if (typeof showAttention === "function") showAttention();
+}
+
+function updateFloatControls() {
+  const supported = pipSupported();
+  const active = isFloating();
+  const modeLabel = floatMode === "telemetry" ? "Telemetry" : "Mini radar";
+
+  const mapBtn = $("floatMap");
+  if (mapBtn) {
+    mapBtn.hidden = !supported;
+    mapBtn.disabled = floatBusy;
+    mapBtn.setAttribute("aria-pressed", String(active));
+    const label = active ? "Close floating window" : "Float in a small window";
+    mapBtn.setAttribute("aria-label", label);
+    mapBtn.title = label;
+  }
+
+  const summary = $("floatModeSummary");
+  if (summary) summary.textContent = active ? `${modeLabel} · Floating` : modeLabel;
+
+  const radarBtn = $("floatModeRadar");
+  const telemetryBtn = $("floatModeTelemetry");
+  if (radarBtn) radarBtn.setAttribute("aria-pressed", String(floatMode === "radar"));
+  if (telemetryBtn) telemetryBtn.setAttribute("aria-pressed", String(floatMode === "telemetry"));
+
+  const toggleBtn = $("floatToggleBtn");
+  if (toggleBtn) {
+    toggleBtn.disabled = !supported || floatBusy;
+    toggleBtn.textContent = !supported ? "Not supported in this browser"
+      : active ? "Close floating window"
+      : floatBusy ? "Opening..." : "Open floating window";
+    toggleBtn.className = active ? "active-stop" : "";
+  }
+
+  const status = $("floatStatus");
+  if (status) {
+    status.textContent = !supported ? "Not supported"
+      : active ? `Floating (${modeLabel})`
+      : floatLastError || "Ready";
+  }
+
+  const note = $("floatSettingsNote");
+  if (note) note.textContent = floatLastError || FLOAT_DEFAULT_NOTE;
+}
+
+function setFloatMode(mode) {
+  floatMode = mode === "telemetry" ? "telemetry" : "radar";
+  writeLocalStorage(FLOAT_MODE_KEY, floatMode);
+  updateFloatControls();
+  if (isFloating()) drawFloatFrame();
+}
+
+async function openFloatWindow() {
+  if (!pipSupported()) {
+    floatLastError = "Floating window is not supported in this browser";
+    updateFloatControls();
+    return false;
+  }
+  if (isFloating()) return true;
+  if (floatBusy) return false;
+  floatBusy = true;
+  floatLastError = "";
+  showFloatNotice("");
+  updateFloatControls();
+  try {
+    const video = $("pipVideo");
+    const canvas = ensureFloatCanvas();
+    drawFloatFrame();
+    if (!floatStream) floatStream = canvas.captureStream(2);
+    if (video.srcObject !== floatStream) video.srcObject = floatStream;
+    video.muted = true;
+    video.playsInline = true;
+    video.disablePictureInPicture = false;
+    drawFloatFrame();
+    await video.play();
+    await waitForVideoMetadata(video);
+    await video.requestPictureInPicture();
+    startFloatLoop();
+    restGPS();
+    log("Floating window opened (" + floatMode + ")");
+    return true;
+  } catch (error) {
+    stopFloatStream();
+    const detail = error?.message || error?.name || String(error);
+    floatLastError = /NotAllowedError|SecurityError/i.test(error?.name || detail)
+      ? "Allow Picture-in-picture for this browser in Android Settings"
+      : "Could not open floating window: " + detail;
+    showFloatNotice(floatLastError);
+    log("Floating window error: " + detail);
+    return false;
+  } finally {
+    floatBusy = false;
+    updateFloatControls();
+  }
+}
+
+async function closeFloatWindow() {
+  try {
+    if (document.pictureInPictureElement && document.exitPictureInPicture) {
+      await document.exitPictureInPicture();
+    }
+  } catch (error) {
+    log("Floating window close error: " + (error?.message || error));
+  } finally {
+    stopFloatStream();
+    updateFloatControls();
+    restGPS();
+  }
+}
+
+function toggleFloatWindow() {
+  return isFloating() ? closeFloatWindow() : openFloatWindow();
+}
+
+function initFloatWindow() {
+  const video = $("pipVideo");
+  if (pipSupported() && map && typeof L !== "undefined" && $("floatMap")) {
+    const control = L.control({position: "topleft"});
+    control.onAdd = () => $("floatMap");
+    control.addTo(map);
+  }
+  if ($("floatMap")) $("floatMap").onclick = () => { void toggleFloatWindow(); };
+  if ($("floatToggleBtn")) $("floatToggleBtn").onclick = () => { void toggleFloatWindow(); };
+  if ($("floatModeRadar")) $("floatModeRadar").onclick = () => setFloatMode("radar");
+  if ($("floatModeTelemetry")) $("floatModeTelemetry").onclick = () => setFloatMode("telemetry");
+
+  if (video) {
+    video.addEventListener("enterpictureinpicture", () => {
+      startFloatLoop();
+      updateFloatControls();
+      restGPS();
+    });
+    video.addEventListener("leavepictureinpicture", () => {
+      stopFloatStream();
+      updateFloatControls();
+      restGPS();
+      void updateWakeLock();
+    });
+    // An accidental tap on Play/Pause inside Android's PiP chrome must not freeze updates.
+    video.addEventListener("pause", () => {
+      if (isFloating()) void video.play().catch(() => {});
+    });
+  }
+
+  if (!floatObserversAttached && typeof MutationObserver !== "undefined") {
+    floatObserversAttached = true;
+    const redrawIfFloating = () => { if (isFloating()) drawFloatFrame(); };
+    for (const id of ["packetRows", "activeStatus", "statePill"]) {
+      const target = $(id);
+      if (target) new MutationObserver(redrawIfFloating).observe(target, {childList: true, characterData: true, subtree: true});
+    }
+    new MutationObserver(redrawIfFloating).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+  }
+
+  updateFloatControls();
+}
+
 function showHopsPage(pageId) {
   document.querySelectorAll("[data-hops]").forEach(button => {
     const shown = button.dataset.hops === pageId;
@@ -4699,21 +5542,28 @@ function attentionMessage({recording, radioConnected, gpsFresh, upload, pending}
 
 function showAttention() {
   const message = attentionMessage({recording, radioConnected: nodeReady(), gpsFresh: hasFreshGPSFix(),
-    upload: $("syncBadge").textContent, pending: Number($("pendingCount").textContent) || 0});
+    upload: $("syncBadge").textContent, pending: Number($("pendingCount").textContent) || 0}) ||
+    (floatNotice ? {kind: "float", text: floatNotice} : null);
   const line = $("attention");
   line.hidden = !message;
   if (!message) return;
   if (line.textContent !== message.text) line.textContent = message.text;
   line.dataset.kind = message.kind;
-  line.disabled = message.kind !== "upload";
+  line.disabled = message.kind !== "upload" && message.kind !== "float";
 }
 setInterval(showAttention, 1000);
-$("attention").onclick = () => { $("serverSettingsPanel").open = true; switchTab("settingsView"); $("serverSettingsPanel").scrollIntoView(); };
+$("attention").onclick = () => {
+  const panel = $("attention").dataset.kind === "float" ? $("floatSettingsPanel") : $("serverSettingsPanel");
+  panel.open = true;
+  switchTab("settingsView");
+  panel.scrollIntoView();
+};
 
 
 /* Initialise */
 
 initMap();
+initFloatWindow();
 restGPS();
 // iPhones share their compass only after being asked from a tap.
 document.addEventListener("click", () => {
