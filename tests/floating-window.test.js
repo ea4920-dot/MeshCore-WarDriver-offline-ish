@@ -112,6 +112,7 @@ function harness({supported = true, savedMode = null, pipReject = null, playAbor
 
   const leafControls = [];
   const context = {
+    performance, distanceKm: (a, b, c, d) => Math.hypot(a - c, b - d) * 111,
     Math, Number, String, Boolean, Array, Set, Map, Promise, Date,
     document, $, navigator,
     HTMLVideoElement: supported ? {prototype: {requestPictureInPicture() {}}} : {prototype: {}},
@@ -161,7 +162,7 @@ function harness({supported = true, savedMode = null, pipReject = null, playAbor
     this.api = {
       pipSupported, isFloating, floatRadarRangeKm, floatRadarOffset, floatStatusBanner,
       collectFloatSnapshot, drawFloatFrame, setFloatMode, openFloatWindow, closeFloatWindow,
-      toggleFloatWindow, initFloatWindow, updateFloatControls, checkFloatPaused, darkenTile, floatProject,
+      toggleFloatWindow, initFloatWindow, updateFloatControls, checkFloatPaused, glideFloat, glideTick, darkenTile, floatProject,
       getMode: () => floatMode, getNotice: () => floatNotice
     };`, context);
 
@@ -234,6 +235,39 @@ test("Map view is the default and shows what the app's map page shows", () => {
   }
   h.context.fix = null;
   h.api.drawFloatFrame();
+});
+
+test("iPhone glides to a new direction the short way round, then stops redrawing", async () => {
+  const h = harness({navigator: IPHONE});
+  h.context.heading = 350;
+  h.api.initFloatWindow();
+  await h.api.openFloatWindow();
+  assert.ok([...h.timers.values()].some(t => t.ms === 80), "falls back to a page timer without workers");
+  h.context.heading = 10;
+  const start = Date.now(), shown = [];
+  for (let ms = 100; ms <= 4000; ms += 100) {
+    const state = {fix: h.context.fix, heading: 10};
+    h.api.glideFloat(state, start + ms);
+    shown.push(state.heading);
+  }
+  assert.ok(shown[0] > 350 || shown[0] < 10, "goes through north");
+  assert.ok(shown.slice(1).every((v, i) => (v - shown[i] + 360) % 360 < 10), "no jumps");
+  assert.equal(shown.at(-1), 10);
+  const drawn = h.ctx.calls.length;
+  h.api.glideTick(start + 5000);
+  assert.equal(h.ctx.calls.length, drawn, "nothing to glide, nothing redrawn");
+  h.context.heading = 90;
+  h.api.glideTick(start + 5080);
+  assert.ok(h.ctx.calls.length > drawn);
+  await h.api.closeFloatWindow();
+  assert.ok(![...h.timers.values()].some(t => t.ms === 80), "stops with the window");
+});
+
+test("Android keeps its once-a-second redraw", async () => {
+  const h = harness();
+  h.api.initFloatWindow();
+  await h.api.openFloatWindow();
+  assert.ok(![...h.timers.values()].some(t => t.ms === 80));
 });
 
 test("map tiles are placed and darkened like the app's", () => {

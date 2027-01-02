@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.9.0-dev.19 — 2027-01-02 (smoother floating window on iPhone)
+
+### Changed
+- On iPhone, the floating map and radar glide to each new direction and position instead of jumping once a second. They only redraw quickly while moving.
+
 ## v0.7.9.0-dev.18 — 2027-01-02 (floating window looks like the app)
 
 ### Added

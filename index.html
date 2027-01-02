@@ -11,7 +11,7 @@
 // Before anything is drawn, so a light page never flashes dark. Dark unless light was chosen.
 try { if (localStorage.getItem("wardriver_theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}
 </script>
-<title>kingnode wardriver v0.7.9.0-dev.18</title>
+<title>kingnode wardriver v0.7.9.0-dev.19</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -260,7 +260,7 @@ body[data-full='true'] #fullPackets{display:block}
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.18</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.19</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -501,7 +501,7 @@ body[data-full='true'] #fullPackets{display:block}
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.18";
+const APP_VERSION = "v0.7.9.0-dev.19";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -5677,10 +5677,81 @@ function ensureFloatCanvas() {
   return floatCanvas;
 }
 
+// ---- Smooth turning and moving, on iPhone ----
+// GPS gives a new direction about once a second. Between those, the picture
+// glides to it, and is only redrawn quickly while there is something to glide.
+const FLOAT_GLIDE_MS = 350;
+const FLOAT_GLIDE_EVERY_MS = 80;
+let floatGlide = null;
+let floatSnapshot = null;
+let floatGlideClock = null;
+let floatNextGlideAt = 0;
+
+// Moves what is shown towards where you are. True while it is still moving.
+function glideFloat(state, now) {
+  const {fix: target, heading} = state;
+  const was = floatGlide;
+  if (!target || !was || was.heading == null !== (heading == null) ||
+      distanceKm(was.lat, was.lon, target.lat, target.lon) > .5) {
+    floatGlide = target ? {lat: target.lat, lon: target.lon, heading, at: now} : null;
+    return false;
+  }
+  const part = 1 - Math.exp(-Math.max(0, now - was.at) / FLOAT_GLIDE_MS);
+  // The short way round, so 350 to 10 degrees does not spin the map
+  const turn = heading == null ? 0 : ((heading - was.heading) % 360 + 540) % 360 - 180;
+  const north = target.lat - was.lat, east = target.lon - was.lon;
+  const moving = Math.abs(turn) > .4 || Math.hypot(north, east) > 4e-6;
+  floatGlide = moving
+    ? {lat: was.lat + north * part, lon: was.lon + east * part,
+      heading: heading == null ? null : (was.heading + turn * part + 360) % 360, at: now}
+    : {lat: target.lat, lon: target.lon, heading, at: now};
+  state.fix = {...target, lat: floatGlide.lat, lon: floatGlide.lon};
+  state.heading = floatGlide.heading;
+  return moving;
+}
+
+function glideTick(now = Date.now()) {
+  if (!floatSnapshot || floatSnapshot.mode === "telemetry" || now < floatNextGlideAt || !isFloating()) return;
+  const state = {...floatSnapshot, fix, heading: facingHeading(now)};
+  if (!glideFloat(state, now)) return;
+  const started = performance.now();
+  paintFloat(state);
+  // A slow phone gets fewer frames rather than a hot battery
+  floatNextGlideAt = now + (performance.now() - started) * 3;
+}
+
+// Safari slows a hidden page's own timers to one a second, but not a worker's.
+function startGlideClock() {
+  if (!FLOAT_IOS || floatGlideClock) return;
+  try {
+    const url = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${FLOAT_GLIDE_EVERY_MS})`], {type: "text/javascript"}));
+    const worker = new Worker(url);
+    worker.onmessage = () => glideTick();
+    floatGlideClock = () => { worker.terminate(); URL.revokeObjectURL(url); };
+  } catch {
+    const timer = setInterval(() => glideTick(), FLOAT_GLIDE_EVERY_MS);
+    floatGlideClock = () => clearInterval(timer);
+  }
+}
+
+function stopGlideClock() {
+  floatGlideClock?.();
+  floatGlideClock = floatGlide = floatSnapshot = null;
+  floatNextGlideAt = 0;
+}
+
 function drawFloatFrame(snapshot) {
   ensureFloatCanvas();
   if (!floatCtx) return;
   const state = snapshot || collectFloatSnapshot();
+  if (FLOAT_IOS) {
+    floatSnapshot = {...state};
+    glideFloat(state, Date.now());
+  }
+  paintFloat(state);
+}
+
+function paintFloat(state) {
   const pal = floatPalette(state.light);
   if (state.mode === "telemetry") drawFloatTelemetry(floatCtx, state, pal);
   else if (state.mode === "radar") drawFloatRadar(floatCtx, state, pal);
@@ -5692,6 +5763,7 @@ function startFloatLoop() {
   if (floatTimer !== null) return;
   floatLastTick = Date.now();
   floatPausedMs = 0;
+  startGlideClock();
   floatTimer = setInterval(() => {
     checkFloatPaused();
     if (!isFloating()) {
@@ -5707,6 +5779,7 @@ function startFloatLoop() {
 function stopFloatStream() {
   checkFloatPaused();
   floatLastTick = 0;
+  stopGlideClock();
   if (floatTimer !== null) {
     clearInterval(floatTimer);
     floatTimer = null;
