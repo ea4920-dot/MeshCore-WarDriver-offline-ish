@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.9.0-dev.16 — 2027-01-02 (floating window on iPhone, trial)
+
+### Fixed
+- Floating window on iPhone: Safari could stop it with "The operation was aborted" while starting the picture. It now tries again, and carries on if the picture is ready.
+
+### Added
+- On iPhone, the app says how long Safari paused it while floating, because nothing is recorded then.
+- Floating window errors name the step that failed.
+
 ## v0.7.9.0-dev.15 — 2027-01-01 (floating Picture-in-Picture window)
 
 ### Added

@@ -29,7 +29,7 @@ function makeCanvasContext() {
   };
 }
 
-function harness({supported = true, savedMode = null, pipReject = null} = {}) {
+function harness({supported = true, savedMode = null, pipReject = null, playAborts = 0, hasPicture = true, navigator = undefined} = {}) {
   const storage = new Map(savedMode ? [["wardriver_float_mode", savedMode]] : []);
   const elements = {};
   const videoListeners = {};
@@ -46,8 +46,8 @@ function harness({supported = true, savedMode = null, pipReject = null} = {}) {
     if (id === "pipVideo") {
       el.muted = true;
       el.playsInline = true;
-      el.readyState = 2;
-      el.videoWidth = 400;
+      el.readyState = hasPicture ? 2 : 0;
+      el.videoWidth = hasPicture ? 400 : 0;
       el.srcObject = null;
       el.playCalls = 0;
       el.pauseCalls = 0;
@@ -55,7 +55,9 @@ function harness({supported = true, savedMode = null, pipReject = null} = {}) {
       el.removeEventListener = (type, fn) => {
         if (videoListeners[type]) videoListeners[type] = videoListeners[type].filter(f => f !== fn);
       };
-      el.play = async () => { el.playCalls++; };
+      el.play = async () => {
+        if (++el.playCalls <= playAborts) throw Object.assign(new Error("The operation was aborted."), {name: "AbortError"});
+      };
       el.pause = () => { el.pauseCalls++; };
       el.requestPictureInPicture = async () => {
         if (pipReject) throw pipReject;
@@ -111,7 +113,7 @@ function harness({supported = true, savedMode = null, pipReject = null} = {}) {
   const leafControls = [];
   const context = {
     Math, Number, String, Boolean, Array, Set, Map, Promise, Date,
-    document, $,
+    document, $, navigator,
     HTMLVideoElement: supported ? {prototype: {requestPictureInPicture() {}}} : {prototype: {}},
     HTMLCanvasElement: supported ? {prototype: {captureStream() {}}} : {prototype: {}},
     L: {control: opts => ({opts, addTo() { leafControls.push(this); }})},
@@ -156,7 +158,7 @@ function harness({supported = true, savedMode = null, pipReject = null} = {}) {
     this.api = {
       pipSupported, isFloating, floatRadarRangeKm, floatRadarOffset, floatStatusBanner,
       collectFloatSnapshot, drawFloatFrame, setFloatMode, openFloatWindow, closeFloatWindow,
-      toggleFloatWindow, initFloatWindow, updateFloatControls,
+      toggleFloatWindow, initFloatWindow, updateFloatControls, checkFloatPaused,
       getMode: () => floatMode, getNotice: () => floatNotice
     };`, context);
 
@@ -284,6 +286,46 @@ test("blocked PiP reports clear Android Settings hint and unsupported browsers h
   assert.equal(unsupported.elements.floatMap.hidden, true);
   assert.equal(unsupported.elements.floatToggleBtn.disabled, true);
   assert.equal(unsupported.elements.floatStatus.textContent, "Not supported");
+});
+
+const IPHONE = {userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Safari/604.1", maxTouchPoints: 5};
+
+test("Safari's aborted play() is retried, then ignored if there is a picture", async () => {
+  for (const playAborts of [1, 99]) {
+    const h = harness({navigator: IPHONE, playAborts});
+    h.api.initFloatWindow();
+    assert.equal(await h.api.openFloatWindow(), true);
+    assert.equal(h.calls.pipEntered, 1);
+    assert.equal(h.elements.pipVideo.playCalls, 2);
+  }
+});
+
+test("with no picture, the error names the step and the stream is cleaned up", async () => {
+  const h = harness({navigator: IPHONE, playAborts: 99, hasPicture: false});
+  h.api.initFloatWindow();
+  const opening = h.api.openFloatWindow();
+  for (let i = 0; i < 20; i++) {
+    await new Promise(done => setImmediate(done));
+    for (const [id, t] of [...h.timers]) if (t.kind === "timeout" && t.ms === 800) { h.timers.delete(id); t.fn(); }
+  }
+  assert.equal(await opening, false);
+  assert.match(h.api.getNotice(), /starting the picture.*aborted/);
+  assert.equal(h.calls.pipEntered, 0);
+  assert.equal(h.getTrackStopped(), 1);
+});
+
+test("iPhone says how long Safari paused it; Android does not", async () => {
+  for (const [navigator, expected] of [[IPHONE, true], [{userAgent: "Android", maxTouchPoints: 5}, false]]) {
+    const h = harness({navigator});
+    h.api.initFloatWindow();
+    await h.api.openFloatWindow();
+    const now = Date.now();
+    h.api.checkFloatPaused(now + 2000);
+    assert.equal(h.api.getNotice(), "", "a slow redraw is not a pause");
+    h.api.checkFloatPaused(now + 97000);
+    assert.equal(/paused WarDriver for 1 min 35 s/.test(h.api.getNotice()), expected);
+    assert.equal(/in total/.test(h.elements.floatSettingsNote.textContent), expected);
+  }
 });
 
 test("restGPS keeps GPS active while floating even when the browser tab is hidden", () => {

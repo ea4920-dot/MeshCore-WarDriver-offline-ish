@@ -11,7 +11,7 @@
 // Before anything is drawn, so a light page never flashes dark. Dark unless light was chosen.
 try { if (localStorage.getItem("wardriver_theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}
 </script>
-<title>kingnode wardriver v0.7.9.0-dev.15</title>
+<title>kingnode wardriver v0.7.9.0-dev.16</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -73,6 +73,7 @@ header{position:relative;z-index:1300;flex:0 0 var(--header);height:var(--header
 #turnMap,#fullMap,#themeBtn,#floatMap{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:4px}:is(#fullMap,#themeBtn,#floatMap) svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #floatMap[aria-pressed='true'] svg{stroke:#fff}
 #pipVideo{position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:.001;pointer-events:none}
+#pipVideo.pip-ios{width:200px;height:220px;opacity:.01;z-index:-1}
 #turnMap svg{display:block;width:26px;height:26px;transition:transform .5s linear}#turnMap path{fill:var(--red)}#turnMap[aria-pressed='true'] path{fill:#fff}#turnMap text{fill:var(--text);font:700 11px var(--ui);text-anchor:middle}
 .leaflet-container{position:relative;overflow:hidden;background:var(--canvas);outline:0;font-family:var(--ui)}
 /* Safari / Bluetooth-bridge Leaflet positioning fallback */
@@ -259,7 +260,7 @@ body[data-full='true'] #fullPackets{display:block}
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.15</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.16</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -409,7 +410,7 @@ body[data-full='true'] #fullPackets{display:block}
   <details id="floatSettingsPanel" class="panel settings-section">
     <summary>Floating window <span id="floatModeSummary" class="settings-summary-note">Mini radar</span></summary>
     <div class="settings-section-body">
-      <p class="foot">Keeps WarDriver visible in a small floating window over other apps on Android (Brave and Chrome). Tap the float button on the map, then press Home or switch apps.</p>
+      <p class="foot">Keeps WarDriver visible in a small floating window over other apps on Android (Brave and Chrome). On iPhone it is a trial: Safari may pause WarDriver when you leave it. Tap the float button on the map, then press Home or switch apps.</p>
       <label>Floating view</label>
       <div class="actions settings-action-row" role="group" aria-label="Floating window view">
         <button id="floatModeRadar" class="secondary" type="button" aria-pressed="true">Mini radar</button>
@@ -499,7 +500,7 @@ body[data-full='true'] #fullPackets{display:block}
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.15";
+const APP_VERSION = "v0.7.9.0-dev.16";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -4717,6 +4718,51 @@ let floatLastError = "";
 let floatNotice = "";
 let floatNoticeTimer = null;
 let floatObserversAttached = false;
+let floatStep = "";
+let floatLastTick = 0;
+let floatPausedMs = 0;
+
+// iPads call themselves Macs, but a Mac has no touch screen.
+const FLOAT_IOS = typeof navigator !== "undefined" &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+    (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1));
+const FLOAT_IOS_NOTE = "On iPhone this is a trial. Use a normal Safari tab, not a Home Screen icon. If Safari pauses WarDriver while you are in another app, nothing is recorded until you come back, and this page will say how long it was paused.";
+// The window redraws every second, so a gap this long means the page was paused.
+const FLOAT_PAUSED_AFTER_MS = 10000;
+
+function floatDuration(ms) {
+  const seconds = Math.round(ms / 1000);
+  return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}
+
+// A paused page cannot say so at the time, so it is worked out on the next redraw.
+function checkFloatPaused(now = Date.now()) {
+  const gap = floatLastTick ? now - floatLastTick : 0;
+  if (floatLastTick) floatLastTick = now;
+  if (!FLOAT_IOS || gap < FLOAT_PAUSED_AFTER_MS) return;
+  floatPausedMs += gap;
+  const message = `Safari paused WarDriver for ${floatDuration(gap)}. Nothing was recorded then.`;
+  log("Floating window: " + message);
+  showFloatNotice(message);
+  updateFloatControls();
+}
+
+// Safari can report a live video's play() as aborted when the video is usable
+// (WebKit bug 243519), so try again, then go by whether there is a picture.
+async function playFloatVideo(video) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await video.play();
+      return;
+    } catch (error) {
+      if (error?.name !== "AbortError") throw error;
+      await waitForVideoMetadata(video);
+      if (attempt < 2) continue;
+      if (video.readyState >= 1 && video.videoWidth > 0) return;
+      throw error;
+    }
+  }
+}
 
 function pipSupported() {
   return Boolean(
@@ -5296,7 +5342,10 @@ function drawFloatFrame(snapshot) {
 
 function startFloatLoop() {
   if (floatTimer !== null) return;
+  floatLastTick = Date.now();
+  floatPausedMs = 0;
   floatTimer = setInterval(() => {
+    checkFloatPaused();
     if (!isFloating()) {
       stopFloatStream();
       updateFloatControls();
@@ -5308,6 +5357,8 @@ function startFloatLoop() {
 }
 
 function stopFloatStream() {
+  checkFloatPaused();
+  floatLastTick = 0;
   if (floatTimer !== null) {
     clearInterval(floatTimer);
     floatTimer = null;
@@ -5401,7 +5452,9 @@ function updateFloatControls() {
   }
 
   const note = $("floatSettingsNote");
-  if (note) note.textContent = floatLastError || FLOAT_DEFAULT_NOTE;
+  if (note) note.textContent = floatLastError ||
+    (floatPausedMs ? `Safari paused WarDriver for ${floatDuration(floatPausedMs)} in total while it was floating. Nothing was recorded then.` : "") ||
+    (FLOAT_IOS ? FLOAT_IOS_NOTE : FLOAT_DEFAULT_NOTE);
 }
 
 function setFloatMode(mode) {
@@ -5433,8 +5486,10 @@ async function openFloatWindow() {
     video.playsInline = true;
     video.disablePictureInPicture = false;
     drawFloatFrame();
-    await video.play();
+    floatStep = "starting the picture";
+    await playFloatVideo(video);
     await waitForVideoMetadata(video);
+    floatStep = "opening the window";
     await video.requestPictureInPicture();
     startFloatLoop();
     restGPS();
@@ -5444,10 +5499,11 @@ async function openFloatWindow() {
     stopFloatStream();
     const detail = error?.message || error?.name || String(error);
     floatLastError = /NotAllowedError|SecurityError/i.test(error?.name || detail)
-      ? "Allow Picture-in-picture for this browser in Android Settings"
-      : "Could not open floating window: " + detail;
+      ? (FLOAT_IOS ? "Safari did not allow the floating window. Tap the button again."
+        : "Allow Picture-in-picture for this browser in Android Settings")
+      : `Could not open floating window (${floatStep}): ${detail}`;
     showFloatNotice(floatLastError);
-    log("Floating window error: " + detail);
+    log(`Floating window error, ${floatStep}: ${detail}`);
     return false;
   } finally {
     floatBusy = false;
@@ -5485,6 +5541,11 @@ function initFloatWindow() {
   if ($("floatModeRadar")) $("floatModeRadar").onclick = () => setFloatMode("radar");
   if ($("floatModeTelemetry")) $("floatModeTelemetry").onclick = () => setFloatMode("telemetry");
 
+  if (video && FLOAT_IOS) {
+    // Safari pauses autoplaying videos it thinks nobody can see.
+    video.autoplay = false;
+    video.className = "pip-ios";
+  }
   if (video) {
     video.addEventListener("enterpictureinpicture", () => {
       startFloatLoop();
