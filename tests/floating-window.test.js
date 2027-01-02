@@ -290,26 +290,41 @@ test("blocked PiP reports clear Android Settings hint and unsupported browsers h
 
 const IPHONE = {userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Safari/604.1", maxTouchPoints: 5};
 
-test("Safari's aborted play() is retried, then ignored if there is a picture", async () => {
-  for (const playAborts of [1, 99]) {
-    const h = harness({navigator: IPHONE, playAborts});
+// Lets the start-up loop run without waiting for real time.
+async function runStart(h, opening, onStep = () => {}) {
+  let result, finished = false;
+  opening.then(value => { result = value; finished = true; });
+  for (let i = 0; i < 200 && !finished; i++) {
+    await new Promise(done => setImmediate(done));
+    for (const [id, t] of [...h.timers]) if (t.kind === "timeout" && t.ms === 100) { h.timers.delete(id); onStep(); t.fn(); }
+  }
+  return result;
+}
+
+test("iPhone keeps redrawing until Safari has a picture, even if play() never finishes or is aborted", async () => {
+  for (const aborts of [false, true]) {
+    const h = harness({navigator: IPHONE, hasPicture: false, playAborts: aborts ? 99 : 0});
     h.api.initFloatWindow();
-    assert.equal(await h.api.openFloatWindow(), true);
+    if (!aborts) h.elements.pipVideo.play = () => new Promise(() => {});
+    const before = h.getFrameRequests();
+    let steps = 0;
+    const ok = await runStart(h, h.api.openFloatWindow(), () => {
+      if (++steps === 5) Object.assign(h.elements.pipVideo, {readyState: 1, videoWidth: 400});
+    });
+    assert.equal(ok, true);
+    assert.ok(h.getFrameRequests() - before >= 5, "redraws while waiting");
+    assert.equal(h.createdCanvas.capturedFps, undefined, "sends every redraw");
     assert.equal(h.calls.pipEntered, 1);
-    assert.equal(h.elements.pipVideo.playCalls, 2);
   }
 });
 
-test("with no picture, the error names the step and the stream is cleaned up", async () => {
+test("with no picture, iPhone gives up in 3 seconds, says why and cleans up", async () => {
   const h = harness({navigator: IPHONE, playAborts: 99, hasPicture: false});
   h.api.initFloatWindow();
-  const opening = h.api.openFloatWindow();
-  for (let i = 0; i < 20; i++) {
-    await new Promise(done => setImmediate(done));
-    for (const [id, t] of [...h.timers]) if (t.kind === "timeout" && t.ms === 800) { h.timers.delete(id); t.fn(); }
-  }
-  assert.equal(await opening, false);
-  assert.match(h.api.getNotice(), /starting the picture.*aborted/);
+  let steps = 0;
+  assert.equal(await runStart(h, h.api.openFloatWindow(), () => { steps++; }), false);
+  assert.equal(steps, 30);
+  assert.match(h.api.getNotice(), /starting the picture\): no picture after 3 s.*AbortError/);
   assert.equal(h.calls.pipEntered, 0);
   assert.equal(h.getTrackStopped(), 1);
 });

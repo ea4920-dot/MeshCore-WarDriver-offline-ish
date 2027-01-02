@@ -11,7 +11,7 @@
 // Before anything is drawn, so a light page never flashes dark. Dark unless light was chosen.
 try { if (localStorage.getItem("wardriver_theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}
 </script>
-<title>kingnode wardriver v0.7.9.0-dev.16</title>
+<title>kingnode wardriver v0.7.9.0-dev.17</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -260,7 +260,7 @@ body[data-full='true'] #fullPackets{display:block}
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.16</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.17</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -500,7 +500,7 @@ body[data-full='true'] #fullPackets{display:block}
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.16";
+const APP_VERSION = "v0.7.9.0-dev.17";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -4729,6 +4729,9 @@ const FLOAT_IOS = typeof navigator !== "undefined" &&
 const FLOAT_IOS_NOTE = "On iPhone this is a trial. Use a normal Safari tab, not a Home Screen icon. If Safari pauses WarDriver while you are in another app, nothing is recorded until you come back, and this page will say how long it was paused.";
 // The window redraws every second, so a gap this long means the page was paused.
 const FLOAT_PAUSED_AFTER_MS = 10000;
+// Safari forgets the tap after about 5 seconds, so the start must take less.
+const FLOAT_IOS_START_MS = 3000;
+const FLOAT_IOS_REDRAW_MS = 100;
 
 function floatDuration(ms) {
   const seconds = Math.round(ms / 1000);
@@ -4747,21 +4750,29 @@ function checkFloatPaused(now = Date.now()) {
   updateFloatControls();
 }
 
-// Safari can report a live video's play() as aborted when the video is usable
-// (WebKit bug 243519), so try again, then go by whether there is a picture.
-async function playFloatVideo(video) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await video.play();
-      return;
-    } catch (error) {
-      if (error?.name !== "AbortError") throw error;
-      await waitForVideoMetadata(video);
-      if (attempt < 2) continue;
-      if (video.readyState >= 1 && video.videoWidth > 0) return;
-      throw error;
-    }
+const hasFloatPicture = video => video.readyState >= 1 && video.videoWidth > 0;
+
+// Safari only sends a picture when the canvas is redrawn after the stream has
+// started, and play() never finishes without one. If anything pauses the video
+// meanwhile, play() says "aborted". So keep redrawing, and go by the picture.
+async function startFloatPictureOnIOS(video) {
+  let failure = null;
+  const play = () => video.play().then(() => { failure = null; }, error => { failure = error; });
+  void play();
+  for (let waited = 0; !hasFloatPicture(video) && waited < FLOAT_IOS_START_MS; waited += FLOAT_IOS_REDRAW_MS) {
+    drawFloatFrame();
+    await new Promise(done => setTimeout(done, FLOAT_IOS_REDRAW_MS));
+    if (failure?.name === "NotAllowedError") throw failure;
+    if (failure) void play();
   }
+  if (hasFloatPicture(video)) {
+    if (video.paused) void play();
+    return;
+  }
+  const track = floatStream?.getVideoTracks?.()[0];
+  throw new Error(`no picture after ${FLOAT_IOS_START_MS / 1000} s. Video ${video.readyState}/${video.networkState}, ` +
+    `${video.paused ? "paused" : "playing"}, track ${track?.readyState}${track?.muted ? " muted" : ""}, ` +
+    (failure ? failure.name : "no error"));
 }
 
 function pipSupported() {
@@ -5325,7 +5336,9 @@ function ensureFloatCanvas() {
     floatCanvas = document.createElement("canvas");
     floatCanvas.width = FLOAT_WIDTH;
     floatCanvas.height = FLOAT_HEIGHT;
-    floatCtx = floatCanvas.getContext("2d");
+    // On iPhone, a canvas kept in ordinary memory sends its picture as soon as it
+    // is drawn. A graphics-chip one waits to be shown on the page, and this never is.
+    floatCtx = FLOAT_IOS ? floatCanvas.getContext("2d", {willReadFrequently: true}) : floatCanvas.getContext("2d");
   }
   return floatCanvas;
 }
@@ -5480,15 +5493,18 @@ async function openFloatWindow() {
     const video = $("pipVideo");
     const canvas = ensureFloatCanvas();
     drawFloatFrame();
-    if (!floatStream) floatStream = canvas.captureStream(2);
+    if (!floatStream) floatStream = FLOAT_IOS ? canvas.captureStream() : canvas.captureStream(2);
     if (video.srcObject !== floatStream) video.srcObject = floatStream;
     video.muted = true;
     video.playsInline = true;
     video.disablePictureInPicture = false;
     drawFloatFrame();
     floatStep = "starting the picture";
-    await playFloatVideo(video);
-    await waitForVideoMetadata(video);
+    if (FLOAT_IOS) await startFloatPictureOnIOS(video);
+    else {
+      await video.play();
+      await waitForVideoMetadata(video);
+    }
     floatStep = "opening the window";
     await video.requestPictureInPicture();
     startFloatLoop();
