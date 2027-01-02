@@ -23,7 +23,7 @@ function makeCanvasContext() {
     fillRect(...a) { calls.push(["fillRect", ...a]); },
     beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, arcTo() {},
     fill() {}, stroke() {}, clip() {}, save() {}, restore() {}, translate() {}, rotate() {},
-    setLineDash() {},
+    setLineDash() {}, scale() {}, drawImage(...a) { calls.push(["drawImage", ...a]); },
     measureText(text) { return {width: String(text).length * 8}; },
     fillText(text, ...rest) { calls.push(["fillText", String(text), ...rest]); }
   };
@@ -117,7 +117,10 @@ function harness({supported = true, savedMode = null, pipReject = null, playAbor
     HTMLVideoElement: supported ? {prototype: {requestPictureInPicture() {}}} : {prototype: {}},
     HTMLCanvasElement: supported ? {prototype: {captureStream() {}}} : {prototype: {}},
     L: {control: opts => ({opts, addTo() { leafControls.push(this); }})},
-    map: {},
+    map: {getZoom: () => 13},
+    showRepeaters: true, REPEATER_GROUP_BELOW_ZOOM: 12,
+    repeaterObservationCounts: new Map([["r1", {likely: 1}]]),
+    repeaterShortId: key => key.toUpperCase(),
     readLocalStorage: k => storage.has(k) ? storage.get(k) : null,
     writeLocalStorage: (k, v) => { storage.set(k, String(v)); return true; },
     setInterval: (fn, ms) => { const id = nextTimer++; timers.set(id, {fn, ms, kind: "interval"}); return id; },
@@ -158,7 +161,7 @@ function harness({supported = true, savedMode = null, pipReject = null, playAbor
     this.api = {
       pipSupported, isFloating, floatRadarRangeKm, floatRadarOffset, floatStatusBanner,
       collectFloatSnapshot, drawFloatFrame, setFloatMode, openFloatWindow, closeFloatWindow,
-      toggleFloatWindow, initFloatWindow, updateFloatControls, checkFloatPaused,
+      toggleFloatWindow, initFloatWindow, updateFloatControls, checkFloatPaused, darkenTile, floatProject,
       getMode: () => floatMode, getNotice: () => floatNotice
     };`, context);
 
@@ -171,7 +174,7 @@ function harness({supported = true, savedMode = null, pipReject = null, playAbor
 }
 
 test("floating window markup is present with muted inline video and mode setting", () => {
-  for (const id of ["floatMap", "floatSettingsPanel", "floatModeRadar", "floatModeTelemetry", "floatToggleBtn", "floatStatus", "pipVideo"]) {
+  for (const id of ["floatMap", "floatSettingsPanel", "floatModeMap", "floatModeRadar", "floatModeTelemetry", "floatToggleBtn", "floatStatus", "pipVideo"]) {
     assert.ok(html.includes(`id="${id}"`), `missing ${id}`);
   }
   assert.match(html, /<video id="pipVideo"[^>]*\bmuted\b[^>]*\bplaysinline\b/);
@@ -218,8 +221,31 @@ test("status banner reflects recording, warnings and idle states", () => {
   assert.equal(floatStatusBanner({recording: false, recordingStartPending: false, radioConnected: false}).label, "NOT RECORDING");
 });
 
-test("mode setting switches between Mini radar and Telemetry and persists", async () => {
+test("Map view is the default and shows what the app's map page shows", () => {
   const h = harness();
+  h.api.initFloatWindow();
+  assert.equal(h.api.getMode(), "map");
+  assert.equal(harness({savedMode: "nonsense"}).api.getMode(), "map");
+  h.api.drawFloatFrame();
+  const texts = h.ctx.calls.filter(c => c[0] === "fillText").map(c => c[1]);
+  for (const text of ["PACKETS", "14", "HEARD YOU", "3/4", "SNR", "GPS", "Last heard", "Windrush Hill", "Last check",
+    "Windrush heard you", "RECORDING", "R1", "© OpenStreetMap"]) {
+    assert.ok(texts.some(t => t.startsWith(text)), `${text} missing from ${texts}`);
+  }
+  h.context.fix = null;
+  h.api.drawFloatFrame();
+});
+
+test("map tiles are placed and darkened like the app's", () => {
+  const {darkenTile, floatProject} = harness().api;
+  const mid = floatProject(0, 0, 1);
+  assert.ok(Math.abs(mid.x - 384) < 1e-6 && Math.abs(mid.y - 384) < 1e-6);
+  const [r, g, b, a] = darkenTile(Uint8ClampedArray.from([255, 255, 255, 255, 0, 0, 0, 255]));
+  assert.ok(r < 20 && r === g && g === b && a === 255, "white turns near black");
+});
+
+test("mode setting switches between Mini radar and Telemetry and persists", async () => {
+  const h = harness({savedMode: "radar"});
   h.api.initFloatWindow();
   assert.equal(h.api.getMode(), "radar");
   assert.equal(h.elements.floatModeSummary.textContent, "Mini radar");
@@ -255,7 +281,7 @@ test("open and close manage muted stream, timer refresh, pause recovery and safe
   assert.equal(h.createdCanvas.capturedFps, 2);
   assert.equal(h.elements.pipVideo.muted, true, "never steals audio focus from Spotify or nav");
   assert.equal(h.elements.floatMap.attributes["aria-pressed"], "true");
-  assert.equal(h.elements.floatStatus.textContent, "Floating (Mini radar)");
+  assert.equal(h.elements.floatStatus.textContent, "Floating (Map)");
   assert.ok([...h.timers.values()].some(t => t.kind === "interval" && t.ms === 1000), "uses setInterval heartbeat");
 
   // Accidental Pause tap inside Android PiP chrome resumes playback
