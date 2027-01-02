@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.9.0-dev.17 — 2027-01-02 (floating window on iPhone, second try)
+
+### Fixed
+- Floating window on iPhone: Safari only sends the picture when it is redrawn, and the app drew it just once while starting. It now redraws until the picture arrives, and if none does in 3 seconds the error says what state the video was in.
+- Android starts the window exactly as it did in dev.15.
+
 ## v0.7.9.0-dev.16 — 2027-01-02 (floating window on iPhone, trial)
 
 ### Fixed
