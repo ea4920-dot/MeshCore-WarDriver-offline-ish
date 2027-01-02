@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.9.0-dev.18 — 2027-01-02 (floating window looks like the app)
+
+### Added
+- **Map** view for the floating window: the same map, tags, dots, direction line, numbers and last heard / last check lines as the app, in dark or light. It keeps the app's zoom and stays centred on you. It is the default unless you had chosen another view.
+
+### Changed
+- The floating window is drawn at twice the size, so it is sharper.
+
 ## v0.7.9.0-dev.17 — 2027-01-02 (floating window on iPhone, second try)
 
 ### Fixed

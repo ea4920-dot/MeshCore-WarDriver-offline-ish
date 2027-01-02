@@ -11,7 +11,7 @@
 // Before anything is drawn, so a light page never flashes dark. Dark unless light was chosen.
 try { if (localStorage.getItem("wardriver_theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}
 </script>
-<title>kingnode wardriver v0.7.9.0-dev.17</title>
+<title>kingnode wardriver v0.7.9.0-dev.18</title>
 
 <!-- Leaflet CSS: load before application styles -->
 <link rel="stylesheet"
@@ -260,7 +260,7 @@ body[data-full='true'] #fullPackets{display:block}
 </head>
 <body>
 <header class="command-bar" aria-label="WarDriver command bar">
-  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.17</small></div>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-width="2.97" stroke-linejoin="round"><path stroke="#8b5cf6" d="M2.20 19.11C2.93 16.20 4.03 12.35 6.60 9.90C9.17 7.45 13.48 5.61 17.60 4.40C21.73 3.19 27.00 2.98 31.35 2.61C35.70 2.25 39.94 1.74 43.73 2.20C47.51 2.66 51.29 3.69 54.04 5.36C56.79 7.04 59.08 9.72 60.23 12.24C61.37 14.76 61.49 17.62 60.91 20.49C60.34 23.35 58.85 26.68 56.79 29.43C54.73 32.18 51.75 34.81 48.54 36.99C45.33 39.16 41.20 41.34 37.54 42.49C33.87 43.63 30.20 44.02 26.54 43.86C22.87 43.70 18.86 42.90 15.54 41.53C12.21 40.15 8.82 37.97 6.60 35.61C4.38 33.25 2.93 30.11 2.20 27.36C1.47 24.61 1.47 22.02 2.20 19.11Z"/><path stroke="#e2489c" d="M10.18 19.11C10.79 16.75 11.89 12.56 14.16 10.45C16.43 8.34 20.24 7.24 23.79 6.46C27.34 5.68 31.69 5.57 35.48 5.78C39.26 5.98 43.54 6.39 46.48 7.70C49.41 9.01 51.81 11.48 53.08 13.61C54.34 15.74 54.45 18.08 54.04 20.49C53.62 22.89 52.43 25.87 50.60 28.05C48.77 30.23 46.13 32.22 43.04 33.55C39.94 34.88 35.64 35.80 32.04 36.03C28.44 36.25 24.54 35.84 21.45 34.93C18.36 34.01 15.31 32.24 13.48 30.53C11.64 28.81 11.00 26.51 10.45 24.61C9.90 22.71 9.56 21.47 10.18 19.11Z"/><path stroke="#ff7a3d" d="M18.43 17.33C19.00 15.54 20.07 12.51 22.00 11.14C23.93 9.76 26.93 9.01 29.98 9.08C33.02 9.14 37.61 10.22 40.29 11.55C42.97 12.88 45.26 15.03 46.06 17.05C46.86 19.07 46.29 21.86 45.10 23.65C43.91 25.44 41.48 26.97 38.91 27.78C36.35 28.58 32.52 28.74 29.70 28.46C26.88 28.19 23.86 27.23 22.00 26.13C20.14 25.03 19.16 23.33 18.56 21.86C17.97 20.40 17.85 19.11 18.43 17.33Z"/></g><circle cx="32.04" cy="17.74" r="5.06" fill="#fff"/></svg><h1>kingnode<span>wardriver</span></h1><small id="appVersion">v0.7.9.0-dev.18</small></div>
   <nav class="tabs" aria-label="WarDriver views"><button type="button" class="active" data-tab="mapView">Map</button><button type="button" data-tab="repeatersView">Repeaters</button><button type="button" data-tab="settingsView">Settings</button></nav>
   <div class="command-right"><span id="statePill" class="pill" title="Recording status">Not recording</span><button id="connect" type="button">Connect Node</button></div>
 </header>
@@ -408,12 +408,13 @@ body[data-full='true'] #fullPackets{display:block}
   </details>
 
   <details id="floatSettingsPanel" class="panel settings-section">
-    <summary>Floating window <span id="floatModeSummary" class="settings-summary-note">Mini radar</span></summary>
+    <summary>Floating window <span id="floatModeSummary" class="settings-summary-note">Map</span></summary>
     <div class="settings-section-body">
       <p class="foot">Keeps WarDriver visible in a small floating window over other apps on Android (Brave and Chrome). On iPhone it is a trial: Safari may pause WarDriver when you leave it. Tap the float button on the map, then press Home or switch apps.</p>
       <label>Floating view</label>
       <div class="actions settings-action-row" role="group" aria-label="Floating window view">
-        <button id="floatModeRadar" class="secondary" type="button" aria-pressed="true">Mini radar</button>
+        <button id="floatModeMap" class="secondary" type="button" aria-pressed="true">Map</button>
+        <button id="floatModeRadar" class="secondary" type="button" aria-pressed="false">Mini radar</button>
         <button id="floatModeTelemetry" class="secondary" type="button" aria-pressed="false">Telemetry</button>
       </div>
       <div class="actions settings-action-row">
@@ -500,7 +501,7 @@ body[data-full='true'] #fullPackets{display:block}
 
 // The one place to change the app version: the header badge and page title follow it.
 // The upload "source" field stays "WarDriver-v0.7.8.1" until the map server is updated.
-const APP_VERSION = "v0.7.9.0-dev.17";
+const APP_VERSION = "v0.7.9.0-dev.18";
 document.title = "kingnode wardriver " + APP_VERSION;
 document.getElementById("appVersion").textContent = APP_VERSION;
 
@@ -4707,7 +4708,11 @@ const FLOAT_REFRESH_MS = 1000;
 const FLOAT_RADAR_SCALES_KM = [0.5, 1, 2, 5, 10, 20, 50];
 const FLOAT_DEFAULT_NOTE = "For reliable background recording on Android, allow Picture-in-picture and set Battery to Unrestricted for Brave or Chrome in Android Settings. The floating window is muted so it will not pause music or navigation audio.";
 
-let floatMode = readLocalStorage(FLOAT_MODE_KEY) === "telemetry" ? "telemetry" : "radar";
+const FLOAT_MODES = {map: "Map", radar: "Mini radar", telemetry: "Telemetry"};
+const floatModeOr = mode => Object.hasOwn(FLOAT_MODES, mode ?? "") ? mode : "map";
+// Drawn at twice the size, so it is sharp on a phone screen.
+const FLOAT_SHARPNESS = 2;
+let floatMode = floatModeOr(readLocalStorage(FLOAT_MODE_KEY));
 let floatCanvas = null;
 let floatCtx = null;
 let floatStream = null;
@@ -4919,8 +4924,336 @@ function collectFloatSnapshot(now = Date.now()) {
     heardKeys: heardThisRecording,
     repeaters: repeaterDirectory,
     packets,
+    // The app's own zoom, unless it is too far out to be any use this small
+    mapZoom: Math.max(11, Math.min(18, Math.round(map?.getZoom?.() ?? 14))),
+    showRepeaters,
+    groupRepeaters: (map?.getZoom?.() ?? 14) < REPEATER_GROUP_BELOW_ZOOM,
+    repeaterCounts: repeaterObservationCounts,
+    rssiText,
+    snrText,
+    gpsText: ($("gpsAcc")?.textContent || "").trim(),
+    lastHeardFilled: $("lastHeard")?.dataset?.heard === "true",
+    lastCheckFilled: $("activeLine")?.dataset?.heard === "true",
     pulse: floatPulse % 2 === 0
   };
+}
+
+// ---- Map view: the app's own map page, drawn small ----
+const FLOAT_MONO = "'JetBrains Mono', ui-monospace, monospace";
+const FLOAT_UI = "Inter, system-ui, sans-serif";
+// The window is shown at a bit over half size, so everything is drawn larger.
+const FLOAT_TILE = 384;
+const FLOAT_MAP_HEIGHT = 282;
+const FLOAT_TILES_KEPT = 48;
+const floatTiles = new Map();
+
+// The same recolouring as the map's CSS filter for dark mode. Older Safari
+// cannot filter a canvas, so it is worked out per pixel, once for each tile.
+function darkenTile(data) {
+  for (let i = 0; i < data.length; i += 4) {
+    const r = 255 - data[i], g = 255 - data[i + 1], b = 255 - data[i + 2];
+    const turned = [
+      -.574 * r + 1.43 * g + .144 * b,
+      .426 * r + .43 * g + .144 * b,
+      .426 * r + 1.43 * g - .856 * b
+    ].map(v => (Math.min(255, Math.max(0, v)) * .95 - 127.5) * .88 + 127.5);
+    const grey = .213 * turned[0] + .715 * turned[1] + .072 * turned[2];
+    for (let c = 0; c < 3; c++) data[i + c] = grey + (turned[c] - grey) * .55;
+  }
+  return data;
+}
+
+// A map tile ready to draw, or null while it loads or if there is no signal.
+function floatTile(z, x, y, light, now = Date.now()) {
+  const count = 2 ** z;
+  if (typeof Image === "undefined" || y < 0 || y >= count) return null;
+  x = ((x % count) + count) % count;
+  const key = `${light ? "l" : "d"}/${z}/${x}/${y}`;
+  let tile = floatTiles.get(key);
+  if (tile && !(tile.failedAt && now - tile.failedAt > 30000)) {
+    floatTiles.delete(key); // newest last
+    floatTiles.set(key, tile);
+    return tile.picture;
+  }
+  tile = {picture: null, failedAt: 0};
+  floatTiles.set(key, tile);
+  while (floatTiles.size > FLOAT_TILES_KEPT) floatTiles.delete(floatTiles.keys().next().value);
+  const image = new Image();
+  // Without this, one tile would stop the canvas being used as a video.
+  image.crossOrigin = "anonymous";
+  image.onload = () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d", {willReadFrequently: true});
+      ctx.drawImage(image, 0, 0, 256, 256);
+      if (!light) {
+        const pixels = ctx.getImageData(0, 0, 256, 256);
+        darkenTile(pixels.data);
+        ctx.putImageData(pixels, 0, 0);
+      }
+      tile.picture = canvas;
+    } catch {
+      tile.failedAt = Date.now();
+    }
+  };
+  image.onerror = () => { tile.failedAt = Date.now(); };
+  image.src = `https://${"abc"[(x + y) % 3]}.tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  return null;
+}
+
+function floatProject(lat, lon, zoom) {
+  const size = FLOAT_TILE * 2 ** zoom;
+  const sin = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
+  return {x: (lon + 180) / 360 * size, y: (.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size};
+}
+
+function floatRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function floatDot(ctx, x, y, r, fill, stroke, width = 2) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+
+function drawFloatMap(ctx, state, pal) {
+  const w = FLOAT_WIDTH, mapH = FLOAT_MAP_HEIGHT, cx = w / 2, cy = mapH / 2;
+  const glass = state.light ? "rgba(255,255,255,.92)" : "rgba(18,21,27,.88)";
+  const turn = state.turnMap && state.heading != null ? -state.heading : 0;
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = pal.canvas;
+  ctx.fillRect(0, 0, w, FLOAT_HEIGHT);
+
+  if (state.fix) {
+    const zoom = state.mapZoom;
+    const me = floatProject(state.fix.lat, state.fix.lon, zoom);
+    const a = turn * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+    const at = (lat, lon) => {
+      const p = floatProject(lat, lon, zoom), x = p.x - me.x, y = p.y - me.y;
+      return {x: cx + x * cos - y * sin, y: cy + x * sin + y * cos};
+    };
+    const inView = (p, edge) => p.x > -edge && p.x < w + edge && p.y > -edge && p.y < mapH + edge;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, mapH); ctx.lineTo(0, mapH);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a);
+    const reachX = turn ? Math.hypot(cx, cy) : cx, reachY = turn ? reachX : cy;
+    for (let tx = Math.floor((me.x - reachX) / FLOAT_TILE); tx * FLOAT_TILE < me.x + reachX; tx++) {
+      for (let ty = Math.floor((me.y - reachY) / FLOAT_TILE); ty * FLOAT_TILE < me.y + reachY; ty++) {
+        const picture = floatTile(zoom, tx, ty, state.light);
+        // Half a pixel over, so no seams show between turned tiles
+        if (picture) ctx.drawImage(picture, tx * FLOAT_TILE - me.x, ty * FLOAT_TILE - me.y, FLOAT_TILE + .5, FLOAT_TILE + .5);
+      }
+    }
+    ctx.restore();
+
+    if (state.nearest) {
+      const to = at(state.nearest.repeater.lat, state.nearest.repeater.lon);
+      ctx.save();
+      if (!state.nearestHeard) ctx.setLineDash([11, 12]);
+      for (const [stroke, width, alpha] of [["#12151B", 7, .75], ["#FFB929", 3.5, 1]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(to.x, to.y);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (const point of state.packets) {
+      const p = at(point.lat, point.lon);
+      if (!inView(p, 10)) continue;
+      const likely = point.evidence_class === "likely", direct = point.evidence_class === "direct";
+      const tint = color(point.rssi);
+      ctx.globalAlpha = direct ? .95 : likely ? .22 : .55;
+      floatDot(ctx, p.x, p.y, 8, tint);
+      ctx.globalAlpha = direct ? 1 : likely ? .8 : .6;
+      floatDot(ctx, p.x, p.y, 8, null, tint, likely ? 3 : 2);
+    }
+    ctx.globalAlpha = 1;
+
+    // Repeater tags, sharing a numbered circle when zoomed out, as on the map
+    const groups = [];
+    const reachDeg = Math.hypot(w, mapH) / (FLOAT_TILE * 2 ** zoom) * 360;
+    for (const r of state.showRepeaters ? state.repeaters.values() : []) {
+      if (r.lat == null || r.lon == null || Math.abs(r.lat - state.fix.lat) > reachDeg ||
+          Math.abs(r.lon - state.fix.lon) > reachDeg) continue;
+      const p = at(r.lat, r.lon);
+      if (!inView(p, 30)) continue;
+      const counts = state.repeaterCounts?.get(r.key);
+      const item = {p, r, heard: Boolean(counts?.likely || counts?.direct)};
+      const group = state.groupRepeaters && groups.find(g => Math.hypot(g[0].p.x - p.x, g[0].p.y - p.y) < 64);
+      if (group) group.push(item); else groups.push([item]);
+    }
+    groups.sort((one, two) => one.some(i => i.heard) - two.some(i => i.heard)); // heard on top
+    ctx.textAlign = "center";
+    for (const group of groups) {
+      const {p, r, heard} = group[0];
+      if (group.length > 1) {
+        floatDot(ctx, p.x, p.y, 25, pal.control, "#e2489c", 4);
+        ctx.font = `700 19px ${FLOAT_MONO}`;
+        ctx.fillStyle = group.some(i => i.heard) ? pal.amber : pal.text;
+        ctx.fillText(String(group.length), p.x, p.y + 1);
+        continue;
+      }
+      const id = repeaterShortId(r.key);
+      ctx.font = `${heard ? 700 : 500} 17px ${FLOAT_MONO}`;
+      const width = ctx.measureText(id).width + 20;
+      floatRoundRect(ctx, p.x - width / 2, p.y - 14, width, 28, 12);
+      ctx.fillStyle = heard ? pal.amber : glass;
+      ctx.fill();
+      ctx.lineWidth = heard ? 3 : 2;
+      ctx.strokeStyle = heard ? pal.canvas : "rgba(251,191,36,.55)";
+      ctx.stroke();
+      ctx.fillStyle = heard ? pal.canvas : pal.muted;
+      ctx.fillText(id, p.x, p.y + 1);
+    }
+
+    ctx.globalAlpha = state.gpsFresh ? 1 : .5;
+
+    floatDot(ctx, cx, cy, 11, "#38BDF8", "#ffffff", 3);
+    if (state.heading != null) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((state.heading + turn) * Math.PI / 180);
+      ctx.beginPath();
+      ctx.moveTo(0, -21); ctx.lineTo(13.5, 15); ctx.lineTo(0, 6); ctx.lineTo(-13.5, 15);
+      ctx.closePath();
+      ctx.fillStyle = "#0284C7";
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  } else {
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 20px ${FLOAT_UI}`;
+    ctx.textAlign = "center";
+    ctx.fillText(state.recording ? "GPS lost" : "Waiting for GPS", cx, cy);
+  }
+
+  // N button: shows where north is
+  floatRoundRect(ctx, 10, 10, 42, 42, 6);
+  ctx.fillStyle = pal.control;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = pal.border;
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(31, 31);
+  ctx.rotate(turn * Math.PI / 180);
+  ctx.beginPath();
+  ctx.moveTo(0, -17); ctx.lineTo(7, -5); ctx.lineTo(-7, -5);
+  ctx.closePath();
+  ctx.fillStyle = pal.red;
+  ctx.fill();
+  ctx.fillStyle = pal.text;
+  ctx.font = `700 15px ${FLOAT_UI}`;
+  ctx.textAlign = "center";
+  ctx.fillText("N", 0, 6);
+  ctx.restore();
+
+  // A label with a dot, like the ones over the app's map
+  const pill = (right, y, text, detail, dot, tint, fill, stroke) => {
+    ctx.font = `600 17px ${FLOAT_UI}`;
+    const name = clipCanvasText(ctx, text, 180), nameW = ctx.measureText(name).width;
+    ctx.font = `600 17px ${FLOAT_MONO}`;
+    const detailW = detail ? ctx.measureText(detail).width + 9 : 0;
+    const width = nameW + detailW + 44, x = right ? w - 10 - width : 10;
+    floatRoundRect(ctx, x, y, width, 36, 18);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+    floatDot(ctx, x + 19, y + 18, 5, dot.filled ? dot.color : null, dot.color, 2);
+    ctx.textAlign = "left";
+    ctx.fillStyle = tint;
+    if (detail) ctx.fillText(detail, x + 32 + nameW + 9, y + 19);
+    ctx.font = `600 17px ${FLOAT_UI}`;
+    ctx.fillText(name, x + 32, y + 19);
+  };
+  if (state.nearest) {
+    pill(true, 10, state.nearest.repeater.name, distanceLabel(state.nearest.km),
+      {filled: state.nearestHeard, color: state.nearestHeard ? pal.amber : pal.muted}, pal.text, glass, pal.border);
+  }
+  const banner = floatStatusBanner(state);
+  const bad = banner.tone === "bad";
+  ctx.globalAlpha = 1;
+  pill(false, mapH - 46, banner.label, "", {filled: banner.tone !== "ok" || state.pulse, color: pal.bannerFg[banner.tone]},
+    pal.bannerFg[banner.tone], bad ? pal.bannerBg.bad : glass, bad ? "#A34147" : pal.border);
+  ctx.font = `400 11px ${FLOAT_UI}`;
+  const credit = "© OpenStreetMap", creditW = ctx.measureText(credit).width + 10;
+  ctx.fillStyle = glass;
+  ctx.fillRect(w - creditW, mapH - 17, creditW, 17);
+  ctx.fillStyle = pal.muted;
+  ctx.textAlign = "right";
+  ctx.fillText(credit, w - 5, mapH - 8);
+
+  // The numbers
+  ctx.fillStyle = pal.surface;
+  ctx.fillRect(0, mapH, w, FLOAT_HEIGHT - mapH);
+  const rows = [mapH, mapH + 62, mapH + 110];
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const y of rows) { ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); }
+  for (const x of [100, 200, 300]) { ctx.moveTo(x + .5, rows[0]); ctx.lineTo(x + .5, rows[1]); }
+  ctx.stroke();
+  ctx.textAlign = "left";
+  [["PACKETS", String(state.rxCount), pal.text],
+    ["HEARD YOU", `${state.activeAnswered}/${state.activeAsked}`, pal.amber],
+    ["SNR", state.snrText || "--", pal.accent],
+    ["GPS", state.gpsText || "--", pal.signal]].forEach(([label, value, tint], i) => {
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 12px ${FLOAT_UI}`;
+    ctx.fillText(label, i * 100 + 11, rows[0] + 19);
+    ctx.fillStyle = tint;
+    ctx.font = `500 19px ${FLOAT_MONO}`;
+    ctx.fillText(clipCanvasText(ctx, value, 84), i * 100 + 11, rows[0] + 42);
+  });
+  [["Last heard", state.lastHeardName, state.rssiText, state.lastHeardFilled],
+    ["Last check", state.activeStatus, "", state.lastCheckFilled]].forEach(([label, text, value, filled], i) => {
+    const y = rows[i + 1] + 24;
+    floatDot(ctx, 19, y, 5.5, filled ? pal.amber : null, filled ? pal.amber : pal.muted, 2);
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 15px ${FLOAT_UI}`;
+    ctx.fillText(label, 34, y);
+    let room = w - 12 - 122;
+    if (value) {
+      ctx.font = `500 16px ${FLOAT_MONO}`;
+      ctx.fillStyle = pal.accent;
+      ctx.textAlign = "right";
+      ctx.fillText(value, w - 12, y);
+      room -= ctx.measureText(value).width + 10;
+      ctx.textAlign = "left";
+    }
+    ctx.fillStyle = pal.text;
+    ctx.font = `600 17px ${FLOAT_UI}`;
+    ctx.fillText(clipCanvasText(ctx, text, room), 122, y);
+  });
 }
 
 function drawFloatRadar(ctx, state, pal) {
@@ -5334,11 +5667,12 @@ function drawFloatTelemetry(ctx, state, pal) {
 function ensureFloatCanvas() {
   if (!floatCanvas) {
     floatCanvas = document.createElement("canvas");
-    floatCanvas.width = FLOAT_WIDTH;
-    floatCanvas.height = FLOAT_HEIGHT;
+    floatCanvas.width = FLOAT_WIDTH * FLOAT_SHARPNESS;
+    floatCanvas.height = FLOAT_HEIGHT * FLOAT_SHARPNESS;
     // On iPhone, a canvas kept in ordinary memory sends its picture as soon as it
     // is drawn. A graphics-chip one waits to be shown on the page, and this never is.
     floatCtx = FLOAT_IOS ? floatCanvas.getContext("2d", {willReadFrequently: true}) : floatCanvas.getContext("2d");
+    floatCtx?.scale(FLOAT_SHARPNESS, FLOAT_SHARPNESS);
   }
   return floatCanvas;
 }
@@ -5349,7 +5683,8 @@ function drawFloatFrame(snapshot) {
   const state = snapshot || collectFloatSnapshot();
   const pal = floatPalette(state.light);
   if (state.mode === "telemetry") drawFloatTelemetry(floatCtx, state, pal);
-  else drawFloatRadar(floatCtx, state, pal);
+  else if (state.mode === "radar") drawFloatRadar(floatCtx, state, pal);
+  else drawFloatMap(floatCtx, state, pal);
   floatStream?.getVideoTracks?.()[0]?.requestFrame?.();
 }
 
@@ -5428,7 +5763,7 @@ function showFloatNotice(message) {
 function updateFloatControls() {
   const supported = pipSupported();
   const active = isFloating();
-  const modeLabel = floatMode === "telemetry" ? "Telemetry" : "Mini radar";
+  const modeLabel = FLOAT_MODES[floatMode];
 
   const mapBtn = $("floatMap");
   if (mapBtn) {
@@ -5443,6 +5778,7 @@ function updateFloatControls() {
   const summary = $("floatModeSummary");
   if (summary) summary.textContent = active ? `${modeLabel} · Floating` : modeLabel;
 
+  $("floatModeMap")?.setAttribute("aria-pressed", String(floatMode === "map"));
   const radarBtn = $("floatModeRadar");
   const telemetryBtn = $("floatModeTelemetry");
   if (radarBtn) radarBtn.setAttribute("aria-pressed", String(floatMode === "radar"));
@@ -5471,7 +5807,7 @@ function updateFloatControls() {
 }
 
 function setFloatMode(mode) {
-  floatMode = mode === "telemetry" ? "telemetry" : "radar";
+  floatMode = floatModeOr(mode);
   writeLocalStorage(FLOAT_MODE_KEY, floatMode);
   updateFloatControls();
   if (isFloating()) drawFloatFrame();
@@ -5554,6 +5890,7 @@ function initFloatWindow() {
   }
   if ($("floatMap")) $("floatMap").onclick = () => { void toggleFloatWindow(); };
   if ($("floatToggleBtn")) $("floatToggleBtn").onclick = () => { void toggleFloatWindow(); };
+  if ($("floatModeMap")) $("floatModeMap").onclick = () => setFloatMode("map");
   if ($("floatModeRadar")) $("floatModeRadar").onclick = () => setFloatMode("radar");
   if ($("floatModeTelemetry")) $("floatModeTelemetry").onclick = () => setFloatMode("telemetry");
 

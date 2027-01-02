@@ -4,7 +4,7 @@ Part of [kingnode.uk](https://kingnode.uk). Formerly *MeshCore WarDriver*; it re
 
 **GPS-enabled MeshCore reception recorder for Safari with a compatible Bluetooth bridge and other supported Web Bluetooth browsers.**
 
-**Development version:** `v0.7.9.0-dev.17` (directions on the map, active mode and floating window, on top of the D1 survey-evidence foundation)
+**Development version:** `v0.7.9.0-dev.18` (directions on the map, active mode and floating window, on top of the D1 survey-evidence foundation)
 **Last stable version:** `v0.7.8.5` (`main`, unchanged)
 **Development branch:** `feature/d1-survey-evidence`
 
@@ -32,7 +32,7 @@ The button with four corners makes the map fill the screen, leaving only the num
 
 On Android in **Brave** or **Chrome** (and desktop Chromium browsers), the Picture-in-Picture button under the dark/light button pops WarDriver out into a small floating window over other apps. Tap the float button, then press Home or switch to another app.
 
-- Choose between **Mini radar** (heading-up or north-up radar with nearby repeaters, RSSI dots and status bar) and **Telemetry** (large recording status, packets, Heard you, RSSI, SNR, last heard and nearest repeater) in **Settings → Floating window**. Your choice is remembered on the phone and switches live.
+- Choose between **Map** (the app's own map page drawn small, at the zoom you left it, always centred on you), **Mini radar** (heading-up or north-up radar with nearby repeaters, RSSI dots and status bar) and **Telemetry** (large recording status, packets, Heard you, RSSI, SNR, last heard and nearest repeater) in **Settings → Floating window**. Your choice is remembered on the phone and switches live.
 - The floating stream is muted so it does not pause music or navigation audio, and GPS stays active while floating even when not recording.
 - For best reliability on Android, allow **Picture-in-picture** and set **Battery → Unrestricted** for Brave or Chrome in Android Settings. The button is hidden automatically on browsers without Picture-in-Picture support.
 - **iPhone is a trial.** It needs a normal Safari tab, not a Home Screen icon. Safari may pause WarDriver while you are in another app, and nothing is recorded then. When you come back, **Settings → Floating window** says how long it was paused.
@@ -149,7 +149,7 @@ The sequential setting avoids timing interference in existing rotation/upload re
 - Upload metadata is read for the **segment being uploaded**, including pending and manually retried sessions, not from the currently active survey.
 - If a historical segment has no `survey:<session_id>` record, its upload stays unchanged. Invalid saved D1 metadata blocks that upload instead of silently losing its survey identity.
 - The server's current D1 development validator accepts ASCII survey identifiers. Receiver names containing non-ASCII characters can produce survey IDs the server rejects; this requires a coordinated server fix before production deployment.
-- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.17` (set once, as `APP_VERSION` in `index.html`).
+- The `source` string remains `WarDriver-v0.7.8.1` until a coordinated version/schema update; the application version is `v0.7.9.0-dev.18` (set once, as `APP_VERSION` in `index.html`).
 - Upload verification in Session Manager checks packet/track counts, **not** whether the server stored survey metadata. Do not infer successful survey grouping from a count match.
 
 
